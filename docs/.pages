@@ -1,3 +1,6 @@
 nav:
 - 🏠 Home: /
 - 📄 Technical Documentation: technical-documentation
+- Setup:
+    - 📷 Raspberry Pi Camera: setup/raspicam
+    - 🍓 Raspberry Pi: setup/raspberry

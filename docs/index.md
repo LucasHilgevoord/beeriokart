@@ -1,6 +1,14 @@
-# Home page
+# Beerio-Kart
 
-This is the documentation page for the Beerio Kart project.
+<div style="text-align: center;">
+  <img src="/../assets/beerio-kart-logo.png" alt="Raspberry Pi Imager" width="600"/>
+</div>
+
+## Project description
+
+Beerio-Kart is a racing game setup that uses RC cars. Image processing techniques track the car positions in real time, enabling interactive gameplay features such as collision detection with walls and powerups.
+
+This system creates a unique racing experience, blending real RC cars with virtual game mechanics.
 
 ## Authors
 
