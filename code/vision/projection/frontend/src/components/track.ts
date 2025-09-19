@@ -8,8 +8,6 @@ export type TrackOptions = {
     strokeWidth?: number;
     strokeColor?: number;
     strokeAlpha?: number;
-    fillColor?: number | null;
-    fillAlpha?: number;
     padding?: number;
 };
 
@@ -24,7 +22,6 @@ export class Track {
     private strokeColor: number;
     private strokeAlpha: number;
     private padding: number;
-
     private svgSprite?: Sprite;
 
     constructor(options: TrackOptions) {
@@ -47,18 +44,13 @@ export class Track {
 
     private redraw(): void {
         this.view.clear();
-
-        this.view
-            .rect(0, 0, this._w, this._h)
-            .stroke({ width: this.strokeWidth, color: this.strokeColor, alpha: this.strokeAlpha });
-
+        this.view.rect(0, 0, this._w, this._h).stroke({ width: this.strokeWidth, color: this.strokeColor, alpha: this.strokeAlpha });
         this.layoutSvg();
     }
 
     async setTrackSvg(src: string): Promise<this> {
         const texture = (await Assets.load(src)) as Texture;
         const sprite = new Sprite(texture);
-        
         sprite.anchor.set(0.5);
         this.svgSprite?.destroy();
         this.svgSprite = sprite;
@@ -83,8 +75,22 @@ export class Track {
         this.svgSprite.position.set(this._w / 2, this._h / 2);
     }
 
-    attachTo(parent: Container): this {
+    public attachTo(parent: Container): this {
         parent.addChild(this.view);
+        return this;
+    }
+
+    public setPosition(x: number, y: number): this {
+        this._x = x; this._y = y;
+        this.view.x = x;
+        this.view.y = y;
+        return this;
+    }
+
+    public setSize(width: number, height: number): this {
+        this._w = width; 
+        this._h = height;
+        this.redraw();
         return this;
     }
 }
