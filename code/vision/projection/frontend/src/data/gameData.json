@@ -1,0 +1,39 @@
+{
+    "gameData": {
+        "trackId": 1,
+        "objects": {
+            "karts": [
+                {
+                    "id": 0,
+                    "playerId": 1,
+                    "position": { "x": 100, "y": 150 },
+                    "rotation": 0
+                },
+                {
+                    "id": 1,
+                    "playerId": 2,
+                    "position": { "x": 200, "y": 250 },
+                    "rotation": 90
+                }
+            ],
+            "itemBoxes": [
+                {
+                    "id": 1,
+                    "position": { "x": 300, "y": 350 }
+                }
+            ],
+            "items": [
+                {
+                    "id": 1,
+                    "typeId": 1,
+                    "position": { "x": 400, "y": 450 }
+                },
+                {
+                    "id": 1,
+                    "typeId": 2,
+                    "position": { "x": 400, "y": 450 }
+                }
+            ]
+        }
+    }
+}
