@@ -1,12 +1,7 @@
-import { Game } from './game';
+import { Game } from './core/game';
 
-async function main() {
+(async () => {
     const game = new Game();
-    const mount = document.getElementById('game') ?? document.body;
-    await game.init({
-        background: 0x000000,
-        resizeTo: window,
-    });
-    game.mount(mount);
-}
-main();
+    await game.init({ background: 0x000000, resizeTo: window });
+    game.mount(document.body);
+})();
