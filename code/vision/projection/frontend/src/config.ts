@@ -1,6 +1,7 @@
 export const config = {
     controlsKeys: {
         toggleCalibration: 'c',
+        toggleCornerMarkers: 'm',
         cancelCalibration: 'Escape',
         pauseGame: 'p',
     },

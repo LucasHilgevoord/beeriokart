@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "aruco-marker": "^3.0.1",
     "pixi.js": "^8.13.2",
     "vite": "^7.1.5"
   },
