@@ -1,0 +1,36 @@
+import { BaseLayer } from "./baseLayer";
+import { Track } from "../components/track";
+import { ObjectManager } from "../core/objectManager";
+
+export class CircuitLayer extends BaseLayer {
+    private track?: Track;
+    public get Track () { return this.track; }
+
+    public readonly objects = new ObjectManager();
+
+    constructor() {
+        super();
+        this.createTrack();
+        this.container.addChild(this.objects.container);
+    }
+
+    public createTrack() {
+        // Start with an empty track, will be set later via calibration or manually
+        this.track = new Track({ width: 0, height: 0, padding: 0 });
+
+        // Add at the bottom layer (So the objects are above it)
+        this.container.addChildAt(this.track.view, 0);
+    }
+
+    public screenToCircuit(px: number, py: number) { 
+        return { x: px - this._x, y: py - this._y }; 
+    }
+
+    public circuitToScreen(cx: number, cy: number) { 
+        return { x: cx + this._x, y: cy + this._y }; 
+    }
+
+    protected redraw() {
+        super.redraw();
+    }
+}

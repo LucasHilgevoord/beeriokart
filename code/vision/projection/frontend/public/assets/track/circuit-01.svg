@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="480" viewBox="0 0 1200 480"
+     shape-rendering="geometricPrecision">
+  <rect x="40" y="40" width="1120" height="400" rx="200" ry="200"
+        fill="none"
+        stroke="white"
+        stroke-width="80"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke" />
+</svg>
