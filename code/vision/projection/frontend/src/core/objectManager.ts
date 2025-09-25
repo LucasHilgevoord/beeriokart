@@ -1,14 +1,14 @@
 import { Container } from "pixi.js";
 import type { GameObject } from "../objects/gameObject";
-import type { ObjectsData, KartData } from "../objects/types";
+import type { ObjectsData, KartData, ItemBoxData } from "../objects/types";
 import { Kart } from "../objects/kart";
+import { ItemBox } from "../objects/itembox";
 
 export class ObjectManager {
     public readonly container = new Container();
     private objects = new Map<number, GameObject>();
 
     constructor() {
-        // Enable z-index sorting
         this.container.sortableChildren = true;
     }
 
@@ -21,6 +21,7 @@ export class ObjectManager {
     }
 
     public addKart(d: KartData) { return this.add(new Kart(d)); }
+    public addItemBox(d: ItemBoxData) { return this.add(new ItemBox(d)); }
 
     public remove(id: number) {
         const obj = this.objects.get(id);
@@ -44,5 +45,6 @@ export class ObjectManager {
     public loadFromData(data: ObjectsData) {
         this.clear();
         data.karts?.forEach(k => this.addKart(k));
+        data.itemBoxes?.forEach(k => this.addItemBox(k));
     }
 }
