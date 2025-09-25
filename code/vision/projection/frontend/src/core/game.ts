@@ -4,6 +4,7 @@ import { CornerCalibration } from '../helpers/cornerCalibration';
 
 import gameData from '../data/gameData.json';
 import { config } from '../config';
+import { CornerMarkers } from '../helpers/cornerMarkers';
 
 export type GameInitOptions = {
     background?: number | string;
@@ -14,6 +15,7 @@ export class Game {
     public readonly app: Application;
     public readonly layers: LayerManager;
     private calibration: CornerCalibration | null = null;
+    private cornerMarkers: CornerMarkers | null = null;
 
     constructor() {
         this.app = new Application();
@@ -42,6 +44,9 @@ export class Game {
         window.addEventListener('keydown', (e) => {
             if (e.key.toLowerCase() === config.controlsKeys.toggleCalibration) {
                 this.toggleCalibration();
+            }
+            if (e.key.toLowerCase() === config.controlsKeys.toggleCornerMarkers) {
+                this.toggleCornerMarkers();
             }
         });
     }
@@ -90,7 +95,20 @@ export class Game {
 
             this.calibration?.destroy();
             this.calibration = null;
+            if(this.cornerMarkers) 
+                this.cornerMarkers.updateCorners(this.layers.circuit.getCorners());
         });
+    }
+
+    private toggleCornerMarkers()
+    {
+        if (this.cornerMarkers) {
+                this.cornerMarkers.destroy?.();
+                this.cornerMarkers = null;
+        } else {
+            this.cornerMarkers = new CornerMarkers(this.app, 100, this.layers.circuit.getCorners());
+            this.cornerMarkers.create();
+        }
     }
 
     mount(element: HTMLElement) {

@@ -33,4 +33,8 @@ export class CircuitLayer extends BaseLayer {
     protected redraw() {
         super.redraw();
     }
+    
+    public getCorners(): {x: number, y: number}[] {
+       return this.track?.getCorners().map(({ x, y }) => this.circuitToScreen(x, y)) ?? [];
+    }
 }
