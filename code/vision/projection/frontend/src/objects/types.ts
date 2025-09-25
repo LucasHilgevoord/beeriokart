@@ -7,6 +7,12 @@ export type KartData = {
     rotation: number;
 };
 
+export type ItemBoxData = {
+    id: number;
+    position: Vec2;
+}
+
 export type ObjectsData = {
     karts?: KartData[];
+    itemBoxes?: ItemBoxData[];
 };

@@ -1,4 +1,4 @@
-import { Application } from 'pixi.js';
+import { Application, Assets } from 'pixi.js';
 import { LayerManager } from '../layers/layoutManager';
 import { CornerCalibration } from '../helpers/cornerCalibration';
 
@@ -35,6 +35,7 @@ export class Game {
         window.addEventListener('resize', handleResize);
         handleResize();
 
+        await this.loadAssets();
         await this.setupGame();
         
         // Listen for keypress to toggle calibration mode
@@ -44,11 +45,18 @@ export class Game {
             }
         });
     }
+
+    private async loadAssets() {
+        // TODO: this should probably be converted to a AssetManager?
+        await Assets.load([
+            "/assets/objects/itembox/itembox-spritesheet.json",
+        ]);
+    }
     
     private async setupGame() {
         // Load default track (temp)
-        const trackW = 1280;
-        const trackH = 720;
+        const trackW = 1900;
+        const trackH = 900;
         this.layers.circuit.setSize(trackW, trackH);
         this.layers.circuit.setPosition(
             (this.app.renderer.width - trackW) / 2,

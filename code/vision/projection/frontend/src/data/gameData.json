@@ -18,7 +18,11 @@
         "itemBoxes": [
             {
                 "id": 1,
-                "position": { "x": 300, "y": 350 }
+                "position": { "x": 600, "y": 800 }
+            },
+            {
+                "id": 2,
+                "position": { "x": 600, "y": 740 }
             }
         ],
         "items": [
