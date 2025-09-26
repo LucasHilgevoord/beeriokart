@@ -34,7 +34,7 @@ export class CornerMarkers {
         
         // Border sizes in cells
         const innerBorderCells = 1;
-        const outerBorderCells = 0.5;
+        const outerBorderCells = 2;
 
         // Total cells including borders
         const totalCells = matrixSize + 2 * innerBorderCells + 2 * outerBorderCells;
