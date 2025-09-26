@@ -17,10 +17,13 @@ print_success() { echo -e "${GREEN}[KIOSK]${NC} $1"; }
 print_warning() { echo -e "${YELLOW}[KIOSK]${NC} $1"; }
 print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 
+# Change this to the correct user
+USER="melvin"
+
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-print_status "Setting up Raspberry Pi 5 Dual Display Kiosk..."
+print_status "Setting up Raspberry Pi 4 Kiosk..."
 
 # Install required packages
 print_status "Installing required packages..."
@@ -33,13 +36,13 @@ sudo apt-get install -y \
     chromium-browser \
     unclutter
 
-# Configure auto-login for the admin user
+# Configure auto-login for the user
 print_status "Configuring auto-login..."
 sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
 sudo tee /etc/systemd/system/getty@tty1.service.d/override.conf > /dev/null << 'EOF'
 [Service]
 ExecStart=
-ExecStart=-/sbin/agetty --noissue --autologin admin %I $TERM
+ExecStart=-/sbin/agetty --noissue --autologin $USER %I $TERM
 Type=idle
 EOF
 
@@ -60,14 +63,14 @@ Wants=multi-user.target
 
 [Service]
 Type=simple
-User=admin
+User=$USER
 Environment=DISPLAY=:0
-Environment=HOME=/home/admin
+Environment=HOME=/home/$USER
 ExecStartPre=/bin/sleep 15
 ExecStart=/bin/bash $SCRIPT_DIR/start_kiosk.sh
 Restart=on-failure
 RestartSec=10
-WorkingDirectory=/home/admin
+WorkingDirectory=/home/$USER
 StandardOutput=journal
 StandardError=journal
 
