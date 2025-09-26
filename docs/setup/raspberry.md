@@ -31,10 +31,16 @@
 10. Click **WRITE** to flash the OS to the SD card and confirm that you want to erase all the data on the SD card.
  
 11. When the SD card is done flashing you can take it out and put it into the Raspberry Pi.
- 
 
-## SSH connection to gitlab
-To be able to connect to the repository stored in gitlab or any other git provider an ssh key is required. To generate this key run: `ssh-keygen` in the terminal of the Raspberry. 
+
+## Installing Git
+To Install git use:
+```bash
+sudo apt-get install git
+```
+
+### SSH connection to gitlab
+To be able to connect to the repository stored in gitlab or any other git provider an ssh key is required. To generate this key run: `ssh-keygen -t ed25519 -C "your_email@example.com"` in the terminal of the Raspberry. 
 
 A folder named `.ssh` will be created inside this folder you will find 2 files:
 
@@ -43,10 +49,31 @@ A folder named `.ssh` will be created inside this folder you will find 2 files:
 
 Now navigate to this .ssh folder and run `cat id_rsa_pub`. Copy the contents that is printed to the console and input this in your SSH tokens on your git provider.
 
-## Setting git user on raspberry
+### Setting git user on raspberry
 To switch between the git user currently developing on the raspberry a small script was created `switch-git-user.sh`.
 
 To use run in root of project
 ```bash
-./switch-git-user.sh "Name" "Email"
+./scripts/switch-git-user.sh "Name" "Email"
 ```
+
+## Adding another WiFi network
+1. List WiFi networks
+    ```bash
+    nmcli dev wifi list
+    ```
+2. Connect to a WiFi network
+    ```bash
+    sudo nmcli dev wifi connect "SSDID" password "Password"
+    ```
+3. Verify Connection
+    ```bash
+    nmcli connection show
+    ```
+    ```bash
+    ip a
+    ```
+3. Configs are stored:
+    ```bash
+    cd /etc/NetworkManager/system-connections/
+    ```

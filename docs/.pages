@@ -4,3 +4,4 @@ nav:
 - Setup:
     - 📷 Raspberry Pi Camera: setup/raspicam
     - 🍓 Raspberry Pi: setup/raspberry
+    - 🖥️ Chromium Kiosk: setup/kiosk
