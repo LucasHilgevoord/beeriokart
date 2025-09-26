@@ -37,7 +37,7 @@ class VideoStreaming:
     def start_streaming(self):
         """Start a stream to a webserver to allow monitoring of camera output. Blocking function"""
 
-        def generate_frames():
+        def _generate_frames():
             """Generate frames to be sent to to the hosted webserver"""
             try:
                 while True:
@@ -57,6 +57,6 @@ class VideoStreaming:
         @self.__app.route('/')
         def video_feed():
             print("Starting video feed")
-            return Response(generate_frames(), mimetype='multipart/x-mixed-replace; boundary=frame')
+            return Response(_generate_frames(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
         self.__app.run(host=self.__host, port=self.__port, debug=False, use_reloader=False)

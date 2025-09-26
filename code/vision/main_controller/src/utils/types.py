@@ -6,6 +6,12 @@ class Vector2D:
     y: float
 
 @dataclass
+class Corner:
+    id: int
+    position: Vector2D
+
+
+@dataclass
 class TrackedKart:
     id: int
     position: Vector2D
