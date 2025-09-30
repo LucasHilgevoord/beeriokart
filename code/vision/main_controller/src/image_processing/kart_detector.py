@@ -19,18 +19,21 @@ class KartDetector:
 
         self._minimum_contour_area = 5000 # Beware this might be changed based on viewpoint and kart size
 
-    def detect_karts(self, frame: np.ndarray) -> list[TrackedKart]:
+    def detect_karts(self, frame: np.ndarray) -> tuple[np.ndarray, list[TrackedKart]]:
         kart_list: list[TrackedKart] = []
 
         for color in self.colors:
             id, lower_color, upper_color = self.colors[color]
             color_mask = self._detect_color(frame, upper_color, lower_color)
-            blob_frame, center_point = self._detect_biggest_blob(color_mask)
-            self.__stream.push_frame(blob_frame)
+            center_point = self._detect_biggest_blob(color_mask)
             if center_point is not None:
                 kart_list.append(TrackedKart(id=id, position=center_point))
         
-        return kart_list
+        if kart_list:
+            karts_frame = self._draw_karts(frame, kart_list)
+            return karts_frame, kart_list
+
+        return frame, kart_list
     
     def _detect_color(self, frame: np.ndarray, upper_color: np.ndarray, lower_color: np.ndarray) -> np.ndarray:
         if upper_color.size != 3 or lower_color.size != 3:
@@ -40,9 +43,11 @@ class KartDetector:
         color_mask = cv2.inRange(hsv, lower_color, upper_color)
         return color_mask
 
-    def _detect_biggest_blob(self, mask_frame) -> tuple[np.ndarray, Vector2D]:
+    def _detect_biggest_blob(self, mask_frame) -> Vector2D:
+        #TODO: Test if finding countours directly is better than canny + dilation
         edges = cv2.Canny(mask_frame, 30, 100)  # Lower thresholds for more edges
         
+        #TODO: Test if dilation is required (expensive operation)
         dilation_kernel = np.ones((3, 3), np.uint8)
         dilated = cv2.dilate(edges, dilation_kernel, iterations=2)
 
@@ -50,13 +55,9 @@ class KartDetector:
         filtered_contours = [cnt for cnt in contours if cv2.contourArea(cnt) > self._minimum_contour_area]
         
         if not filtered_contours:
-            return np.zeros_like(mask_frame), None
-        
-        # Create an empty image to draw contours on
-        filtered_contour_image = np.zeros_like(mask_frame)
+            return None
         largest_contour = max(filtered_contours, key=cv2.contourArea)
-        cv2.drawContours(filtered_contour_image, [largest_contour], -1, (255, 255, 255), thickness=5) # cv2.FILLED to fill completely 
-
+        
         # Compute centroid of the largest contour
         center_point: Vector2D = None
         centroid = cv2.moments(largest_contour)
@@ -65,6 +66,28 @@ class KartDetector:
                 x=int(centroid['m10'] / centroid['m00']),
                 y=int(centroid['m01'] / centroid['m00'])
             )
-            cv2.circle(filtered_contour_image, (center_point.x, center_point.y), radius=10, color=(127, 127, 127), thickness=-1)
+        
+        return center_point
+    
 
-        return filtered_contour_image, center_point
+    def _draw_karts(self, frame: np.ndarray, karts: list[TrackedKart], size = 50):
+        for kart in karts:
+            cx, cy = kart.position.x, kart.position.y
+            top_left = (cx - size, cy - size)
+            bottom_right = (cx + size, cy + size)
+
+            # Draw  square
+            cv2.rectangle(frame, top_left, bottom_right, (0, 255, 0), 2)
+
+            # Draw Player above square
+            cv2.putText(
+                frame,
+                f"Player {kart.id}",
+                (cx - size, cy - size - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (0, 255, 0),
+                2
+            )
+
+        return frame

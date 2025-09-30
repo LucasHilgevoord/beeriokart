@@ -9,29 +9,21 @@ class CornerDetector:
         self._stream = VideoStreaming()
         self._dictionary = aruco.getPredefinedDictionary(dictionary)
         self._parameters = aruco.DetectorParameters_create()
-        self._mask = None
 
-    def get_circuit_frame(self, frame) -> np.ndarray:
+    def get_circuit_mask(self, frame) -> tuple[np.ndarray, np.ndarray]:
         if frame is None:
-            return frame
+            return frame, None
 
-        if self._mask is not None:
-            return cv2.bitwise_and(frame, frame, mask=self._mask)
-
-
-        corner_frame, corners = self._detect_corners(frame)
-
+        corners = self._detect_corners(frame)
         if len(corners) != 4:
-            print(len(corners))
-            return frame
-        
-        print(len(corners))
-
-        self._mask = self._create_circuit_mask(frame, corners)
-        return cv2.bitwise_and(frame, frame, mask=self._mask)
+            return frame, None
+    
+        mask = self._create_circuit_mask(frame, corners)
+        masked_frame = cv2.bitwise_and(frame, frame, mask=mask)
+        return masked_frame, mask
 
 
-    def _detect_corners(self, frame: np.ndarray) -> tuple[np.ndarray, list[Corner]]:
+    def _detect_corners(self, frame: np.ndarray) -> list[Corner]:
         gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         marker_corners, marker_ids, rejected_candidates = aruco.detectMarkers(
@@ -44,8 +36,6 @@ class CornerDetector:
         seen_ids = set()
 
         if marker_ids is not None and len(marker_ids) > 0:
-            cv2.aruco.drawDetectedMarkers(frame, marker_corners, marker_ids)
-            print(len(marker_corners))
             for i, marker in enumerate(marker_corners):
                 marker_id = int(marker_ids[i, 0])
                 
@@ -65,7 +55,7 @@ class CornerDetector:
                     )
                 )
 
-        return frame, corners_list
+        return corners_list
 
     def _create_circuit_mask(self, frame: np.ndarray, corners: list[Corner]) -> np.ndarray:
         if len(corners) != 4:

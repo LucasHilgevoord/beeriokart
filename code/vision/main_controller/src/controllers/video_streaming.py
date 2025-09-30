@@ -1,7 +1,6 @@
 # Used for debugging can be completely overhauled if needed
 from flask import Flask, Response
 import logging
-from controllers.camera_controller import CameraController
 import cv2
 import numpy as np
 import threading

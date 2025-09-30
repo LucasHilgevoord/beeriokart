@@ -10,7 +10,6 @@ class Corner:
     id: int
     position: Vector2D
 
-
 @dataclass
 class TrackedKart:
     id: int
