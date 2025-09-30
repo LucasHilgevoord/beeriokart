@@ -12,4 +12,3 @@ sudo apt-get install ffmpeg
 - Run virtual environment ```source venv/bin/activate``` you should now see (venv) as prefix in your terminal.
 - Install dependencies in virtual environment ```pip install requirements.txt -r```
 - How to run exit virtual environment ```deactivate```
-

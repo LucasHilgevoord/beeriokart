@@ -1,12 +1,13 @@
+import time
+import os
 from picamera2 import Picamera2
 from picamera2.encoders import H264Encoder
 from picamera2.outputs import FfmpegOutput
-import time
-import os
+
 
 
 class CameraController:
-    def __init__(self, resolution=(640, 480), bitrate=10000, output_dir='camera_output'):
+    def __init__(self, resolution=(640, 480), bitrate=10000, output_dir='camera_output', verbose=False):
         """
         Initializes the camera with the specified resolution.
 
@@ -14,6 +15,9 @@ class CameraController:
             resolution (tuple): A tuple specifying the resolution of the camera as (width, height). 
             Defaults to (640, 480).
         """
+        if not verbose:
+            os.environ["LIBCAMERA_LOG_LEVELS"] = "3"
+
         print("Creating Camera Object")
         self.__picam2 = None
         self.__bitrate = bitrate
