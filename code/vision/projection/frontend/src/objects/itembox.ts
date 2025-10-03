@@ -1,4 +1,4 @@
-import { AnimatedSprite, Assets, Graphics } from "pixi.js";
+import { AnimatedSprite, Assets } from "pixi.js";
 import { GameObject } from "./gameObject";
 import type { ItemBoxData } from "./types";
 
@@ -10,6 +10,7 @@ export class ItemBox extends GameObject {
 
         this.setPosition(data.position);
         this.createAnimation();
+        this.container.visible = true;
     }
 
     private async createAnimation() {
@@ -19,5 +20,17 @@ export class ItemBox extends GameObject {
         this.anim.scale = 0.5;
         this.container.addChild(this.anim);
         this.anim.play();
+    }
+    
+    public update(data: ItemBoxData) {
+        this.setPosition(data.position);
+    }
+
+    public pickup() {
+        this.container.visible = false;
+    }
+
+    public revive() {
+        this.container.visible = true;
     }
 }

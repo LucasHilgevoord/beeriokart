@@ -2,53 +2,139 @@ import { Application, Assets } from 'pixi.js';
 import { LayerManager } from '../layers/layoutManager';
 import { CornerCalibration } from '../helpers/cornerCalibration';
 
-import gameData from '../data/gameData.json';
 import { config } from '../config';
 import { CornerMarkers } from '../helpers/cornerMarkers';
-
-export type GameInitOptions = {
-    background?: number | string;
-    resizeTo?: Window | HTMLElement;
-};
+import { Bus, Events } from '../services/eventbus/bus';
+import { GameState } from './store';
+import { ObjectService } from '../services/objects/objectService'
+import { requestSetup } from '../services/socket/handlers';
+import { GameTriggerDTO, GameUpdateDTO, ItemBoxPickedDTO } from '../services/socket/dtos';
 
 export class Game {
     public readonly app: Application;
     public readonly layers: LayerManager;
+    public readonly objectService: ObjectService;
+
+    private readonly enableDebug: boolean = true;
+    private  markersVisible : boolean = true;
+
     private calibration: CornerCalibration | null = null;
     private cornerMarkers: CornerMarkers | null = null;
+
+    /// Listeners
+    private onGameSetupFetched?: any;
+    private onGameStart?: any;
+    private onGameDataUpdated?: any;
+    private onGameTrigger?: any;
 
     constructor() {
         this.app = new Application();
         this.layers = new LayerManager();
+        this.objectService = new  ObjectService();
     }
 
-    async init(opts: GameInitOptions = {}) {
+    async init() {
+        await this.setupWindow();
+
+        // Listen for keypress to toggle something
+        if (this.enableDebug) {
+            window.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() === config.controlsKeys.toggleCalibration) {
+                    this.toggleCalibration();
+                }
+                if (e.key.toLowerCase() === config.controlsKeys.toggleCornerMarkers) {
+                    this.markersVisible  = !this.markersVisible ;
+                    this.showCornerMarkers(this.markersVisible );
+                }
+                if (e.key.toLowerCase() === config.controlsKeys.requestSetup) {
+                    requestSetup();
+                }
+            });
+        }
+
+        // TODO: Show game placeholder
+        this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
+            // this.onGameSetupFetched.unsubscribe();
+            this.setupGame(state)
+        });
+    }
+    
+    //#region Game States
+    private async setupGame(state: GameState) {
+        this.stopGame();
+
+        console.log("Game: State - Setup", state);
+        await this.loadAssets();
+        await this.setupScene(state);
+
+        this.showCornerMarkers(true);
+
+        let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
+            onSetupComplete.unsubscribe();
+            this.completeSetup()
+        });
+    }
+
+    private completeSetup() {
+        console.log("Game: State - Setup Completed");
+        this.showCornerMarkers(false);
+
+        this.onGameStart = Bus.addListener(Events.onGameStart, () => {
+            this.onGameStart.unsubscribe();
+            this.startGame();
+        });
+    }
+
+    private async startGame() {
+        console.log("Game: State - Start");
+        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdateDTO) => {
+            this.objectService.updateObjects(update)
+        });
+
+        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTriggerDTO) => {
+            console.log("OnTrigger");
+            this.onTrigger(event);
+        });
+    }
+
+    private onTrigger(event: GameTriggerDTO) {
+        // TODO: Should probably not be a string but fine for now.
+        switch (event.name) {
+            case 'itemBoxPicked':
+                const itembox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
+                if(itembox) {itembox.pickup();}
+                break;
+            case 'reviveItemBox':
+                const reviveItemBox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
+                if(reviveItemBox) {reviveItemBox.revive();}
+            default:
+                break;
+        }
+    }
+
+    private stopGame() {
+        this.onGameDataUpdated?.unsubscribe();
+        this.onGameTrigger?.unsubscribe();
+    }
+    //#endregion
+
+    private async setupWindow() {
+        console.log("Game: Window setup");
+
         await this.app.init({
-            background: opts.background ?? 0x000000,
-            resizeTo: opts.resizeTo ?? window,
+            background: 0x000000,
+            resizeTo: window,
             // antialias: true,
         });
 
         // Setup layers and handle resizing
         this.layers.mount(this.app.stage, this.app.renderer.width, this.app.renderer.height);
-        const handleResize = () => {
-            this.layers.resize(this.app.renderer.width, this.app.renderer.height);
-        };
+        this.layers.circuit.container.addChild(this.objectService.container);
+        this.objectService.container.zIndex = 100;
+
+        const handleResize = () => { this.layers.resize(this.app.renderer.width, this.app.renderer.height);};
         window.addEventListener('resize', handleResize);
         handleResize();
-
-        await this.loadAssets();
-        await this.setupGame();
-        
-        // Listen for keypress to toggle calibration mode
-        window.addEventListener('keydown', (e) => {
-            if (e.key.toLowerCase() === config.controlsKeys.toggleCalibration) {
-                this.toggleCalibration();
-            }
-            if (e.key.toLowerCase() === config.controlsKeys.toggleCornerMarkers) {
-                this.toggleCornerMarkers();
-            }
-        });
     }
 
     private async loadAssets() {
@@ -58,26 +144,27 @@ export class Game {
         ]);
     }
     
-    private async setupGame() {
-        // Load default track (temp)
-        const trackW = 1900;
-        const trackH = 900;
+    private async setupScene(state: GameState) {
+        const trackW = state.track.dimensions?.width ?? 1900;
+        const trackH = state.track.dimensions?.height ?? 900;
         this.layers.circuit.setSize(trackW, trackH);
+
+        // TODO: For testing we just center the track
         this.layers.circuit.setPosition(
             (this.app.renderer.width - trackW) / 2,
             (this.app.renderer.height - trackH) / 2,
         );
-        this.layers.circuit.Track?.setSize(trackW, trackH);
-        await this.layers.circuit.Track?.setTrackSvg(config.tracks[1].filePath);
-        
-        // Load some test objects
-        this.layers.circuit.objects.loadFromData(gameData.objects);
+        // this.layers.circuit.setPosition(
+        //     state.track.dimensions?.centerPos.x ?? (this.app.renderer.width - trackW) / 2,
+        //     state.track.dimensions?.centerPos.y ?? (this.app.renderer.height - trackH) / 2,
+        // );
 
-        // Start the game loop
-        this.app.ticker.add((ticker) => {
-            const deltaTime = ticker.deltaMS / 1000;
-            this.layers.circuit.objects.update(deltaTime);
-        });
+        this.layers.circuit.Track?.setSize(trackW, trackH);
+        await this.layers.circuit.Track?.setTrackSvg(config.trackPath + state.track.svgName);
+
+        // TODO: Setup objects
+        console.log(this.objectService);
+        this.objectService.setupObjects(state);
     }
 
     private toggleCalibration() {
@@ -100,12 +187,16 @@ export class Game {
         });
     }
 
-    private toggleCornerMarkers()
+    private showCornerMarkers(enabled: boolean)
     {
-        if (this.cornerMarkers) {
+        if (!enabled) {
+            if (this.cornerMarkers) {
+                console.log("Hide corner markers");
                 this.cornerMarkers.destroy?.();
                 this.cornerMarkers = null;
+            }
         } else {
+            console.log("Show corner markers");
             this.cornerMarkers = new CornerMarkers(this.app, 100, this.layers.circuit.getCorners());
             this.cornerMarkers.create();
         }

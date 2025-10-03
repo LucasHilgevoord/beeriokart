@@ -3,13 +3,10 @@
 
 import numpy as np
 from utils.types import Vector2D, TrackedKart
-from controllers.video_streaming import VideoStreaming
 import cv2
 
 class KartDetector:
     def __init__(self):
-        self._stream = VideoStreaming()
-
         self._green_lower = np.array([40, 70, 70])
         self._green_upper = np.array([80, 255, 255])
 

@@ -31,7 +31,7 @@ class CalibrationState(State):
     def update(self, controller):
         while controller.mask is None:
             # Perform corner detection
-            frame = controller._camera.generate_frame()
+            frame = controller.camera.generate_frame()
             frame = cv2.cvtColor(frame, cv2.COLOR_RGBA2BGR)
 
             if frame is None:
@@ -39,7 +39,7 @@ class CalibrationState(State):
                 return
 
             circuit_frame, controller.mask = self._cornerDetector.get_circuit_mask(frame)
-            controller._stream.push_frame(circuit_frame) # Debug
+            controller.server.push_frame(circuit_frame) # Debug
         
         print("Corner mask found switching to Idle state")
         controller.switch_state(controller.idle_state)
