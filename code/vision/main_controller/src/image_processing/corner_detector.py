@@ -1,12 +1,10 @@
 import numpy as np
 from utils.types import Vector2D, Corner
-from controllers.video_streaming import VideoStreaming
 import cv2
 from cv2 import aruco
 
 class CornerDetector:
     def __init__(self, dictionary=aruco.DICT_ARUCO_ORIGINAL):
-        self._stream = VideoStreaming()
         self._dictionary = aruco.getPredefinedDictionary(dictionary)
         self._parameters = aruco.DetectorParameters_create()
 

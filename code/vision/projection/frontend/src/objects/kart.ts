@@ -16,4 +16,9 @@ export class Kart extends GameObject {
         this.setPosition(data.position);
         this.setRotationDeg(data.rotation);
     }
+
+    public update(data: KartData) {
+        this.setPosition(data.position);
+        this.setRotationDeg(data.rotation);
+    }
 }

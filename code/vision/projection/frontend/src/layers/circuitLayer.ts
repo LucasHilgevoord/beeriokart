@@ -1,12 +1,12 @@
 import { BaseLayer } from "./baseLayer";
 import { Track } from "../components/track";
-import { ObjectManager } from "../core/objectManager";
+import { ObjectService } from "../services/objects/objectService";
 
 export class CircuitLayer extends BaseLayer {
     private track?: Track;
     public get Track () { return this.track; }
 
-    public readonly objects = new ObjectManager();
+    public readonly objects = new ObjectService();
 
     constructor() {
         super();

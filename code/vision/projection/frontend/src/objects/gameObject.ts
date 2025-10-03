@@ -17,7 +17,5 @@ export abstract class GameObject {
         this.container.destroy({ children: true });
     }
 
-    public update(deltatime: number) {
-        // Override
-    }
+    public update(data: any): void {};
 }

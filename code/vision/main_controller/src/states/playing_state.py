@@ -23,10 +23,10 @@ class PlayingState(State):
 
     def update(self, controller):
         while self._playing:
-            frame = controller._camera.generate_frame()
+            frame = controller.camera.generate_frame()
             formatted_frame = self._formatter.format_circuit_image(frame, controller.mask)
             karts_frame, karts = self._kartDetector.detect_karts(formatted_frame)
-            controller._stream.push_frame(karts_frame) # Debug
+            controller.server.push_frame(karts_frame) # Debug
             
             if karts: 
                 # TODO:Send data to the frontend for visualisation (Kart locations)
