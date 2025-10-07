@@ -35,7 +35,12 @@ const now = () => Date.now();
 
 namespace.on('connection', (socket) => {
   console.log('client connected:', socket.id);
-  socket.emit('socket:status', { type: 'info', message: 'connected to Socket.IO', timestamp: now() });
+
+  // send socket:status wrapped as message
+  socket.emit('message', {
+    event: 'socket:status',
+    payload: { type: 'info', message: 'connected to Socket.IO', timestamp: now() },
+  });
 
   gameStart = false;
 
@@ -56,39 +61,48 @@ namespace.on('connection', (socket) => {
     reviveTimers.clear();
     pendingTriggers.length = 0;
 
-    socket.emit('game:setup', {
-      track: {
-        id: trackId,
-        name: 'Circuit 01',
-        svgName: 'circuit-01.svg',
-        dimensions: {
-          width: 1920,
-          heigh: 1080,
-          centerPos: { x: (1920 / 2), y: (1080 / 2) }
+    // send setup wrapped in message
+    socket.emit('message', {
+      event: 'game:setup',
+      payload: {
+        track: {
+          id: trackId,
+          name: 'Circuit 01',
+          svgName: 'circuit-01.svg',
+          dimensions: {
+            width: 1920,
+            heigh: 1080,
+            centerPos: { x: 1920 / 2, y: 1080 / 2 },
+          },
+          lapCount: 3,
         },
-        lapCount: 3
+        objects: {
+          karts,
+          itemBoxes,
+        },
+        sequence: sequence,
+        timestamp: now(),
       },
-      objects: {
-        karts,
-        itemBoxes
-      },
-      sequence: sequence,
-      timestamp: now(),
     });
   };
 
   setupGame();
 
+  // setupComplete → message
   setTimeout(() => {
-    socket.emit('game:setupComplete');
+    socket.emit('message', { event: 'game:setupComplete', payload: undefined });
 
     setTimeout(() => {
-      socket.emit('game:start');
+      socket.emit('message', { event: 'game:start', payload: undefined });
       gameStart = true;
     }, 1000);
   }, 1000);
 
-  const hb = setInterval(() => socket.emit('socket:heartbeat', now()), 1000);
+  // heartbeat → message
+  const hb = setInterval(() => {
+    socket.emit('message', { event: 'socket:heartbeat', payload: now() });
+  }, 1000);
+
   socket.on('game:requestSetup', setupGame);
   socket.on('socket:pong', (data) => {
     console.log('pong', data);
@@ -96,8 +110,6 @@ namespace.on('connection', (socket) => {
 
   const testLoop = setInterval(() => {
     if (!gameStart) return;
-
-    /** tick-local triggers */
     const trigger = [];
 
     // move karts a little
@@ -157,15 +169,23 @@ namespace.on('connection', (socket) => {
     }
 
     sequence += 1;
-    socket.emit('game:update', {
-      sequence: sequence,
-      timestamp: now(),
-      updates: { karts },
+
+    // send update wrapped in message
+    socket.emit('message', {
+      event: 'game:update',
+      payload: {
+        sequence: sequence,
+        timestamp: now(),
+        updates: { karts },
+      },
     });
 
     if (trigger.length) {
       console.log('Send trigger', trigger.map(t => t.name));
-      socket.emit('game:trigger', trigger);
+      socket.emit('message', {
+        event: 'game:trigger',
+        payload: trigger,
+      });
     }
   }, TICK_INTERVAL);
 

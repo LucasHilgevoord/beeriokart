@@ -122,7 +122,7 @@ export class Game {
         console.log("Game: Window setup");
 
         await this.app.init({
-            background: 0x000000,
+            background: 0x43573C,
             resizeTo: window,
             // antialias: true,
         });
@@ -162,8 +162,6 @@ export class Game {
         this.layers.circuit.Track?.setSize(trackW, trackH);
         await this.layers.circuit.Track?.setTrackSvg(config.trackPath + state.track.svgName);
 
-        // TODO: Setup objects
-        console.log(this.objectService);
         this.objectService.setupObjects(state);
     }
 

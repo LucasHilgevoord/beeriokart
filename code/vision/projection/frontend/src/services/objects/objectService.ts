@@ -1,19 +1,19 @@
 import { Container } from "pixi.js";
 import { Kart } from "../../objects/kart";
 import { ItemBox } from "../../objects/itembox";
-import { ObjectFactory } from "./objectFactory";
+import { GameObjectCollection } from "./gameObjectCollection";
 import { GameUpdateDTO, ItemBoxDTO, KartDTO } from "../socket/dtos";
 import { GameState } from "../../core/store";
 
 export class ObjectService {
     public readonly container = new Container();
 
-    public kartFactory = new ObjectFactory<Kart, KartDTO>(
+    public kartFactory = new GameObjectCollection<Kart, KartDTO>(
         d => d.id,
         d => new Kart({ id: d.id, position: d.position, rotation: d.rotation, playerId: d.playerId })
     );
 
-    public itemBoxFactory = new ObjectFactory<ItemBox, ItemBoxDTO>(
+    public itemBoxFactory = new GameObjectCollection<ItemBox, ItemBoxDTO>(
         d => d.id,
         d => new ItemBox({ id: d.id, position: d.position })
     );

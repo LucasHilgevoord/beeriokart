@@ -9,6 +9,7 @@ To do this we use a Chromium Kiosk to set this up we have 3 scripts in the `scri
 
 ## Setting up
 To set up the kiosk ssh into the pi or connect a monitor and keyboard to the pi and folow these steps:
+- Edit the `config.sh`, `setup.sh`, and enter in your pi username
 - `cd {project-folder}/` into the project folder
 - `cd scripts/kiosk/` open the kiosk scripts folder
 - Check to make sure the config.sh file has the correct url

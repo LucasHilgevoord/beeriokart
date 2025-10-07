@@ -1,5 +1,12 @@
 import type { GameSetupDTO, GameUpdateDTO, StatusMsg, SendPong, GameTriggerDTO } from './dtos';
+export type ServerMessage = {
+  [K in keyof ServerEvents]: {
+    event: K;
+    payload: Parameters<ServerEvents[K]>[0];
+  };
+}[keyof ServerEvents];
 
+// Events you receive from the server
 export const ServerEvent = {
     gameSetup: 'game:setup',
     gameSetupComplete: 'game:setupComplete',
@@ -10,12 +17,15 @@ export const ServerEvent = {
     socketHeartbeat: 'socket:heartbeat',
 } as const;
 
+// Events you send to the server
 export const ClientEvent = {
+    register: 'register',
     gameRequestSetup: 'game:requestSetup',
     socketPong: 'socket:pong',
 } as const;
 
 export interface ServerEvents {
+    message: (payload: ServerMessage) => void;
     [ServerEvent.gameSetup]: (payload: GameSetupDTO) => void;
     [ServerEvent.gameSetupComplete]: () => void;
     [ServerEvent.gameStart]: () => void;
@@ -26,6 +36,7 @@ export interface ServerEvents {
 }
 
 export interface ClientEvents {
+    [ClientEvent.register]: (data: {name: string}) => void;
     [ClientEvent.gameRequestSetup]: () => void;
     [ClientEvent.socketPong]?: (data: SendPong) => void;
 }

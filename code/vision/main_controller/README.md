@@ -5,6 +5,7 @@
 sudo apt install libcap-dev
 sudo apt install -y python3-picamera2
 sudo apt-get install ffmpeg
+sudo apt install -y python3-opencv
 ```
 
 ### Create virtual environment

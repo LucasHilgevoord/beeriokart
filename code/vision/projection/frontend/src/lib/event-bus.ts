@@ -6,13 +6,13 @@ export const defaultEventBusOptions: EventBusOptions = {
     processCurrentEventOnSubscribe: false,
 };
 
-export interface SubscriptionI {
+export interface ISubscription {
     unsubscribe(): void;
 }
 
 export interface EventBusI<T extends string> {
     fire(event: T, payload?: any): void;
-    addListener(event: T, handler: (payload: any) => void): SubscriptionI;
+    addListener(event: T, handler: (payload: any) => void): ISubscription;
     removeListener(event: T, key: string): void;
 }
 
@@ -20,7 +20,7 @@ export function generateKey(): string {
     return `key_${Date.now()}-${Math.random()}`;
 }
 
-export class Subscription<T extends string> implements SubscriptionI {
+export class Subscription<T extends string> implements ISubscription {
     private key: string;
     private eventBus: EventBusI<T>;
     private event: T;
@@ -63,7 +63,7 @@ export class EventBus<T extends string> implements EventBusI<T> {
         this.isFiring = false;
     }
 
-    addListener(event: T, handler: (payload: any) => void): SubscriptionI {
+    addListener(event: T, handler: (payload: any) => void): ISubscription {
         const key = generateKey();
 
         if (!this.handlers.has(event)) {

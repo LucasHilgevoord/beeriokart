@@ -1,7 +1,7 @@
 import { Container } from "pixi.js";
 import { GameObject } from "../../objects/gameObject";
 
-export class ObjectFactory<Obj extends GameObject, D> {
+export class GameObjectCollection<Obj extends GameObject, D> {
     public readonly container = new Container();
     private objects = new Map<number, Obj>();
 
@@ -13,7 +13,6 @@ export class ObjectFactory<Obj extends GameObject, D> {
     }
 
     public sync(list: D[] = []) {
-        // console.log("Syncing object factory with list of length", list.length);
         const objects = new Set(list.map(this.getId));
 
         // remove unused/removed

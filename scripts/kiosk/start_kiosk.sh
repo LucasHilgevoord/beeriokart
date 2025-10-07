@@ -21,6 +21,10 @@ print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
+# Start npm server
+"$SCRIPT_DIR/start_frontend.sh" &
+
+
 print_status "Starting single display kiosk..."
 print_status "Display URL: $KIOSK_URL (zoom: ${KIOSK_ZOOM}x)"
 
@@ -79,9 +83,11 @@ print_status "Using display: $DISPLAY1"
 xrandr --output "$DISPLAY1" --auto --primary
 
 # Start Chromium
-print_status "Starting Chromium in kiosk mode..."
+print_status "Starting Chromium in fullscreen mode..."
 chromium-browser \
-    --kiosk \
+    --app="$KIOSK_URL" \
+    --start-fullscreen \
+    --auto-open-devtools-for-tabs \
     --noerrdialogs \
     --disable-infobars \
     --disable-session-crashed-bubble \
@@ -94,9 +100,27 @@ chromium-browser \
     --disable-web-security \
     --disable-features=VizDisplayCompositor \
     --force-device-scale-factor="$KIOSK_ZOOM" \
-    --user-data-dir="/tmp/chromium-kiosk" \
-    --no-sandbox \
-    "$KIOSK_URL" &
+    --user-data-dir="/tmp/chromium-kiosk" &
+
+# print_status "Starting Chromium in kiosk mode..."
+# chromium-browser \
+#     --kiosk \
+#     --noerrdialogs \
+#     --disable-infobars \
+#     --disable-session-crashed-bubble \
+#     --disable-restore-session-state \
+#     --disable-background-timer-throttling \
+#     --disable-renderer-backgrounding \
+#     --disable-backgrounding-occluded-windows \
+#     --disable-features=TranslateUI \
+#     --disable-component-extensions-with-background-pages \
+#     --disable-web-security \
+#     --disable-features=VizDisplayCompositor \
+#     --force-device-scale-factor="$KIOSK_ZOOM" \
+#     --user-data-dir="/tmp/chromium-kiosk" \
+#     --no-sandbox \
+#     "$KIOSK_URL" & \
+# TODO: Remove devtools on publish
 
 print_success "Single display kiosk started!"
 
