@@ -13,6 +13,7 @@
   "license": "ISC",
   "dependencies": {
     "aruco-marker": "^3.0.1",
+    "node.js": "^0.0.1-security",
     "pixi.js": "^8.13.2",
     "socket.io-client": "^4.8.1",
     "vite": "^7.1.5"

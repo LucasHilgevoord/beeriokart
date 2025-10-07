@@ -1,7 +1,9 @@
+import datetime
 import threading
 import socketio
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
+from utils.types import ServerMessage
 import uvicorn
 import numpy as np
 import cv2
@@ -46,6 +48,16 @@ class GameServer:
             if client_name:
                 self._clients[client_name] = sid
                 print(f"Registered {sid} as client {client_name}")
+                
+                connected_msg = {
+                    "event": "socket:status",
+                    "payload": {
+                        "type": "info",
+                        "message": "connected to Socket.IO",
+                        "timestamp": int(datetime.datetime.now().timestamp() * 1000),
+                    }
+                }
+                await message(sid, connected_msg)
         #endregion
 
         #endregion
@@ -64,7 +76,7 @@ class GameServer:
         if not sid:
             print(f"Client {client_name} not connected")
             return
-        await self._sio.emit("server_message", data, to=sid)
+        await self._sio.emit("message", data, to=sid)
 
     def is_client_connected(self, client_name):
         return client_name in self._clients

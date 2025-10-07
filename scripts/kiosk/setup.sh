@@ -18,7 +18,7 @@ print_warning() { echo -e "${YELLOW}[KIOSK]${NC} $1"; }
 print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 
 # Change this to the correct user
-USER="melvin"
+USER="lucas"
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -86,6 +86,7 @@ sudo systemctl enable kiosk.service
 # Set proper permissions
 chmod +x "$SCRIPT_DIR/start_kiosk.sh"
 chmod +x "$SCRIPT_DIR/config.sh"
+chmod +x "$SCRIPT_DIR/start_frontend.sh"
 
 print_success "Kiosk setup complete!"
 print_status "Configuration files are in: $SCRIPT_DIR"

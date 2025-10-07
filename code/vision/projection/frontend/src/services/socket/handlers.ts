@@ -2,7 +2,21 @@ import type { GameTriggerDTO, GameSetupDTO, GameUpdateDTO, StatusMsg } from './d
 import {gameState, setupGameState, updateGameState } from '../../core/store';
 import { Bus, Events } from '../eventbus/bus';
 import { getSocket } from './socketIO';
-import { ClientEvent } from './events';
+import { ClientEvent, ServerEvent, ServerMessage } from './events';
+
+export function onServerMessage(message: ServerMessage) {
+  switch (message.event) {
+    case ServerEvent.gameSetup: return onGameSetup(message.payload);
+    case ServerEvent.gameUpdate: return onGameUpdate(message.payload);
+    case ServerEvent.gameTrigger: return onGameTrigger(message.payload);
+    case ServerEvent.gameSetupComplete: return onSetupComplate();
+    case ServerEvent.gameStart: return onGameStart();
+    case ServerEvent.socketStatus: return onSocketStatus(message.payload);
+    case ServerEvent.socketHeartbeat: return onSocketHeartbeat(message.payload);
+    default:
+      console.warn('[onServerMessage] Unhandled event:', message.event, message.payload);
+  }
+}
 
 export function onGameSetup(payload: GameSetupDTO) {
     setupGameState(payload);
