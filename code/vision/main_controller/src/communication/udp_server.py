@@ -1,4 +1,4 @@
-
+# Probably not used if socket.io volatile works
 import socket
 
 class UDPServer:

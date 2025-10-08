@@ -85,12 +85,13 @@ class GameServer:
         #endregion
 
     #region socket functions
-    async def send_message_to_client(self, client_name, data):
+    async def send_message_to_client(self, client_name, data, volatile=False):
         sid = self._clients.get(client_name)
         if not sid:
             print(f"Client {client_name} not connected")
             return
-        await self._sio.emit("message", data, to=sid)
+        await self._sio.emit("message", data, to=sid, ignore_queue=volatile)
+
 
     def is_client_connected(self, client_name):
         return client_name in self._clients
