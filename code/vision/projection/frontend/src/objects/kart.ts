@@ -9,8 +9,11 @@ export class Kart extends GameObject {
         super(data.id);
         this.playerId = data.playerId;
 
+        console.log(data);
+
         const gfx = new Graphics();
-        gfx.circle(0, 0, 15).fill(0xff4444).stroke({ width: 2, color: 0xffffff });
+        // let numberToHex = data.color.toString(16);
+        gfx.circle(0, 0, 30).fill(0x000000).stroke({ width: 2, color: 0x00FF00});
         this.container.addChild(gfx);
 
         this.setPosition(data.position);

@@ -26,8 +26,8 @@ class GameController:
         self.state = new_state
         self.state.on_enter(self)
 
-    def run(self):
+    async def run(self):
         self.switch_state(self.setup_state)
         while True:
-            self.state.update(self)
+            await self.state.update(self)
             time.sleep(0.01)

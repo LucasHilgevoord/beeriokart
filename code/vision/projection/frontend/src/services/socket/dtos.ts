@@ -8,7 +8,8 @@ export type KartDTO = {
     id: number;
     playerId: number;
     position: Vec2;
-    rotation: number
+    rotation: number;
+    color: number;
 };
 
 export type ItemBoxDTO = {

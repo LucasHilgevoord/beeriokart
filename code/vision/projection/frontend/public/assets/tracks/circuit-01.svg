@@ -1,11 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     width="1200" height="480" viewBox="0 0 1200 480"
+     width="1920" height="1080" viewBox="0 0 1920 1080"
      shape-rendering="geometricPrecision">
-  <rect x="40" y="40" width="1120" height="400" rx="200" ry="200"
+
+  <!-- Outer border of track -->
+  <rect x="25" y="30" width="1870" height="1020" rx="460" ry="460"
         fill="none"
         stroke="white"
-        stroke-width="80"
+        stroke-width="8"
         stroke-linecap="round"
-        stroke-linejoin="round"
-        vector-effect="non-scaling-stroke" />
+        stroke-linejoin="round" />
+
+  <!-- Inner border of track -->
+  <rect x="305" y="310" width="1310" height="460" rx="180" ry="180"
+        fill="none"
+        stroke="white"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-linejoin="round" />
+
 </svg>

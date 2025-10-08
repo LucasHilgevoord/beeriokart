@@ -6,6 +6,7 @@ export class CornerMarkers {
     private size: number;
     private squares: Sprite[] = [];
     private corners: Corner[];
+    
     constructor(app: Application, size = 40, corners: Corner[]) {
         this.app = app;
         this.size = size;
@@ -17,7 +18,13 @@ export class CornerMarkers {
 
         for (const [index, { x, y }] of this.corners.entries()) {
             const sprite = new Sprite(this.createArucoTexture(index, this.size));
-            sprite.anchor.set(0.5);
+
+            // Depending on the aruco id change anchor
+            // id 1 should be top left id 2 should be top right id 3 bottom right id 4 bottom left
+            const anchor = this.getAnchorForId(index);
+            sprite.anchor.set(anchor.x, anchor.y);
+
+
             sprite.x = x;
             sprite.y = y;
             sprite.width = this.size;
@@ -25,6 +32,16 @@ export class CornerMarkers {
             
             this.app.stage.addChild(sprite);
             this.squares.push(sprite);
+        }
+    }
+
+    private getAnchorForId(id: number): { x: number; y: number } {
+        switch (id) {
+            case 0: return { x: 0.0, y: 0.0 }; // Top-left
+            case 1: return { x: 1.0, y: 0.0 }; // Top-right
+            case 2: return { x: 0.0, y: 1.0 }; // Bottom-right
+            case 3: return { x: 1.0, y: 1.0 }; // Bottom-left
+            default: return { x: 0.0, y: 0.0 }; // Default to Top-left
         }
     }
 
@@ -60,8 +77,6 @@ export class CornerMarkers {
 
         return this.app.renderer.generateTexture(gfx);
     }
-
-
 
     public updateCorners(corners: Corner[]) {
         this.corners = corners;

@@ -39,13 +39,12 @@ export function setupGameState(setupData: GameSetupDTO) {
         state.track = setupData.track;
 
         state.karts = Object.fromEntries(
-            setupData.objects.karts.map(kart => [kart.id, kart])
+            (setupData.objects.karts ?? []).map(kart => [kart.id, kart])
         );
 
         state.itemBoxes = Object.fromEntries(
-            setupData.objects.itemBoxes.map(itembox => [itembox.id, itembox])
+            (setupData.objects.itemBoxes ?? []).map(b => [b.id, b])
         );
-
         state.sequence = 0;
         state.timestamp = setupData.timestamp;
         return state;

@@ -100,7 +100,6 @@ chromium-browser \
     --disable-backgrounding-occluded-windows \
     --disable-features=TranslateUI \
     --disable-component-extensions-with-background-pages \
-    --disable-web-security \
     --disable-features=VizDisplayCompositor \
     --force-device-scale-factor="$KIOSK_ZOOM" \
     --user-data-dir="/tmp/chromium-kiosk" &
