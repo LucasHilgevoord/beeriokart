@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@msgpack/msgpack": "^3.1.2",
     "aruco-marker": "^3.0.1",
     "node.js": "^0.0.1-security",
     "pixi.js": "^8.13.2",

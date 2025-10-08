@@ -15,6 +15,8 @@ export const ServerEvent = {
     gameTrigger: 'game:trigger',
     socketStatus: 'socket:status',
     socketHeartbeat: 'socket:heartbeat',
+
+    binary: 'binary',
 } as const;
 
 // Events you send to the server
@@ -33,6 +35,8 @@ export interface ServerEvents {
     [ServerEvent.gameTrigger]: (payload: GameTriggerDTO[]) => void;
     [ServerEvent.socketStatus]: (payload: StatusMsg) => void;
     [ServerEvent.socketHeartbeat]: (serverTimeMs: number) => void;
+
+    [ServerEvent.binary]: (data: ArrayBuffer) => void;
 }
 
 export interface ClientEvents {

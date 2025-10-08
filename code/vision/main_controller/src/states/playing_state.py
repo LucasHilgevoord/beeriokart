@@ -5,7 +5,7 @@ from utils.constants import KNOWN_CLIENTS
 from states.state import State
 import time
 import asyncio
-
+import msgpack
 
 class PlayingState(State):
     def __init__(self):
@@ -45,21 +45,44 @@ class PlayingState(State):
             # Build and send update payload (only if we have detections)
             if karts:
                 ## TODO: This might be slowing down everything.
-                karts_payload = [
-                    asdict(k) if is_dataclass(k) else vars(k) for k in karts
-                ]
+                # karts_payload = [
+                #     asdict(k) if is_dataclass(k) else vars(k) for k in karts
+                # ]
+
+                # update_payload = {
+                #     "updates": {"karts": karts_payload},
+                #     "sequence": self.sequence,
+                #     "timestamp": int(time.time() * 1000),
+                # }
+
+                # await controller.server.send_message_to_client(
+                #     KNOWN_CLIENTS[0],
+                #     {
+                #         "event": "game:update",
+                #         "payload": update_payload,
+                #     },
+                # )
+
 
                 update_payload = {
-                    "updates": {"karts": karts_payload},
+                    "updates": {
+                        "karts": [
+                            {"id": k.id, "position": (k.position.x, k.position.y), "rotation": k.rotation}
+                            for k in karts
+                        ]
+                    },
                     "sequence": self.sequence,
                     "timestamp": int(time.time() * 1000),
                 }
 
+                binary_data = msgpack.packb(update_payload)
+
                 await controller.server.send_message_to_client(
                     KNOWN_CLIENTS[0],
                     {
-                        "event": "game:update",
-                        "payload": update_payload,
+                        "event": "binary",
+                        "payload": binary_data,
                     },
                 )
+
                 print(karts)

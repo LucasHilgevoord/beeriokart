@@ -1,6 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import { type ServerEvents, type ClientEvents, ClientEvent } from './events';
 import {onServerMessage } from './handlers';
+import { decode } from '@msgpack/msgpack';
 
 let socket: Socket<ServerEvents, ClientEvents> | null = null;
 //const SOCKET_URL = 'http://127.0.0.1:8787'; // PC
@@ -32,6 +33,11 @@ export function getSocket() {
 
 export function startClient() {
     const socket = getSocket();
+    socket.on("binary", (data: ArrayBuffer) => {
+        const payload : any = decode(new Uint8Array(data));
+        console.log(payload.updates.karts);
+    });
+
     socket.on("message", onServerMessage);
     socket.connect();
 
