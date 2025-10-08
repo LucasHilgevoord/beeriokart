@@ -32,6 +32,7 @@ class Kart:
     playerId: int
     position: Vector2D
     rotation: int
+    color: int
 
 
 @dataclass

@@ -122,7 +122,7 @@ export class Game {
         console.log("Game: Window setup");
 
         await this.app.init({
-            background: 0x43573C,
+            background: 0x000000,
             resizeTo: window,
             // antialias: true,
         });

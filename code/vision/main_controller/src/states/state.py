@@ -19,5 +19,5 @@ class State(ABC):
         pass
 
     @abstractmethod
-    def update(self, controller: "GameController"):
+    async def update(self, controller: "GameController"):
         pass

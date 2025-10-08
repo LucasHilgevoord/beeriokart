@@ -7,7 +7,7 @@ const io = new Server(server, {
   cors: { origin: '*' }
 });
 
-const namespace = io.of('/game');
+const namespace = io.of('');
 const TICK_INTERVAL = 250;
 
 //#region Testing
@@ -16,15 +16,16 @@ let sequence = 0;
 let gameStart = false;
 
 const kartsSetup = [
-  { id: 0, playerId: 1, position: { x: 700, y: 750 }, rotation: 0 },
-  { id: 1, playerId: 2, position: { x: 700, y: 800 }, rotation: 0 },
+  { id:0, playerId:1, position: {x:800, y:860}, rotation:90, color: 0x00FF00 },
+  { id:1, playerId:2, position: {x:720, y:960}, rotation:90, color: 0xFF0000 },
+  { id:2, playerId:3, position: {x:640, y:860}, rotation:90, color: 0x0000FF },
+  { id:3, playerId:4, position: {x:560, y:960}, rotation:90, color: 0xFFFF00 },
 ];
 let karts = kartsSetup;
 
 const itemBoxesSetup = [
-  { id: 0, position: { x: 90, y: 450 }, isActive: 1 },
-  { id: 1, position: { x: 30, y: 450 }, isActive: 1 },
-  { id: 2, position: { x: 750, y: 800 }, isActive: 1 },
+  { id: 0, position: {x:90,  y:540}, isActive: 1 },
+  { id: 1, position: {x:230, y:540}, isActive: 1 },
 ];
 let itemBoxes = itemBoxesSetup;
 
@@ -90,7 +91,7 @@ namespace.on('connection', (socket) => {
 
   // setupComplete → message
   setTimeout(() => {
-    socket.emit('message', { event: 'game:setupComplete', payload: undefined });
+    // socket.emit('message', { event: 'game:setupComplete', payload: undefined });
 
     setTimeout(() => {
       socket.emit('message', { event: 'game:start', payload: undefined });

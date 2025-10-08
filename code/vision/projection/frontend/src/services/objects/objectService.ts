@@ -10,7 +10,7 @@ export class ObjectService {
 
     public kartFactory = new GameObjectCollection<Kart, KartDTO>(
         d => d.id,
-        d => new Kart({ id: d.id, position: d.position, rotation: d.rotation, playerId: d.playerId })
+        d => new Kart({ id: d.id, position: d.position, rotation: d.rotation, playerId: d.playerId, color: d.color })
     );
 
     public itemBoxFactory = new GameObjectCollection<ItemBox, ItemBoxDTO>(

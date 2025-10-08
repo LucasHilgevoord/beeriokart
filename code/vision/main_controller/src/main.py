@@ -1,3 +1,7 @@
+import threading
+import asyncio
+from controllers.game_controller import GameController
+
 # from communication.canbus import CanBus
 # import time
 
@@ -13,19 +17,11 @@
 #     print("\nCtrl+C detected, shutting down CAN bus...")
 #     can_bus.bus.shutdown()
 #     print("CAN bus shutdown complete.")
-from controllers.game_controller import GameController
+
 game = GameController()
-# game.testLoop()
-game.run()
 
+def run_game():
+    asyncio.run(game.run())
 
-
-# from utils.constants import KNOWN_CLIENTS
-# from communication.socket import Socket
-# s = Socket()
-# s.run()
-
-# while True:
-#     print(".")
-#     time.sleep(1)
-#     print(s.is_client_connected(KNOWN_CLIENTS[0]))
+thread = threading.Thread(target=run_game)
+thread.start()

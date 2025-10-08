@@ -11,5 +11,5 @@ class EndState(State):
         print("Handle not implemented in state")
         pass
 
-    def update(self, controller):
+    async def update(self, controller):
         pass

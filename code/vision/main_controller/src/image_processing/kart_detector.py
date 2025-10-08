@@ -2,8 +2,9 @@
 # - https://stackoverflow.com/questions/64396183/opencv-find-a-middle-line-of-a-contour-python 
 
 import numpy as np
-from utils.types import Vector2D, TrackedKart
+from utils.types import Vector2D, Kart
 import cv2
+from communication.game_server import GameServer
 
 class KartDetector:
     def __init__(self):
@@ -14,17 +15,18 @@ class KartDetector:
             "green": (1, self._green_lower, self._green_upper),
         }
 
-        self._minimum_contour_area = 5000 # Beware this might be changed based on viewpoint and kart size
+        self._minimum_contour_area = 25 # Beware this might be changed based on viewpoint and kart size
+        self._stream = GameServer()
 
-    def detect_karts(self, frame: np.ndarray) -> tuple[np.ndarray, list[TrackedKart]]:
-        kart_list: list[TrackedKart] = []
+    def detect_karts(self, frame: np.ndarray) -> tuple[np.ndarray, list[Kart]]:
+        kart_list: list[Kart] = []
 
         for color in self.colors:
             id, lower_color, upper_color = self.colors[color]
             color_mask = self._detect_color(frame, upper_color, lower_color)
             center_point = self._detect_biggest_blob(color_mask)
             if center_point is not None:
-                kart_list.append(TrackedKart(id=id, position=center_point))
+                kart_list.append(Kart(id=id, playerId=(id+1), position=center_point, rotation=0, color=0x00FF00)) #TODO: Fix color & Rotation
         
         if kart_list:
             karts_frame = self._draw_karts(frame, kart_list)
@@ -42,13 +44,14 @@ class KartDetector:
 
     def _detect_biggest_blob(self, mask_frame) -> Vector2D:
         #TODO: Test if finding countours directly is better than canny + dilation
-        edges = cv2.Canny(mask_frame, 30, 100)  # Lower thresholds for more edges
+        # edges = cv2.Canny(mask_frame, 30, 100)  # Lower thresholds for more edges
         
         #TODO: Test if dilation is required (expensive operation)
         dilation_kernel = np.ones((3, 3), np.uint8)
-        dilated = cv2.dilate(edges, dilation_kernel, iterations=2)
-
-        contours, _ = cv2.findContours(dilated, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        dilated = cv2.dilate(mask_frame, dilation_kernel, iterations=20)
+        erode = cv2.erode(dilated, dilation_kernel, iterations=10)
+        # self._stream.push_frame(erode) # Debug
+        contours, _ = cv2.findContours(erode, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         filtered_contours = [cnt for cnt in contours if cv2.contourArea(cnt) > self._minimum_contour_area]
         
         if not filtered_contours:
@@ -67,7 +70,7 @@ class KartDetector:
         return center_point
     
 
-    def _draw_karts(self, frame: np.ndarray, karts: list[TrackedKart], size = 50):
+    def _draw_karts(self, frame: np.ndarray, karts: list[Kart], size = 25):
         for kart in karts:
             cx, cy = kart.position.x, kart.position.y
             top_left = (cx - size, cy - size)

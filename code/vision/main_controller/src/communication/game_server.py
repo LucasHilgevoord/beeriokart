@@ -12,7 +12,21 @@ import asyncio
 from utils.constants import KNOWN_CLIENTS
 
 class GameServer:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            with cls._lock:
+                if not cls._instance:
+                    cls._instance = super(GameServer, cls).__new__(cls)
+        return cls._instance
+
     def __init__(self, host="0.0.0.0", port=5000, video_resolution=(1280, 720)):
+        if hasattr(self, "_initialized") and self._initialized:
+            return
+        self._initialized = True
+
         self.host = host
         self.port = port
         self.video_resolution = video_resolution
@@ -21,7 +35,7 @@ class GameServer:
         self._sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
         self._app = FastAPI()
         self._app_sio = socketio.ASGIApp(self._sio, self._app)
-        self._app.mount("/socket.io", self._app_sio)  # only WebSocket events go here
+        self._app.mount("/socket.io", self._app_sio)
         self._clients = {}
 
         #region Socket.IO events
@@ -82,12 +96,11 @@ class GameServer:
         return client_name in self._clients
     #endregion
     #region video stream
-    # Push a new video frame
     def push_frame(self, frame: np.ndarray):
+        return
         with self._frame_lock:
             self._frame = frame
 
-    # Generate MJPEG frames for FastAPI
     def _generate_frames(self):
         while True:
             with self._frame_lock:
@@ -101,7 +114,6 @@ class GameServer:
                 b"Content-Type: image/jpeg\r\n\r\n" + buffer.tobytes() + b"\r\n")
     #endregion
 
-    # Run the server
     def run(self):
         def start():
             uvicorn.run(self._app, host=self.host, port=self.port)

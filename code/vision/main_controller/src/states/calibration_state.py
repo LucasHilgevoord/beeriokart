@@ -1,6 +1,7 @@
 import time
 from image_processing.corner_detector import CornerDetector
 from states.state import State
+from utils.constants import KNOWN_CLIENTS
 import cv2
 
 # TODO: Should the corner detector only return the mask so that we do not need the corner detector after the calibration state?
@@ -28,7 +29,7 @@ class CalibrationState(State):
         # Handle message from frontend declaring markers are now disabled
         pass
 
-    def update(self, controller):
+    async def update(self, controller):
         while controller.mask is None:
             # Perform corner detection
             frame = controller.camera.generate_frame()
@@ -42,4 +43,12 @@ class CalibrationState(State):
             controller.server.push_frame(circuit_frame) # Debug
         
         print("Corner mask found switching to Idle state")
+
+        # TODO: Add ACK from client that the game setup is done! Otherwise it might miss it
+        time.sleep(1)
+        print(f"Game setup done")
+
+        await controller.server.send_message_to_client(
+            KNOWN_CLIENTS[0], { "event": "game:setupComplete" }
+        )
         controller.switch_state(controller.idle_state)

@@ -5,6 +5,7 @@ export type KartData = {
     playerId: number;
     position: Vec2;
     rotation: number;
+    color: number;
 };
 
 export type ItemBoxData = {
