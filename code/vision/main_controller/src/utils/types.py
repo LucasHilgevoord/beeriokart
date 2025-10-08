@@ -112,3 +112,13 @@ class StatusMsg:
     type: Literal["info", "warn", "error"]
     message: str
     timestamp: int
+@dataclass
+class CanBusSendMessage:
+    playerid: int
+    forceStop: bool
+    boostActive: bool
+    
+@dataclass
+class CanBusRecvMessage:
+    playerid: int
+    itembtn: bool

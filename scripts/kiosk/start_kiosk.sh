@@ -2,6 +2,9 @@
 
 # Kiosk startup script - runs the actual kiosk display
 # This script is called by the systemd service
+echo setup the link to can0 device and set bitrate to 500000
+sudo ip link set can0 up type can bitrate 500000
+
 
 set -e
 
