@@ -52,8 +52,6 @@ class TrackDimensions:
 @dataclass
 class Track:
     id: int
-    name: str
-    svgName: str
     dimensions: TrackDimensions
     lapCount: int
 

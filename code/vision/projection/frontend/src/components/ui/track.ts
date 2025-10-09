@@ -16,15 +16,19 @@ export class Track {
     private _h: number;
     private padding: number;
     private svgSprite?: Sprite;
+    private trackId?: number;
+    private tracks = ["circuit-00.svg", "circuit-01.svg"];
+    private trackDirectory: string;
 
     public get width() { return this._w; }
     public get height() { return this._h; }
 
-    constructor(options: TrackOptions) {
+    constructor(options: TrackOptions, trackDirectory: string) {
         this._w = options.width;
         this._h = options.height;
         this._x = options.x ?? 0;
         this._y = options.y ?? 0;
+        this.trackDirectory = trackDirectory;
 
         this.padding = options.padding ?? 0;
 
@@ -38,8 +42,10 @@ export class Track {
         this.layoutSvg();
     }
 
-    public async setTrackSvg(src: string) {
-        const texture = (await Assets.load(src)) as Texture;
+    public async setTrack(id: number) {
+        this.trackId = id;
+        console.log(this.trackDirectory + this.tracks[id].toString())
+        const texture = (await Assets.load(this.trackDirectory + this.tracks[id].toString())) as Texture;
         const sprite = new Sprite(texture);
         sprite.anchor.set(0.5, 0.5);
         this.svgSprite?.destroy();
@@ -77,6 +83,13 @@ export class Track {
         this._h = height;
         this.redraw();
         return this;
+    }
+
+    public nextTrack() {
+        if (this.trackId === undefined) return;
+        const nextId = (this.trackId + 1) % this.tracks.length;
+        console.log(nextId)
+        this.setTrack(nextId);
     }
 
     public getCorners(): {x: number, y: number}[] {

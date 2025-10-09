@@ -18,8 +18,6 @@ class SetupState(State):
     gameSetup = GameSetup(
         track=Track(
             id=1,
-            name="Circuit 01",
-            svgName="circuit-01.svg",
             dimensions=TrackDimensions(
                 width=1920,
                 height=1080,

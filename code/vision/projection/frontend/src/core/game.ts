@@ -1,15 +1,12 @@
 import { Application, Assets } from 'pixi.js';
 import { LayerManager } from '../layers/layoutManager';
-import { CornerCalibration } from '../helpers/cornerCalibration';
-
-import { config } from '../config';
 import { CornerMarkers } from '../helpers/cornerMarkers';
 import { Bus, Events } from '../services/eventbus/bus';
 import { GameState } from './store';
 import { ObjectService } from '../services/objects/objectService'
-import { requestSetup } from '../services/socket/handlers';
 import { GameTriggerDTO, GameUpdateDTO } from '../services/socket/dtos';
 import { SplashScreen } from '../components/ui/splashscreen';
+import { DebugHelper } from '../helpers/debugHelper';
 
 export class Game {
     public readonly app: Application;
@@ -17,34 +14,17 @@ export class Game {
     public readonly objectService: ObjectService;
 
     private readonly enableDebug: boolean = true;
-    private  markersVisible : boolean = true;
-
-    private calibration: CornerCalibration | null = null;
-    private cornerMarkers: CornerMarkers | null = null;
 
     private splashScreen?: SplashScreen;
+    private cornerMarkers: CornerMarkers | null = null;
+    private debugHelper?: DebugHelper;
+
 
     /// Listeners
     private onGameSetupFetched?: any;
     private onGameStart?: any;
     private onGameDataUpdated?: any;
     private onGameTrigger?: any;
-
-    private debugStateSet: boolean = false;
-    private debugState: GameState = {
-        track: {
-            id: 1,
-            name:"Circuit 01",
-            svgName:"circuit-01.svg",
-            dimensions: { width: 1920, height: 1080, centerPos: { x:1920/2, y:1080/2} },
-            lapCount: 3,
-        },
-        karts: {}, // no karts yet
-        itemBoxes: {}, // no item boxes yet
-        state: null,
-        sequence: 0,
-        timestamp: Date.now(),
-    };
 
     constructor() {
         this.app = new Application();
@@ -57,32 +37,10 @@ export class Game {
 
         // Listen for keypress to toggle something
         if (this.enableDebug) {
-            window.addEventListener('keydown', (e) => {
-                if (e.key.toLowerCase() === config.controlsKeys.toggleCalibration) {
-                    this.toggleCalibration();
-                }
-                if (e.key.toLowerCase() === config.controlsKeys.toggleCornerMarkers) {
-                    this.markersVisible  = !this.markersVisible ;
-                    this.showCornerMarkers(this.markersVisible );
-                }
-                if (e.key.toLowerCase() === config.controlsKeys.requestSetup) {
-                    requestSetup();
-                }
-                if (e.key.toLowerCase() === config.controlsKeys.debugState) {
-                    if (this.debugStateSet) {
-                        console.log("Disabling debug state");
-                        this.debugStateSet = false;
-                        Bus.fire(Events.onGameSetupDataFetched, null);
-                    } else {
-                        console.log("Enabling debug state");
-                        this.debugStateSet = true;
-                        Bus.fire(Events.onGameSetupDataFetched, this.debugState);
-                    }
-                }
-            });
+            this.debugHelper = new DebugHelper(this);
+            this.debugHelper.createInputHandlers();
         }
 
-        // TODO: Show game placeholder
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
 
@@ -100,7 +58,7 @@ export class Game {
         await this.loadAssets();
         await this.setupScene(state);
 
-        this.showCornerMarkers(true);
+        this.setCornerMarkersVisibility(true);
 
         let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
             onSetupComplete.unsubscribe();
@@ -110,7 +68,7 @@ export class Game {
 
     private completeSetup() {
         console.log("Game: State - Setup Completed");
-        this.showCornerMarkers(false);
+        this.setCornerMarkersVisibility(false);
 
         this.onGameStart = Bus.addListener(Events.onGameStart, () => {
             this.onGameStart.unsubscribe();
@@ -130,7 +88,7 @@ export class Game {
         });
     }
 
-    public createSplashScreen() {
+    private createSplashScreen() {
         const centerX = this.app.renderer.width / 2;
         const centerY = this.app.renderer.height / 2;
 
@@ -147,11 +105,19 @@ export class Game {
         console.log("Splash screen created and centered");
     }
 
-    public removeSplashScreen() {
+    private removeSplashScreen() {
         if (this.splashScreen) {
             this.splashScreen.view.destroy();
             this.splashScreen = undefined;
             console.log("Splash screen removed");
+        }
+    }
+
+    public toggleSplashScreen() {
+        if (this.splashScreen) {
+            this.removeSplashScreen();
+        } else {
+            this.createSplashScreen();
         }
     }
 
@@ -222,44 +188,30 @@ export class Game {
         // );
 
         this.layers.circuit.Track?.setSize(trackW, trackH);
-        await this.layers.circuit.Track?.setTrackSvg(config.trackPath + state.track.svgName);
+        await this.layers.circuit.Track?.setTrack(state.track.id);
 
         this.objectService.setupObjects(state);
     }
 
-    private toggleCalibration() {
-        if (this.calibration) {
-            this.calibration.destroy();
-            this.calibration = null;
-            return;
-        }
-        this.calibration = new CornerCalibration(this.app, (rect) => {
-            this.layers.circuit.setPosition(rect.x, rect.y);
-            this.layers.circuit.setSize(rect.width, rect.height);
-            
-            if (this.layers.circuit.Track) 
-                this.layers.circuit.Track.setSize(rect.width, rect.height);
-
-            this.calibration?.destroy();
-            this.calibration = null;
-            if(this.cornerMarkers) 
-                this.cornerMarkers.updateCorners(this.layers.circuit.getCorners());
-        });
-    }
-
-    private showCornerMarkers(enabled: boolean)
-    {
-        if (!enabled) {
-            if (this.cornerMarkers) {
-                console.log("Hide corner markers");
-                this.cornerMarkers.destroy?.();
-                this.cornerMarkers = null;
-            }
-        } else {
-            console.log("Show corner markers");
+    public setCornerMarkersVisibility(enabled: boolean) {
+        if (!this.cornerMarkers) {
+            // Initialize once
             this.cornerMarkers = new CornerMarkers(this.app, 100, this.layers.circuit.getCorners());
             this.cornerMarkers.create();
         }
+        
+        if (enabled) {
+            console.log("Show corner markers");
+            this.cornerMarkers.show(this.layers.circuit.getCorners());
+        } else {
+            console.log("Hide corner markers");
+            this.cornerMarkers.hide();
+        }
+    }
+
+    public getCornerMarkersVisibility(): boolean {
+        if (!this.cornerMarkers) return false;
+        return this.cornerMarkers.getVisibility();
     }
 
     mount(element: HTMLElement) {

@@ -68,11 +68,9 @@ namespace.on('connection', (socket) => {
       payload: {
         track: {
           id: trackId,
-          name: 'Circuit 01',
-          svgName: 'circuit-01.svg',
           dimensions: {
             width: 1920,
-            heigh: 1080,
+            height: 1080,
             centerPos: { x: 1920 / 2, y: 1080 / 2 },
           },
           lapCount: 3,

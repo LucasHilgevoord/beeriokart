@@ -1,3 +1,4 @@
+// Unused class for now, might be useful later
 import { Application, Graphics, Rectangle, FederatedPointerEvent } from 'pixi.js';
 import { config } from '../config';
 
