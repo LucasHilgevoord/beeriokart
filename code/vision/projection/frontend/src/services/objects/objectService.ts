@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
-import { Kart } from "../../objects/kart";
-import { ItemBox } from "../../objects/itembox";
+import { Kart } from "../../components/gameObjects/kart";
+import { ItemBox } from "../../components/gameObjects/itembox";
 import { GameObjectCollection } from "./gameObjectCollection";
 import { GameUpdateDTO, ItemBoxDTO, KartDTO } from "../socket/dtos";
 import { GameState } from "../../core/store";

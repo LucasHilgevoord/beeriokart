@@ -56,7 +56,7 @@ class SetupState(State):
         print(f"Client {KNOWN_CLIENTS[0]} connected!")
 
         # TODO: Add ACK
-        print(f"Sending game setup")
+        print("Sending game setup")
         await controller.server.send_message_to_client(
             KNOWN_CLIENTS[0],
             {

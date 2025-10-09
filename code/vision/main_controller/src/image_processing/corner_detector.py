@@ -41,15 +41,13 @@ class CornerDetector:
                     continue
                 seen_ids.add(marker_id)
 
-                # marker has 4 corners, compute the center
                 pts = marker.reshape((4, 2))
-                center_x = float(np.mean(pts[:, 0]))
-                center_y = float(np.mean(pts[:, 1]))
-
+                x, y = pts[marker_id]
+                
                 corners_list.append(
                     Corner(
                         id=marker_id,
-                        position=Vector2D(x=center_x, y=center_y)
+                        position=Vector2D(x=x, y=y)
                     )
                 )
 
