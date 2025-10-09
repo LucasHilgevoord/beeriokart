@@ -1,11 +1,11 @@
 export const config = {
     controlsKeys: {
-        toggleCalibration: 'c',
         toggleCornerMarkers: 'm',
         cancelCalibration: 'Escape',
         requestSetup: 'r',
         pauseGame: 'p',
-        debugState: 'f'
+        debugState: 'f',
+        toggleSplashScreen: 's',
+        nextTrack: 't'
     },
-    trackPath: '/assets/tracks/'
 };

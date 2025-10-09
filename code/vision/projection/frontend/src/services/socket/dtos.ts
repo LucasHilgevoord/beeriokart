@@ -25,8 +25,6 @@ export type ItemDTO = {
 
 export type TrackDTO = {
     id: number;
-    name: string;
-    svgName: string;
     dimensions?: TrackDimensionDTO;
     lapCount: number;
 };

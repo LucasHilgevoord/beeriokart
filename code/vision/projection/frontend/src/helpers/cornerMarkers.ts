@@ -6,7 +6,8 @@ export class CornerMarkers {
     private size: number;
     private squares: Sprite[] = [];
     private corners: Corner[];
-    
+    private markersVisible : boolean = true;
+
     constructor(app: Application, size = 40, corners: Corner[]) {
         this.app = app;
         this.size = size;
@@ -88,5 +89,31 @@ export class CornerMarkers {
     public destroy(): void {
         this.squares.forEach(sq => sq.destroy());
         this.squares = [];
+    }
+
+    public getVisibility(): boolean {
+        return this.markersVisible;
+    }
+
+    public show(newPos?: {x: number, y: number}[]): void {
+        if (this.markersVisible) return;
+        this.markersVisible = true;
+
+        for (const sprite of this.squares) {
+            sprite.visible = true;
+        }
+
+        if(newPos) {
+            this.updateCorners(newPos);
+        }
+    }
+
+    public hide(): void {
+        if (!this.markersVisible) return;
+        this.markersVisible = false;
+
+        for (const sprite of this.squares) {
+            sprite.visible = false;
+        }
     }
 }

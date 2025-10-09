@@ -16,7 +16,7 @@ export class CircuitLayer extends BaseLayer {
 
     public createTrack() {
         // Start with an empty track, will be set later via calibration or manually
-        this.track = new Track({ width: 0, height: 0, padding: 0 });
+        this.track = new Track({ width: 0, height: 0, padding: 0 }, "/assets/tracks/");
 
         // Add at the bottom layer (So the objects are above it)
         this.container.addChildAt(this.track.view, 0);
@@ -36,5 +36,9 @@ export class CircuitLayer extends BaseLayer {
     
     public getCorners(): {x: number, y: number}[] {
        return this.track?.getCorners().map(({ x, y }) => this.circuitToScreen(x, y)) ?? [];
+    }
+
+    public nextTrack() {
+        this.track?.nextTrack();
     }
 }
