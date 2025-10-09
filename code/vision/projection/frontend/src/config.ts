@@ -5,6 +5,7 @@ export const config = {
         cancelCalibration: 'Escape',
         requestSetup: 'r',
         pauseGame: 'p',
+        debugState: 'f'
     },
     trackPath: '/assets/tracks/'
 };

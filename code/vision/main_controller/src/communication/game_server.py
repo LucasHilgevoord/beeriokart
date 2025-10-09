@@ -92,6 +92,7 @@ class GameServer:
             return
         await self._sio.emit("message", data, to=sid)
 
+
     def is_client_connected(self, client_name):
         return client_name in self._clients
     #endregion

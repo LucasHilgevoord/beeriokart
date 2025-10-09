@@ -4,8 +4,6 @@ from image_processing.kart_detector import KartDetector
 from utils.constants import KNOWN_CLIENTS
 from states.state import State
 import time
-import asyncio
-
 
 class PlayingState(State):
     def __init__(self):
@@ -62,4 +60,5 @@ class PlayingState(State):
                         "payload": update_payload,
                     },
                 )
+
                 print(karts)

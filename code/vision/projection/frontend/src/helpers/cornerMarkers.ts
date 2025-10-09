@@ -19,11 +19,8 @@ export class CornerMarkers {
         for (const [index, { x, y }] of this.corners.entries()) {
             const sprite = new Sprite(this.createArucoTexture(index, this.size));
 
-            // Depending on the aruco id change anchor
-            // id 1 should be top left id 2 should be top right id 3 bottom right id 4 bottom left
             const anchor = this.getAnchorForId(index);
             sprite.anchor.set(anchor.x, anchor.y);
-
 
             sprite.x = x;
             sprite.y = y;

@@ -1,5 +1,5 @@
 import { BaseLayer } from "./baseLayer";
-import { Track } from "../components/track";
+import { Track } from "../components/ui/track";
 import { ObjectService } from "../services/objects/objectService";
 
 export class CircuitLayer extends BaseLayer {

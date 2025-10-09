@@ -8,7 +8,8 @@ import { Bus, Events } from '../services/eventbus/bus';
 import { GameState } from './store';
 import { ObjectService } from '../services/objects/objectService'
 import { requestSetup } from '../services/socket/handlers';
-import { GameTriggerDTO, GameUpdateDTO, ItemBoxPickedDTO } from '../services/socket/dtos';
+import { GameTriggerDTO, GameUpdateDTO } from '../services/socket/dtos';
+import { SplashScreen } from '../components/ui/splashscreen';
 
 export class Game {
     public readonly app: Application;
@@ -21,11 +22,29 @@ export class Game {
     private calibration: CornerCalibration | null = null;
     private cornerMarkers: CornerMarkers | null = null;
 
+    private splashScreen?: SplashScreen;
+
     /// Listeners
     private onGameSetupFetched?: any;
     private onGameStart?: any;
     private onGameDataUpdated?: any;
     private onGameTrigger?: any;
+
+    private debugStateSet: boolean = false;
+    private debugState: GameState = {
+        track: {
+            id: 1,
+            name:"Circuit 01",
+            svgName:"circuit-01.svg",
+            dimensions: { width: 1920, height: 1080, centerPos: { x:1920/2, y:1080/2} },
+            lapCount: 3,
+        },
+        karts: {}, // no karts yet
+        itemBoxes: {}, // no item boxes yet
+        state: null,
+        sequence: 0,
+        timestamp: Date.now(),
+    };
 
     constructor() {
         this.app = new Application();
@@ -49,12 +68,26 @@ export class Game {
                 if (e.key.toLowerCase() === config.controlsKeys.requestSetup) {
                     requestSetup();
                 }
+                if (e.key.toLowerCase() === config.controlsKeys.debugState) {
+                    if (this.debugStateSet) {
+                        console.log("Disabling debug state");
+                        this.debugStateSet = false;
+                        Bus.fire(Events.onGameSetupDataFetched, null);
+                    } else {
+                        console.log("Enabling debug state");
+                        this.debugStateSet = true;
+                        Bus.fire(Events.onGameSetupDataFetched, this.debugState);
+                    }
+                }
             });
         }
 
         // TODO: Show game placeholder
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
+            this.removeSplashScreen();
+
             // this.onGameSetupFetched.unsubscribe();
+            console.log("Game: onGameSetupFetched");
             this.setupGame(state)
         });
     }
@@ -97,6 +130,32 @@ export class Game {
         });
     }
 
+    public createSplashScreen() {
+        const centerX = this.app.renderer.width / 2;
+        const centerY = this.app.renderer.height / 2;
+
+        this.splashScreen = new SplashScreen({
+            width: 200,
+            height: 200,
+            x: centerX,
+            y: centerY,
+            padding: 0,
+            imageSrc: "/assets/logo/beeriokart-logo.png"
+        });
+
+        this.app.stage.addChild(this.splashScreen.view);
+        console.log("Splash screen created and centered");
+    }
+
+    public removeSplashScreen() {
+        if (this.splashScreen) {
+            this.splashScreen.view.destroy();
+            this.splashScreen = undefined;
+            console.log("Splash screen removed");
+        }
+    }
+
+
     private onTrigger(event: GameTriggerDTO) {
         // TODO: Should probably not be a string but fine for now.
         switch (event.name) {
@@ -127,6 +186,9 @@ export class Game {
             // antialias: true,
         });
 
+
+        this.createSplashScreen();
+        
         // Setup layers and handle resizing
         this.layers.mount(this.app.stage, this.app.renderer.width, this.app.renderer.height);
         this.layers.circuit.container.addChild(this.objectService.container);
