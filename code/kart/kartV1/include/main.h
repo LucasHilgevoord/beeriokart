@@ -17,7 +17,6 @@
 #include "throttle.h"
 #include "steering.h"
 #include "led.h"
-#include "battery.h"
 
 #define STACK_SIZE 4095
 // Task priorities
