@@ -1,0 +1,69 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" version="28.0.3">
+  <diagram name="Page-1" id="1fBxxRIJq_LrfRZU4s66">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-1" target="yoIYtA0-3Nvs0Bd21G-w-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-1" value="CALIBRATION" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="150" width="90" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-2" target="yoIYtA0-3Nvs0Bd21G-w-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-20" value="START PRESSED" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" connectable="0" vertex="1" parent="yoIYtA0-3Nvs0Bd21G-w-5">
+          <mxGeometry x="-0.4" y="1" relative="1" as="geometry">
+            <mxPoint x="17" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-2" target="yoIYtA0-3Nvs0Bd21G-w-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="120" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="485" y="110" />
+              <mxPoint x="315" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-18" value="RECALIBRATE TRIGGERED" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" connectable="0" vertex="1" parent="yoIYtA0-3Nvs0Bd21G-w-16">
+          <mxGeometry x="0.024" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-2" value="IDLE" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="150" width="90" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-4" target="yoIYtA0-3Nvs0Bd21G-w-12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="585" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-4" value="PLAYING" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="150" width="90" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-8" target="yoIYtA0-3Nvs0Bd21G-w-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-8" value="SETUP" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="150" width="90" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="yoIYtA0-3Nvs0Bd21G-w-12" target="yoIYtA0-3Nvs0Bd21G-w-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-19" value="START PRESSED" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" connectable="0" vertex="1" parent="yoIYtA0-3Nvs0Bd21G-w-14">
+          <mxGeometry x="-0.4435" y="-1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-12" value="END" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="310" width="90" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yoIYtA0-3Nvs0Bd21G-w-15" value="&lt;b&gt;SETUP&lt;/b&gt;: Turn on camera, Establish socket connection with frontend, Establish canbus connection with controllergateway&lt;div&gt;&lt;b&gt;CALIBRATION&lt;/b&gt;: Trigger frontend markers, Create mask, Detect players participating,&lt;/div&gt;&lt;div&gt;&lt;b&gt;IDLE&lt;/b&gt;: Wait for player input&lt;/div&gt;&lt;div&gt;&lt;b&gt;PLAYING&lt;/b&gt;: Race logic (Seperate statemachine?)&lt;br&gt;&lt;b&gt;END&lt;/b&gt;: Perform logic to reset values and make system ready for replay&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="90" y="380" width="425" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

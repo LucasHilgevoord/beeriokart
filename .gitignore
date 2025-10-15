@@ -1,0 +1,8 @@
+venv/
+camera_output/
+__pycache__/
+.vscode/
+.pio/
+node_modules/
+package-lock.json
+**/dist/

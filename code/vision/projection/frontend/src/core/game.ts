@@ -1,0 +1,227 @@
+import { Application, Assets } from 'pixi.js';
+import { LayerManager } from '../layers/layoutManager';
+import { CornerMarkers } from '../helpers/cornerMarkers';
+import { Bus, Events } from '../services/eventbus/bus';
+import { GameState } from './store';
+import { ObjectService } from '../services/objects/objectService'
+import { GameTriggerDTO, GameUpdateDTO } from '../services/socket/dtos';
+import { SplashScreen } from '../components/ui/splashscreen';
+import { DebugHelper } from '../helpers/debugHelper';
+
+export class Game {
+    public readonly app: Application;
+    public readonly layers: LayerManager;
+    public readonly objectService: ObjectService;
+
+    private readonly enableDebug: boolean = true;
+
+    private splashScreen?: SplashScreen;
+    private cornerMarkers: CornerMarkers | null = null;
+    private debugHelper?: DebugHelper;
+
+
+    /// Listeners
+    private onGameSetupFetched?: any;
+    private onGameStart?: any;
+    private onGameDataUpdated?: any;
+    private onGameTrigger?: any;
+
+    constructor() {
+        this.app = new Application();
+        this.layers = new LayerManager();
+        this.objectService = new  ObjectService();
+    }
+
+    async init() {
+        await this.setupWindow();
+
+        // Listen for keypress to toggle something
+        if (this.enableDebug) {
+            this.debugHelper = new DebugHelper(this);
+            this.debugHelper.createInputHandlers();
+        }
+
+        this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
+            this.removeSplashScreen();
+
+            // this.onGameSetupFetched.unsubscribe();
+            console.log("Game: onGameSetupFetched");
+            this.setupGame(state)
+        });
+    }
+    
+    //#region Game States
+    private async setupGame(state: GameState) {
+        this.stopGame();
+
+        console.log("Game: State - Setup", state);
+        await this.loadAssets();
+        await this.setupScene(state);
+
+        this.setCornerMarkersVisibility(true);
+
+        let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
+            onSetupComplete.unsubscribe();
+            this.completeSetup()
+        });
+    }
+
+    private completeSetup() {
+        console.log("Game: State - Setup Completed");
+        this.setCornerMarkersVisibility(false);
+
+        this.onGameStart = Bus.addListener(Events.onGameStart, () => {
+            this.onGameStart.unsubscribe();
+            this.startGame();
+        });
+    }
+
+    private async startGame() {
+        console.log("Game: State - Start");
+        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdateDTO) => {
+            this.objectService.updateObjects(update)
+        });
+
+        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTriggerDTO) => {
+            console.log("OnTrigger");
+            this.onTrigger(event);
+        });
+    }
+
+    private createSplashScreen() {
+        const centerX = this.app.renderer.width / 2;
+        const centerY = this.app.renderer.height / 2;
+
+        this.splashScreen = new SplashScreen({
+            width: 200,
+            height: 200,
+            x: centerX,
+            y: centerY,
+            padding: 0,
+            imageSrc: "/assets/logo/beeriokart-logo.png"
+        });
+
+        this.app.stage.addChild(this.splashScreen.view);
+        console.log("Splash screen created and centered");
+    }
+
+    private removeSplashScreen() {
+        if (this.splashScreen) {
+            this.splashScreen.view.destroy();
+            this.splashScreen = undefined;
+            console.log("Splash screen removed");
+        }
+    }
+
+    public toggleSplashScreen() {
+        if (this.splashScreen) {
+            this.removeSplashScreen();
+        } else {
+            this.createSplashScreen();
+        }
+    }
+
+
+    private onTrigger(event: GameTriggerDTO) {
+        // TODO: Should probably not be a string but fine for now.
+        switch (event.name) {
+            case 'itemBoxPicked':
+                const itembox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
+                if(itembox) {itembox.pickup();}
+                break;
+            case 'reviveItemBox':
+                const reviveItemBox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
+                if(reviveItemBox) {reviveItemBox.revive();}
+            default:
+                break;
+        }
+    }
+
+    private stopGame() {
+        this.onGameDataUpdated?.unsubscribe();
+        this.onGameTrigger?.unsubscribe();
+    }
+    //#endregion
+
+    private async setupWindow() {
+        console.log("Game: Window setup");
+
+        await this.app.init({
+            background: 0x000000,
+            resizeTo: window,
+            // antialias: true,
+        });
+
+
+        this.createSplashScreen();
+        
+        // Setup layers and handle resizing
+        this.layers.mount(this.app.stage, this.app.renderer.width, this.app.renderer.height);
+        this.layers.circuit.container.addChild(this.objectService.container);
+        this.objectService.container.zIndex = 100;
+
+        const handleResize = () => { this.layers.resize(this.app.renderer.width, this.app.renderer.height);};
+        window.addEventListener('resize', handleResize);
+        handleResize();
+    }
+
+    private async loadAssets() {
+        // TODO: this should probably be converted to a AssetManager?
+        await Assets.load([
+            "/assets/objects/itembox/itembox-spritesheet.json",
+        ]);
+    }
+    
+    private async setupScene(state: GameState) {
+        const trackW = state.track.dimensions?.width ?? 1900;
+        const trackH = state.track.dimensions?.height ?? 900;
+        this.layers.circuit.setSize(trackW, trackH);
+
+        // TODO: For testing we just center the track
+        this.layers.circuit.setPosition(
+            (this.app.renderer.width - trackW) / 2,
+            (this.app.renderer.height - trackH) / 2,
+        );
+        // this.layers.circuit.setPosition(
+        //     state.track.dimensions?.centerPos.x ?? (this.app.renderer.width - trackW) / 2,
+        //     state.track.dimensions?.centerPos.y ?? (this.app.renderer.height - trackH) / 2,
+        // );
+
+        this.layers.circuit.Track?.setSize(trackW, trackH);
+        await this.layers.circuit.Track?.setTrack(state.track.id);
+
+        this.objectService.setupObjects(state);
+    }
+
+    public setCornerMarkersVisibility(enabled: boolean) {
+        if (!this.cornerMarkers) {
+            // Initialize once
+            this.cornerMarkers = new CornerMarkers(this.app, 100, this.layers.circuit.getCorners());
+            this.cornerMarkers.create();
+        }
+        
+        if (enabled) {
+            console.log("Show corner markers");
+            this.cornerMarkers.show(this.layers.circuit.getCorners());
+        } else {
+            console.log("Hide corner markers");
+            this.cornerMarkers.hide();
+        }
+    }
+
+    public getCornerMarkersVisibility(): boolean {
+        if (!this.cornerMarkers) return false;
+        return this.cornerMarkers.getVisibility();
+    }
+
+    mount(element: HTMLElement) {
+        element.appendChild(this.app.canvas);
+        Object.assign(this.app.canvas.style, {
+            position: 'fixed',
+            inset: '0',
+            width: '100vw',
+            height: '100vh',
+            display: 'block',
+        });
+    }
+}
