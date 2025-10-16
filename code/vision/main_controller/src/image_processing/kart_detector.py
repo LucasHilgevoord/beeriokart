@@ -42,31 +42,35 @@ class KartDetector:
         color_mask = cv2.inRange(hsv, lower_color, upper_color)
         return color_mask
 
-    def _detect_biggest_blob(self, mask_frame) -> Vector2D:
-        #TODO: Test if finding countours directly is better than canny + dilation
-        # edges = cv2.Canny(mask_frame, 30, 100)  # Lower thresholds for more edges
-        
-        #TODO: Test if dilation is required (expensive operation)
+    def _detect_biggest_blob(self, mask_frame) -> Vector2D:        
+        # Morphological filtering
         dilation_kernel = np.ones((3, 3), np.uint8)
-        dilated = cv2.dilate(mask_frame, dilation_kernel, iterations=20)
-        erode = cv2.erode(dilated, dilation_kernel, iterations=10)
-        # self._stream.push_frame(erode) # Debug
-        contours, _ = cv2.findContours(erode, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+        # dilated = cv2.dilate(mask_frame, dilation_kernel, iterations=20)
+        # eroded = cv2.erode(dilated, dilation_kernel, iterations=15)
+
+        closing = cv2.morphologyEx(mask_frame, cv2.MORPH_CLOSE, dilation_kernel)
+
+        # Find contours
+        contours, _ = cv2.findContours(closing, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         filtered_contours = [cnt for cnt in contours if cv2.contourArea(cnt) > self._minimum_contour_area]
-        
+
         if not filtered_contours:
-            return None
+            # No contours found — return tuple safely
+            return None,
+        
         largest_contour = max(filtered_contours, key=cv2.contourArea)
-        
-        # Compute centroid of the largest contour
-        center_point: Vector2D = None
-        centroid = cv2.moments(largest_contour)
-        if centroid['m00'] != 0:
-            center_point = Vector2D(
-                x=int(centroid['m10'] / centroid['m00']),
-                y=int(centroid['m01'] / centroid['m00'])
-            )
-        
+
+        x, y, w, h = cv2.boundingRect(largest_contour)
+
+        # Compute centroid from rectangle
+        rect_center_x = x + w // 2
+        rect_center_y = y + h // 2
+
+        # Centroid marker
+
+        center_point = Vector2D(rect_center_x, rect_center_y)
+
         return center_point
     
 
