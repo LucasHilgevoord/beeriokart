@@ -1,5 +1,5 @@
 from states.state import State
-from utils.constants import KNOWN_CLIENTS
+from utils.constants import KnownClients
 
 class IdleState(State):
     def on_enter(self, controller):
@@ -18,7 +18,7 @@ class IdleState(State):
         user_input = input(">> ").strip().lower()
         if user_input == "p":
             await controller.server.send_message_to_client(
-                KNOWN_CLIENTS[0], { "event": "game:start" }
+                KnownClients.Frontend, { "event": "game:start" }
             )
 
             controller.switch_state(controller.playing_state)

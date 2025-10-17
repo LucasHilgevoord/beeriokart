@@ -14,6 +14,7 @@ class GameController:
 
         self.state = None
         self.mask = None
+        self.tranform_matrix = None
         self.setup_state = SetupState()
         self.calibration_state = CalibrationState()
         self.idle_state = IdleState()

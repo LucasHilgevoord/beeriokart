@@ -9,7 +9,7 @@ import numpy as np
 import cv2
 import asyncio
 
-from utils.constants import KNOWN_CLIENTS
+from utils.constants import KnownClients
 
 class GameServer:
     _instance = None

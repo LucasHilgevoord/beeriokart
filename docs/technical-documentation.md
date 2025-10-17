@@ -1,3 +1,16 @@
 # Technical Documentation
 
-## Bill of Materials
+## Description
+
+## Technical Design
+
+### Bill of Materials
+
+## Research
+
+## Used Algorithms
+
+## Used Tools
+
+## Technical Workings
+
