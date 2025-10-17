@@ -8,6 +8,8 @@ from communication.game_server import GameServer
 
 class KartDetector:
     def __init__(self):
+        self.last_car_position = None
+        self.max_dist = 200
         self._green_lower = np.array([40, 70, 70])
         self._green_upper = np.array([80, 255, 255])
 
@@ -25,7 +27,7 @@ class KartDetector:
             id, lower_color, upper_color = self.colors[color]
             color_mask = self._detect_color(frame, upper_color, lower_color)
             center_point = self._detect_biggest_blob(color_mask)
-            if center_point is not None:
+            if self._is_valid_position(center_point):
                 kart_list.append(Kart(id=id, playerId=(id+1), position=center_point, rotation=0, color=0x00FF00)) #TODO: Fix color & Rotation
         
         if kart_list:
@@ -56,8 +58,7 @@ class KartDetector:
         filtered_contours = [cnt for cnt in contours if cv2.contourArea(cnt) > self._minimum_contour_area]
 
         if not filtered_contours:
-            # No contours found — return tuple safely
-            return None,
+            return None
         
         largest_contour = max(filtered_contours, key=cv2.contourArea)
 
@@ -73,6 +74,25 @@ class KartDetector:
 
         return center_point
     
+    def _is_valid_position(self, currentCenterPoint) -> bool:
+        if currentCenterPoint is None:
+            return False  # can't process without a current point
+
+        if currentCenterPoint is not None and self.last_car_position is not None:
+            pixel_dist = np.linalg.norm(currentCenterPoint.to_array() - self.last_car_position.to_array())
+            if pixel_dist > self.max_dist:
+                is_valid_point = False
+                print(f"Skipping frame — movement too large ({pixel_dist:.2f}px)")
+            else:
+                is_valid_point = True
+
+            self.last_car_position = currentCenterPoint
+            return is_valid_point
+
+        # Otherwise, update and accept
+        self.last_car_position = currentCenterPoint
+        return False
+        
 
     def _draw_karts(self, frame: np.ndarray, karts: list[Kart], size = 25):
         for kart in karts:

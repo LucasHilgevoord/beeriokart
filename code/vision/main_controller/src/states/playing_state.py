@@ -33,6 +33,7 @@ class PlayingState(State):
                 frame, controller.mask
             )
 
+
             # Detect karts and stream a debug frame
             karts_frame, karts = self._kartDetector.detect_karts(formatted_frame)
             controller.server.push_frame(karts_frame)  # Debug stream to client
@@ -46,6 +47,7 @@ class PlayingState(State):
                 karts_payload = [
                     asdict(k) if is_dataclass(k) else vars(k) for k in karts
                 ]
+                print("kart payload")
 
                 update_payload = {
                     "updates": {"karts": karts_payload},

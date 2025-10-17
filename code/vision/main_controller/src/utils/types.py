@@ -1,10 +1,14 @@
 from dataclasses import dataclass
 from typing import List, Literal, Optional
+import numpy as np
 
 @dataclass
 class Vector2D:
     x: float
     y: float
+
+    def to_array(self) -> np.ndarray:
+        return np.array([self.x, self.y])
 
 
 @dataclass
