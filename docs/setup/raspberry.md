@@ -86,6 +86,7 @@ To use run in root of project
 2. NVM (Switching versions for NPM) [Guide:](https://github.com/nvm-sh/nvm)
     ``` bash
     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+    nvm install 22
     ```
     ``` bash
     export NVM_DIR="$HOME/.nvm"
@@ -96,3 +97,23 @@ To use run in root of project
     ``` bash
     sudo apt install python3-opencv
     ```
+
+## Known issues
+1. When starting the kiosk, it returns `Fatal server error: Cannot run in framebuffer mode.`. This can be inspected through: `sudo journalctl -u kiosk.service -f`
+    1. Remove lagacy framebuffer drivers
+        ``` bash
+        sudo apt-get purge -y xserver-xorg-video-fbdev xserver-xorg-video-fbturbo
+        ```
+    2. Force X to use the modesettings (KMS) driver
+        ``` bash
+        sudo mkdir -p /etc/X11/xorg.conf.d
+        sudo tee /etc/X11/xorg.conf.d/10-modesetting.conf >/
+        dev/null <<'EOF'
+        Section "Device"
+            Identifier "Pi5-KMS"
+            Driver "modesetting"
+            Option "AccelMethod" "glamor"
+        EndSection
+        EOF
+        ```
+

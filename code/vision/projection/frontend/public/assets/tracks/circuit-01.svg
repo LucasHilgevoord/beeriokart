@@ -5,7 +5,7 @@
   <!-- Outer border of track -->
   <rect x="25" y="30" width="1870" height="1020" rx="460" ry="460"
         fill="none"
-        stroke="white"
+        stroke="#949494"
         stroke-width="8"
         stroke-linecap="round"
         stroke-linejoin="round" />
@@ -13,7 +13,7 @@
   <!-- Inner border of track -->
   <rect x="305" y="310" width="1310" height="460" rx="180" ry="180"
         fill="none"
-        stroke="white"
+        stroke="#949494"
         stroke-width="8"
         stroke-linecap="round"
         stroke-linejoin="round" />

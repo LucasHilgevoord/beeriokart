@@ -13,7 +13,7 @@ export class Kart extends GameObject {
 
         const gfx = new Graphics();
         // let numberToHex = data.color.toString(16);
-        gfx.circle(0, 0, 30).fill(0x000000).stroke({ width: 2, color: 0x00FF00});
+        gfx.circle(0, 0, 80).fill(0x000000).stroke({ width: 2, color: 0xFF0000});
         this.container.addChild(gfx);
 
         this.setPosition(data.position);

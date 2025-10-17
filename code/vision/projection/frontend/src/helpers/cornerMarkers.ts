@@ -38,7 +38,7 @@ export class CornerMarkers {
             case 0: return { x: 0.0, y: 0.0 }; // Top-left
             case 1: return { x: 1.0, y: 0.0 }; // Top-right
             case 2: return { x: 1.0, y: 1.0 }; // Bottom-right
-            case 3: return { x: 1.0, y: 1.0 }; // Bottom-left
+            case 3: return { x: 0.0, y: 1.0 }; // Bottom-left
             default: return { x: 0.0, y: 0.0 }; // Default to Top-left
         }
     }
@@ -61,7 +61,7 @@ export class CornerMarkers {
         // Draw inner black border (around marker)
         const innerBorderStart = outerBorderCells * cellSize;
         const innerBorderSize = (matrixSize + 2 * innerBorderCells) * cellSize;
-        gfx.rect(innerBorderStart, innerBorderStart, innerBorderSize, innerBorderSize).fill(0xffffff);
+        gfx.rect(innerBorderStart, innerBorderStart, innerBorderSize, innerBorderSize).fill(0x949494);
 
         // Draw the 5x5 marker
         const markerStart = (outerBorderCells + innerBorderCells) * cellSize;
@@ -69,7 +69,7 @@ export class CornerMarkers {
             for (let col = 0; col < matrixSize; col++) {
                 const x = markerStart + col * cellSize;
                 const y = markerStart + row * cellSize;
-                gfx.rect(x, y, cellSize, cellSize).fill(matrix[col][row] ? 0x000000 : 0xffffff);
+                gfx.rect(x, y, cellSize, cellSize).fill(matrix[col][row] ? 0x000000 : 0x949494);
             }
         }
 

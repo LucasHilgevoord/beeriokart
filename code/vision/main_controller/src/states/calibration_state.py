@@ -24,8 +24,6 @@ class CalibrationState(State):
         print("Exiting Calibration State")
 
     def handle(self, message, data):
-        # Handle message from frontend declaring markers are now enabled
-
         # Handle message from frontend declaring markers are now disabled
         pass
 
@@ -33,14 +31,12 @@ class CalibrationState(State):
         while controller.tranform_matrix is None:
             # Perform corner detection
             frame = controller.camera.generate_frame()
-            frame = cv2.cvtColor(frame, cv2.COLOR_RGBA2BGR)
+            frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
             if frame is None:
                 time.sleep(0.01)
                 return
 
-            # circuit_frame, controller.mask = self._cornerDetector.get_circuit_mask(frame)
-            # circuit_frame, _ = self._cornerDetector.get_circuit_mask(frame)
             warped_frame, controller.tranform_matrix = self._cornerDetector.get_circuit_perspective(frame)
             controller.server.push_frame(warped_frame) # Debug
         

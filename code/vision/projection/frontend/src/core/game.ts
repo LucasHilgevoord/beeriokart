@@ -148,10 +148,11 @@ export class Game {
 
         await this.app.init({
             background: 0x000000,
+            powerPreference: 'high-performance',
+            preserveDrawingBuffer: false,
             resizeTo: window,
-            // antialias: true,
+            antialias: false,
         });
-
 
         this.createSplashScreen();
         

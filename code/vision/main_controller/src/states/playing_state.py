@@ -29,13 +29,9 @@ class PlayingState(State):
         while self._playing:
             # Capture & preprocess frame
             frame = controller.camera.generate_frame()
-            # formatted_frame = self._formatter.format_circuit_image(
-            #     frame, controller.mask
-            # )
             formatted_frame = self._formatter.format_perspective_circuit_image(
                 frame, controller.tranform_matrix
             )
-
 
             # Detect karts and stream a debug frame
             karts_frame, karts = self._kartDetector.detect_karts(formatted_frame)
@@ -50,7 +46,6 @@ class PlayingState(State):
                 karts_payload = [
                     asdict(k) if is_dataclass(k) else vars(k) for k in karts
                 ]
-                print("kart payload")
 
                 update_payload = {
                     "updates": {"karts": karts_payload},
@@ -67,3 +62,4 @@ class PlayingState(State):
                 )
 
                 print(karts)
+            time.sleep(0.05)
