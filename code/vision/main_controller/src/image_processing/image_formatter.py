@@ -19,11 +19,9 @@ class ImageFormatter:
         aspect_orig = orig_w / orig_h
 
         if aspect_cropped > aspect_orig:
-            # Crop is wider than original, fit width
             new_w = orig_w
             new_h = int(orig_w / aspect_cropped)
         else:
-            # Crop is taller than original, fit height
             new_h = orig_h
             new_w = int(orig_h * aspect_cropped)
 
@@ -37,3 +35,17 @@ class ImageFormatter:
         result[y_offset:y_offset+new_h, x_offset:x_offset+new_w] = resized
         
         return result
+    
+    def format_perspective_circuit_image(self, frame, matrix, convert_code=cv2.COLOR_RGBA2BGR):
+        frame = cv2.cvtColor(frame, convert_code)
+        
+        if matrix is None:
+            return frame
+
+        height, width = frame.shape[:2]
+        warped_frame = cv2.warpPerspective(frame, matrix, (width, height))
+        return warped_frame
+
+        
+
+

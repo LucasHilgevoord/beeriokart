@@ -1,4 +1,6 @@
-KNOWN_CLIENTS = ["Frontend"]
+
+class KnownClients:
+    Frontend = "Frontend"
 
 SERVER_MESSAGES = [
     'game:setup',

@@ -96,8 +96,8 @@ export class Track {
         return [
             { x: this._x, y: this._y }, // top-left
             { x: this._x + this._w, y: this._y }, // top-right
-            { x: this._x, y: this._y + this._h }, // bottom-left
             { x: this._x + this._w, y: this._y + this._h }, // bottom-right
+            { x: this._x, y: this._y + this._h }, // bottom-left
         ];
     }
 }

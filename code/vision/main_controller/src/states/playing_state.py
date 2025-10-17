@@ -1,7 +1,7 @@
 from dataclasses import asdict, is_dataclass
 from image_processing.image_formatter import ImageFormatter
 from image_processing.kart_detector import KartDetector
-from utils.constants import KNOWN_CLIENTS
+from utils.constants import KnownClients
 from states.state import State
 import time
 
@@ -29,8 +29,11 @@ class PlayingState(State):
         while self._playing:
             # Capture & preprocess frame
             frame = controller.camera.generate_frame()
-            formatted_frame = self._formatter.format_circuit_image(
-                frame, controller.mask
+            # formatted_frame = self._formatter.format_circuit_image(
+            #     frame, controller.mask
+            # )
+            formatted_frame = self._formatter.format_perspective_circuit_image(
+                frame, controller.tranform_matrix
             )
 
 
@@ -56,7 +59,7 @@ class PlayingState(State):
                 }
 
                 await controller.server.send_message_to_client(
-                    KNOWN_CLIENTS[0],
+                    KnownClients.Frontend,
                     {
                         "event": "game:update",
                         "payload": update_payload,

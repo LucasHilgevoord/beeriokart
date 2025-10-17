@@ -5,7 +5,7 @@ import time
 import asyncio
 from controllers.camera_controller import CameraController
 from states.state import State
-from utils.constants import KNOWN_CLIENTS
+from utils.constants import KnownClients
 from communication.game_server import GameServer
 from utils.types import GameSetup, GameSetupObjects, ItemBox, Kart, Track, TrackDimensions, Vector2D
 
@@ -49,14 +49,14 @@ class SetupState(State):
         controller.server = GameServer()
         controller.server.run()
 
-        while not controller.server.is_client_connected(KNOWN_CLIENTS[0]):
+        while not controller.server.is_client_connected(KnownClients.Frontend):
             time.sleep(1)
-        print(f"Client {KNOWN_CLIENTS[0]} connected!")
+        print(f"Client {KnownClients.Frontend} connected!")
 
         # TODO: Add ACK
         print("Sending game setup")
         await controller.server.send_message_to_client(
-            KNOWN_CLIENTS[0],
+            KnownClients.Frontend,
             {
                 "event": "game:setup",
                 "payload": asdict(self.gameSetup)
