@@ -5,7 +5,7 @@ struct ControllerData {
     float joystick_y;
     float throttle;
     bool horn;
-    uint8_t id;
+    int id;
     bool item;
 };
 
@@ -14,7 +14,8 @@ struct CarCommand {
     float throttle;
     bool boost;
     bool horn;
-    uint8_t id;
+    int id;
     bool force_stop;
 };
+
 
