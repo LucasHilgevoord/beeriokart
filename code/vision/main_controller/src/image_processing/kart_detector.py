@@ -9,15 +9,15 @@ from communication.game_server import GameServer
 class KartDetector:
     def __init__(self):
         self.last_car_position = None
-        self.max_dist = 200
-        self._green_lower = np.array([40, 70, 70])
+        self.max_dist = 500
+        self._green_lower = np.array([40, 70, 50])
         self._green_upper = np.array([80, 255, 255])
 
         self.colors = {
             "green": (1, self._green_lower, self._green_upper),
         }
 
-        self._minimum_contour_area = 25 # Beware this might be changed based on viewpoint and kart size
+        self._minimum_contour_area = 25
         self._stream = GameServer()
 
     def detect_karts(self, frame: np.ndarray) -> tuple[np.ndarray, list[Kart]]:
@@ -100,10 +100,8 @@ class KartDetector:
             top_left = (cx - size, cy - size)
             bottom_right = (cx + size, cy + size)
 
-            # Draw  square
             cv2.rectangle(frame, top_left, bottom_right, (0, 255, 0), 2)
 
-            # Draw Player above square
             cv2.putText(
                 frame,
                 f"Player {kart.id}",

@@ -6,7 +6,8 @@ from cv2 import aruco
 class CornerDetector:
     def __init__(self, dictionary=aruco.DICT_ARUCO_ORIGINAL):
         self._dictionary = aruco.getPredefinedDictionary(dictionary)
-        self._parameters = aruco.DetectorParameters_create()
+        self._parameters = aruco.DetectorParameters()
+        self._detector = aruco.ArucoDetector(self._dictionary, self._parameters)
 
     def get_circuit_mask(self, frame) -> tuple[np.ndarray, np.ndarray]:
         if frame is None:
@@ -51,10 +52,8 @@ class CornerDetector:
         gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         inverted_gray = cv2.bitwise_not(gray_frame)
 
-        marker_corners, marker_ids, rejected_candidates = aruco.detectMarkers(
-            inverted_gray,
-            self._dictionary,
-            parameters=self._parameters
+        marker_corners, marker_ids, rejected_candidates = self._detector.detectMarkers(
+            inverted_gray
         )
 
         corners_list = []
@@ -88,7 +87,6 @@ class CornerDetector:
         x_min, x_max = int(min(xs)), int(max(xs))
         y_min, y_max = int(min(ys)), int(max(ys))
 
-        # Create mask
         mask = np.zeros(frame.shape[:2], dtype=np.uint8)
         mask[y_min:y_max, x_min:x_max] = 255
 

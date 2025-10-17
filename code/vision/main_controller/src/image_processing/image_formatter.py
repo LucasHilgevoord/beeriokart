@@ -45,7 +45,3 @@ class ImageFormatter:
         height, width = frame.shape[:2]
         warped_frame = cv2.warpPerspective(frame, matrix, (width, height))
         return warped_frame
-
-        
-
-

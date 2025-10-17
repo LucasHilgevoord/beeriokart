@@ -13,4 +13,4 @@ KIOSK_ZOOM="1.0"
 PRIMARY_DISPLAY="HDMI-1"
 
 # Auto-login user
-KIOSK_USER="lucas"
+KIOSK_USER="beerio"

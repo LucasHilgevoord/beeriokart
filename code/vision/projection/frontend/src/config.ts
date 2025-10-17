@@ -4,8 +4,9 @@ export const config = {
         cancelCalibration: 'Escape',
         requestSetup: 'r',
         pauseGame: 'p',
-        debugState: 'f',
+        debugState: 'd',
         toggleSplashScreen: 's',
-        nextTrack: 't'
+        nextTrack: 't',
+        toggleFPS: 'f',
     },
 };

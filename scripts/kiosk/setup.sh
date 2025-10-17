@@ -18,7 +18,7 @@ print_warning() { echo -e "${YELLOW}[KIOSK]${NC} $1"; }
 print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 
 # Change this to the correct user
-USER="lucas"
+USER="beerio"
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,8 +33,8 @@ sudo apt-get install -y \
     x11-xserver-utils \
     xinit \
     openbox \
-    chromium-browser \
-    unclutter
+    unclutter \
+    firefox-esr \
 
 # Configure auto-login for the user
 print_status "Configuring auto-login..."
