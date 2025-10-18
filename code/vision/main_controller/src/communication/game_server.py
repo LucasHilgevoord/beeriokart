@@ -98,7 +98,6 @@ class GameServer:
     #endregion
     #region video stream
     def push_frame(self, frame: np.ndarray):
-        return
         with self._frame_lock:
             self._frame = frame
 
