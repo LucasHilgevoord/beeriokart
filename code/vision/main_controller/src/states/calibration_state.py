@@ -4,10 +4,6 @@ from states.state import State
 from utils.constants import KnownClients
 import cv2
 
-# TODO: Should the corner detector only return the mask so that we do not need the corner detector after the calibration state?
-# This means remove the get_circuit_frame function as this would be done somewhere else the corner detector would only handle getting the mask once we have it we use it somewhere else
-
-
 class CalibrationState(State):
     def __init__(self):
         self._cornerDetector = None
@@ -22,10 +18,6 @@ class CalibrationState(State):
         # Remove corner detector from memory
         self._cornerDetector = None
         print("Exiting Calibration State")
-
-    def handle(self, message, data):
-        # Handle message from frontend declaring markers are now disabled
-        pass
 
     async def update(self, controller):
         while controller.tranform_matrix is None:

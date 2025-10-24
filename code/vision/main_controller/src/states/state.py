@@ -14,10 +14,5 @@ class State(ABC):
         pass
 
     @abstractmethod
-    def handle(self, message, data):
-        print("Handle not implemented in state")
-        pass
-
-    @abstractmethod
     async def update(self, controller: "GameController"):
         pass

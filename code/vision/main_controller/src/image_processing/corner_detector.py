@@ -68,7 +68,7 @@ class CornerDetector:
                 seen_ids.add(marker_id)
 
                 pts = marker.reshape((4, 2))
-                x, y = pts.mean(axis=0)
+                x, y = pts[marker_id]
                 
                 corners_list.append(
                     Corner(

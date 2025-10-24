@@ -17,7 +17,7 @@ export class Track {
     private padding: number;
     private svgSprite?: Sprite;
     private trackId?: number;
-    private tracks = ["circuit-00.svg", "circuit-01.svg"];
+    private tracks = ["circuit-0.svg", "circuit-1.svg"];
     private trackDirectory: string;
 
     public get width() { return this._w; }

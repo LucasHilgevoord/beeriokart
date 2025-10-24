@@ -7,9 +7,5 @@ class EndState(State):
     def on_exit(self, controller):
         print("Exiting End State")
 
-    def handle(self, message, data):
-        print("Handle not implemented in state")
-        pass
-
     async def update(self, controller):
         pass
