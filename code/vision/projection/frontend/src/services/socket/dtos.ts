@@ -10,6 +10,7 @@ export type KartDTO = {
     position: Vec2;
     rotation: number;
     color: number;
+    outOfBounds: boolean;
 };
 
 export type ItemBoxDTO = {

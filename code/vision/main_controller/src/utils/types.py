@@ -18,15 +18,10 @@ class Corner:
 
 
 @dataclass
-class TrackedKart:
-    id: int
-    position: Vector2D
-
-
-@dataclass
 class ServerMessage:
     event: str
     payload: any
+
 
 #Region: Projection
 # Game Objects
@@ -37,6 +32,7 @@ class Kart:
     position: Vector2D
     rotation: int
     color: int
+    isOutOfBounds: bool = False
 
 
 @dataclass

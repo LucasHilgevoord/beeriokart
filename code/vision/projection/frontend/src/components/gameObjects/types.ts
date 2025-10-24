@@ -6,6 +6,7 @@ export type KartData = {
     position: Vec2;
     rotation: number;
     color: number;
+    isOutOfBounds: boolean;
 };
 
 export type ItemBoxData = {

@@ -47,10 +47,6 @@ class KartDetector:
     def _detect_biggest_blob(self, mask_frame) -> Vector2D:        
         # Morphological filtering
         dilation_kernel = np.ones((3, 3), np.uint8)
-
-        # dilated = cv2.dilate(mask_frame, dilation_kernel, iterations=20)
-        # eroded = cv2.erode(dilated, dilation_kernel, iterations=15)
-
         closing = cv2.morphologyEx(mask_frame, cv2.MORPH_CLOSE, dilation_kernel)
 
         # Find contours
@@ -64,12 +60,9 @@ class KartDetector:
 
         x, y, w, h = cv2.boundingRect(largest_contour)
 
-        # Compute centroid from rectangle
+        # Compute center from rectangle
         rect_center_x = x + w // 2
         rect_center_y = y + h // 2
-
-        # Centroid marker
-
         center_point = Vector2D(rect_center_x, rect_center_y)
 
         return center_point
@@ -79,7 +72,9 @@ class KartDetector:
             return False  # can't process without a current point
 
         if currentCenterPoint is not None and self.last_car_position is not None:
-            pixel_dist = np.linalg.norm(currentCenterPoint.to_array() - self.last_car_position.to_array())
+            pixel_dist = np.linalg.norm(
+                currentCenterPoint.to_array() - self.last_car_position.to_array()
+            )
             if pixel_dist > self.max_dist:
                 is_valid_point = False
                 print(f"Skipping frame — movement too large ({pixel_dist:.2f}px)")
@@ -89,7 +84,6 @@ class KartDetector:
             self.last_car_position = currentCenterPoint
             return is_valid_point
 
-        # Otherwise, update and accept
         self.last_car_position = currentCenterPoint
         return False
         

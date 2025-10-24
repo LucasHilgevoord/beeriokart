@@ -9,10 +9,6 @@ class IdleState(State):
     def on_exit(self, controller):
         print("Exiting Idle State")
 
-    def handle(self, message, data):
-        print("Handle not implemented in state")
-        pass
-
     async def update(self, controller):
         # TODO: Handle user input from frontend or physical button?
         user_input = input(">> ").strip().lower()
