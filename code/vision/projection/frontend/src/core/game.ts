@@ -2,11 +2,12 @@ import { Application, Assets } from 'pixi.js';
 import { LayerManager } from '../layers/layoutManager';
 import { CornerMarkers } from '../helpers/cornerMarkers';
 import { Bus, Events } from '../services/eventbus/bus';
-import { GameState } from './store';
 import { ObjectService } from '../services/objects/objectService'
-import { GameTriggerDTO, GameUpdateDTO } from '../services/socket/dtos';
 import { SplashScreen } from '../components/ui/splashscreen';
 import { DebugHelper } from '../helpers/debugHelper';
+import { GameUpdate } from '../models/game_updates/gameUpdate';
+import { GameTrigger } from '../models/game_triggers/gameTrigger';
+import { GameState } from '../models/gameState';
 
 export class Game {
     public readonly app: Application;
@@ -78,11 +79,11 @@ export class Game {
 
     private async startGame() {
         console.log("Game: State - Start");
-        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdateDTO) => {
+        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdate) => {
             this.objectService.updateObjects(update)
         });
 
-        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTriggerDTO) => {
+        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTrigger) => {
             console.log("OnTrigger");
             this.onTrigger(event);
         });
@@ -122,16 +123,16 @@ export class Game {
     }
 
 
-    private onTrigger(event: GameTriggerDTO) {
+    private onTrigger(event: GameTrigger) {
         // TODO: Should probably not be a string but fine for now.
         switch (event.name) {
-            case 'itemBoxPicked':
-                const itembox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
+            case 'itemboxCollected':
+                const itembox = this.objectService.itemboxFactory.get(event.args.itemboxId);
                 if(itembox) {itembox.pickup();}
                 break;
-            case 'reviveItemBox':
-                const reviveItemBox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
-                if(reviveItemBox) {reviveItemBox.revive();}
+            case 'reviveItembox':
+                const reviveItembox = this.objectService.itemboxFactory.get(event.args.itemboxId);
+                if(reviveItembox) {reviveItembox.revive();}
             default:
                 break;
         }
@@ -174,8 +175,8 @@ export class Game {
     }
     
     private async setupScene(state: GameState) {
-        const trackW = state.track.dimensions?.width ?? 1900;
-        const trackH = state.track.dimensions?.height ?? 900;
+        const trackW = state.projectorResolution.width ?? 800;
+        const trackH = state.projectorResolution.height ?? 500;
         this.layers.circuit.setSize(trackW, trackH);
 
         // TODO: For testing we just center the track
@@ -189,7 +190,7 @@ export class Game {
         // );
 
         this.layers.circuit.Track?.setSize(trackW, trackH);
-        await this.layers.circuit.Track?.setTrack(state.track.id);
+        await this.layers.circuit.Track?.setTrack(state.track.id, state.track.svg);
 
         this.objectService.setupObjects(state);
     }

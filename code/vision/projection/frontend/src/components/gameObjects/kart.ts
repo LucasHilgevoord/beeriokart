@@ -1,15 +1,12 @@
 import { Graphics} from "pixi.js";
 import { GameObject } from "./gameObject";
-import type { KartData } from "./types";
+import { Kart as KartData} from "../../models/game_objects/kart"
 
 export class Kart extends GameObject {
-    public readonly playerId: number;
     private gfx: Graphics;
 
     constructor(data: KartData) {
         super(data.id);
-        this.playerId = data.playerId;
-
         console.log(data);
 
         this.gfx = new Graphics();
@@ -18,7 +15,6 @@ export class Kart extends GameObject {
         this.drawKart(data);
 
         this.setPosition(data.position);
-        this.setRotationDeg(data.rotation);
     }
 
     private drawKart(data: KartData) {
@@ -31,8 +27,6 @@ export class Kart extends GameObject {
 
     public update(data: KartData) {
         this.setPosition(data.position);
-        this.setRotationDeg(data.rotation);
-
         this.drawKart(data);
     }
 }

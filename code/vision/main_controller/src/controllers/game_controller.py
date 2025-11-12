@@ -1,11 +1,13 @@
 import time
-import datetime
-from states.calibration_state import CalibrationState
+from typing import List
+from models.game_objects.track import Track
+from states.pre_race_state import PreRaceState
+from states.racing_state import RacingState
+from utils.file_loader import load_json_as
+from models.game_state import GameConfig, GameState
 from states.end_state import EndState
-from states.idle_state import IdleState
-from states.playing_state import PlayingState
+from states.initialization_state import InitializationState
 from states.setup_state import SetupState
-from utils.types import GameSetup, GameSetupObjects, ItemBox, Kart, Track, TrackDimensions, Vector2D
 
 class GameController:
     def __init__(self, base_dir):
@@ -16,46 +18,36 @@ class GameController:
         self.state = None
         self.mask = None
         self.tranform_matrix = None
-        self.setup_state = SetupState()
-        self.calibration_state = CalibrationState()
-        self.idle_state = IdleState()
-        self.playing_state = PlayingState()
-        self.end_state = EndState()
-        # TODO: TESTING
-        self.gameSetup = GameSetup(
-            track=Track(
-                id=1,
-                dimensions=TrackDimensions(
-                    width=1920,
-                    height=1080,
-                    centerPos=Vector2D(x=1920/2, y=1080/2),
-                ),
-                lapCount=3,
-            ),
-            objects=GameSetupObjects(
-                karts=[
-                    Kart(id=0, playerId=1, position=Vector2D(x=800, y=860), rotation=90, color= 0x00FF00),
-                    Kart(id=1, playerId=2, position=Vector2D(x=720, y=960), rotation=90, color= 0xFF0000),
-                    Kart(id=2, playerId=3, position=Vector2D(x=640, y=860), rotation=90, color= 0x0000FF),
-                    Kart(id=3, playerId=4, position=Vector2D(x=560, y=960), rotation=90, color= 0xFFFF00),
-                ],
-                itemBoxes=[
-                    ItemBox(id=0, position=Vector2D(x=90,  y=540), isActive=1),
-                    ItemBox(id=1, position=Vector2D(x=230, y=540), isActive=1),
-                ],
-            ),
-            sequence=0,
-            timestamp=int(datetime.datetime.now().timestamp()),
-        )
+
+        # Initialize data
+        self.reset_game()
+        self.tracks = self.fetch_tracks()
+        self.game_config = self.fetch_game_config()
+
+        # Initialize States
+        self.initialization_state = InitializationState(self)
+        self.setup_state = SetupState(self)
+        self.pre_race_state = PreRaceState(self)
+        self.racing_state = RacingState(self)
+        self.end_state = EndState(self)
+
+    def reset_game(self):
+        self.game = GameState()
+
+    def fetch_tracks(self):
+        return load_json_as(self.base_dir, "resources/track_data.json", List[Track])
+    
+    def fetch_game_config(self):
+        return load_json_as(self.base_dir, "resources/game_config.json", GameConfig)
 
     def switch_state(self, new_state):
         if self.state is not None:
-            self.state.on_exit(self)
+            self.state.on_exit()
         self.state = new_state
-        self.state.on_enter(self)
+        self.state.on_enter()
 
     async def run(self):
-        self.switch_state(self.setup_state)
+        self.switch_state(self.initialization_state)
         while True:
-            await self.state.update(self)
+            await self.state.update()
             time.sleep(0.01)

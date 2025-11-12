@@ -1,5 +1,5 @@
 import { Container } from "pixi.js";
-import type { Vec2 } from "./types";
+import { Vec2 } from "../../models/utils";
 
 export abstract class GameObject {
     public readonly container = new Container();

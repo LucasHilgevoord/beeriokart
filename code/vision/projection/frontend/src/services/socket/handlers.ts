@@ -1,8 +1,11 @@
-import type { GameTriggerDTO, GameSetupDTO, GameUpdateDTO, StatusMsg } from './dtos';
+import type {StatusMsg } from './types';
 import {gameState, setupGameState, updateGameState } from '../../core/store';
 import { Bus, Events } from '../eventbus/bus';
 import { getSocket } from './socketIO';
 import { ClientEvent, ServerEvent, ServerMessage } from './events';
+import { GameSetup } from '../../models/game_updates/gameSetup';
+import { GameUpdate } from '../../models/game_updates/gameUpdate';
+import { GameTrigger } from '../../models/game_triggers/gameTrigger';
 
 export function onServerMessage(message: ServerMessage) {
   switch (message.event) {
@@ -18,7 +21,7 @@ export function onServerMessage(message: ServerMessage) {
   }
 }
 
-export function onGameSetup(payload: GameSetupDTO) {
+export function onGameSetup(payload: GameSetup) {
     setupGameState(payload);
 }
 
@@ -30,7 +33,7 @@ export function onGameStart() {
     Bus.fire(Events.onGameStart);
 }
 
-export function onGameUpdate(payload: GameUpdateDTO) {
+export function onGameUpdate(payload: GameUpdate) {
     console.log("Updating Data", payload);
     const state = gameState.get();
 
@@ -39,7 +42,7 @@ export function onGameUpdate(payload: GameUpdateDTO) {
     updateGameState(payload);
 }
 
-export function onGameTrigger(payload: GameTriggerDTO[]) {
+export function onGameTrigger(payload: GameTrigger[]) {
     payload.forEach(event => {
         console.warn("Game Trigger", event);
         Bus.fire(Events.onGameTrigger, event);

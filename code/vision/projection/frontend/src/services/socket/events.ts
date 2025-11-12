@@ -1,4 +1,7 @@
-import type { GameSetupDTO, GameUpdateDTO, StatusMsg, SendPong, GameTriggerDTO } from './dtos';
+import { GameTrigger } from '../../models/game_triggers/gameTrigger';
+import { GameSetup } from '../../models/game_updates/gameSetup';
+import { GameUpdate } from '../../models/game_updates/gameUpdate';
+import type {StatusMsg, SendPong } from './types';
 export type ServerMessage = {
   [K in keyof ServerEvents]: {
     event: K;
@@ -26,11 +29,11 @@ export const ClientEvent = {
 
 export interface ServerEvents {
     message: (payload: ServerMessage) => void;
-    [ServerEvent.gameSetup]: (payload: GameSetupDTO) => void;
+    [ServerEvent.gameSetup]: (payload: GameSetup) => void;
     [ServerEvent.gameSetupComplete]: () => void;
     [ServerEvent.gameStart]: () => void;
-    [ServerEvent.gameUpdate]: (payload: GameUpdateDTO) => void;
-    [ServerEvent.gameTrigger]: (payload: GameTriggerDTO[]) => void;
+    [ServerEvent.gameUpdate]: (payload: GameUpdate) => void;
+    [ServerEvent.gameTrigger]: (payload: GameTrigger[]) => void;
     [ServerEvent.socketStatus]: (payload: StatusMsg) => void;
     [ServerEvent.socketHeartbeat]: (serverTimeMs: number) => void;
 }

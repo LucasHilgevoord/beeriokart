@@ -9,14 +9,14 @@ class BoundaryDetector:
         self.svg_folder = svg_folder
         self.boundary_mask = None
 
-    def detect_boundaries(self, map_id, resolution = (1920, 1080)) -> bool:
+    def detect_boundaries(self, map_svg, resolution = (1920, 1080)) -> bool:
         """
         Loads a SVG for the given map_id, rasterizes it to match frame resolution,
         and creates a binary mask of track (white = track, black = out of bounds).
         """
-        svg_path = os.path.join(self.svg_folder, f"circuit-{map_id}.svg")
+        svg_path = os.path.join(self.svg_folder, map_svg)
         if not os.path.exists(svg_path):
-            print(f"[BoundaryDetector] SVG not found for map_id={map_id}")
+            print(f"[BoundaryDetector] SVG not found for map={map_svg}")
             return False
         
         # Rasterize SVG to PNG at resolution of frame resolution
@@ -27,7 +27,7 @@ class BoundaryDetector:
         contours, _ = cv2.findContours(raster, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
         if not contours:
-            print(f"[BoundaryDetector] No contours found for map_id={map_id}")
+            print(f"[BoundaryDetector] No contours found for map_id={map_svg}")
             return False
 
         print(f"Contours detected: {len(contours)}")
@@ -43,7 +43,7 @@ class BoundaryDetector:
 
         self.boundary_mask = mask
         if self.boundary_mask is None:
-            print(f"[BoundaryDetector] Failed to decode rasterized PNG for map_id={map_id}")
+            print(f"[BoundaryDetector] Failed to decode rasterized PNG for map_id={map_svg}")
             return False
         
         return True
@@ -57,7 +57,7 @@ class BoundaryDetector:
             return frame
 
         if frame.shape[:2] != self.boundary_mask.shape[:2]:
-            print("[BoundaryDetector] Frame size does not match boundary mask size.")
+            print(f"[BoundaryDetector] Frame size does not match boundary mask size. Frame: {frame.shape[:2]}, Mask: {self.boundary_mask.shape[:2]}")
             return frame
         
         # Create color overlay

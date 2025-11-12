@@ -1,9 +1,9 @@
 import { Graphics, Sprite, Assets, Texture } from 'pixi.js';
 
 export type TrackOptions = {
-    x?: number; 
-    y?: number; 
-    width: number; 
+    x?: number;
+    y?: number;
+    width: number;
     height: number;
     padding?: number;
 };
@@ -17,7 +17,6 @@ export class Track {
     private padding: number;
     private svgSprite?: Sprite;
     private trackId?: number;
-    private tracks = ["circuit-0.svg", "circuit-1.svg"];
     private trackDirectory: string;
 
     public get width() { return this._w; }
@@ -42,17 +41,26 @@ export class Track {
         this.layoutSvg();
     }
 
-    public async setTrack(id: number) {
-        this.trackId = id;
-        console.log(this.trackDirectory + this.tracks[id].toString())
-        const texture = (await Assets.load(this.trackDirectory + this.tracks[id].toString())) as Texture;
-        const sprite = new Sprite(texture);
-        sprite.anchor.set(0.5, 0.5);
-        this.svgSprite?.destroy();
-        this.svgSprite = sprite;
-        this.view.addChild(sprite);
+    public async setTrack(id: number, svg: string) {
+        const sprite = await this.changeTrack(id, svg);
         this.layoutSvg();
         return this;
+    }
+
+    public async changeTrack(id: number, svg: string) {
+        this.trackId = id;
+        console.log("Loading in track {" + id + "}: " + this.trackDirectory + svg)
+
+        const texture = (await Assets.load(this.trackDirectory + svg)) as Texture;
+        if (!this.svgSprite) {
+            this.svgSprite = new Sprite(texture);
+            this.svgSprite.anchor.set(0.5);
+            this.view.addChild(this.svgSprite);
+        } else {
+            this.svgSprite.texture = texture;
+        }
+
+        this.layoutSvg();
     }
 
     private layoutSvg() {
@@ -85,14 +93,7 @@ export class Track {
         return this;
     }
 
-    public nextTrack() {
-        if (this.trackId === undefined) return;
-        const nextId = (this.trackId + 1) % this.tracks.length;
-        console.log(nextId)
-        this.setTrack(nextId);
-    }
-
-    public getCorners(): {x: number, y: number}[] {
+    public getCorners(): { x: number, y: number }[] {
         return [
             { x: this._x, y: this._y }, // top-left
             { x: this._x + this._w, y: this._y }, // top-right
