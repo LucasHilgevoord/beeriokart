@@ -1,6 +1,7 @@
 import numpy as np
 from utils.types import Vector2D, Corner
 import cv2
+import time
 from cv2 import aruco
 
 class CornerDetector:
@@ -91,3 +92,17 @@ class CornerDetector:
         mask[y_min:y_max, x_min:x_max] = 255
 
         return mask
+
+    def detect_aruco_markers(self, controller):
+        """Blocking function until aruco markers have been found."""
+        while controller.tranform_matrix is None:
+            # Perform corner detection
+            frame = controller.camera.generate_frame()
+            frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+
+            if frame is None:
+                time.sleep(0.01)
+                return
+
+            warped_frame, controller.tranform_matrix = self.get_circuit_perspective(frame)
+            controller.server.push_frame(warped_frame)

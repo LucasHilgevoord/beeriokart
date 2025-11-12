@@ -9,7 +9,7 @@ import numpy as np
 import cv2
 import asyncio
 
-from utils.constants import KnownClients
+from utils.constants import KnownClients, ServerMessages
 
 class GameServer:
     _instance = None
@@ -64,7 +64,7 @@ class GameServer:
                 print(f"Registered {sid} as client {client_name}")
                 
                 connected_msg = {
-                    "event": "socket:status",
+                    "event": ServerMessages.socketStatus,
                     "payload": {
                         "type": "info",
                         "message": "connected to Socket.IO",

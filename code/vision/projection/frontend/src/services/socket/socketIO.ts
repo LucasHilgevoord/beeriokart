@@ -1,10 +1,10 @@
+import humps from "humps";
 import { io, Socket } from 'socket.io-client';
 import { type ServerEvents, type ClientEvents, ClientEvent } from './events';
-import {onServerMessage } from './handlers';
+import { onServerMessage } from './handlers';
 
 let socket: Socket<ServerEvents, ClientEvents> | null = null;
-//const SOCKET_URL = 'http://127.0.0.1:8787'; // PC
-const SOCKET_URL = 'http://localhost:5000'; // RASPI
+const SOCKET_URL = 'http://localhost:5000';
 
 export function getSocket() {
     if (!socket) {
@@ -19,9 +19,8 @@ export function getSocket() {
         });
 
         socket.on('connect', () => {
-            let connectName = {name: "Frontend"};
-            socket?.emit(ClientEvent.register, connectName);
-            console.log('connected', socket!.id); 
+            socket?.emit(ClientEvent.register, { name: "Frontend" });
+            console.log('connected', socket!.id);
         });
         socket.on('disconnect', (r) => console.log('disconnected', r));
         socket.on('connect_error', (e) => console.warn('connect_error', e));
@@ -32,7 +31,16 @@ export function getSocket() {
 
 export function startClient() {
     const socket = getSocket();
-    socket.on("message", onServerMessage);
+
+    socket.on("message", (raw: any) => {
+        const normalized = {
+            event: raw?.event,
+            payload: humps.camelizeKeys(raw?.payload),
+        } as Parameters<typeof onServerMessage>[0];
+
+        onServerMessage(normalized);
+    });
+
     socket.connect();
 
     socket.io.on('reconnect', () => {

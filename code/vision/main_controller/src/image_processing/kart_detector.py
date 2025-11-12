@@ -2,8 +2,9 @@
 # - https://stackoverflow.com/questions/64396183/opencv-find-a-middle-line-of-a-contour-python 
 
 import numpy as np
-from utils.types import Vector2D, Kart
+from utils.types import Vector2D
 import cv2
+from models.game_objects.kart import Kart
 from communication.game_server import GameServer
 
 class KartDetector:
@@ -28,7 +29,7 @@ class KartDetector:
             color_mask = self._detect_color(frame, upper_color, lower_color)
             center_point = self._detect_biggest_blob(color_mask)
             if self._is_valid_position(center_point):
-                kart_list.append(Kart(id=id, playerId=(id+1), position=center_point, rotation=0, color=0x00FF00)) #TODO: Fix color & Rotation
+                kart_list.append(Kart(id=id, position=center_point))
         
         if kart_list:
             karts_frame = self._draw_karts(frame, kart_list)

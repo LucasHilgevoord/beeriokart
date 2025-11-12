@@ -1,0 +1,21 @@
+[
+    {
+        "id": 0,
+        "name": "Beeriokart Stadium",
+        "svg": "beeriokart-stadium.svg",
+        "itemboxes":[
+            {"id": 0, "position": {"x": 150, "y": 300}},
+            {"id": 1, "position": {"x": 400, "y": 500}}
+        ],
+        "background_audio": "beeriokart_stadium.mp3",
+        "nodes": [
+            {"id": 0, "position": {"x": 100, "y": 100}},
+            {"id": 1, "position": {"x": 200, "y": 150}},
+            {"id": 2, "position": {"x": 300, "y": 200}}
+        ],
+        "player_start_positions": [
+            {"id": 0, "position": {"x": 120, "y": 130}},
+            {"id": 1, "position": {"x": 140, "y": 130}}
+        ]
+    }
+]

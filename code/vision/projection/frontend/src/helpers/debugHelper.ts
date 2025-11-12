@@ -1,36 +1,41 @@
 import { config } from "../config";
-import { GameState } from "../core/store";
 import { Bus, Events } from "../services/eventbus/bus";
 import { requestSetup } from "../services/socket/handlers";
 import { Game } from "../core/game";
 import * as PIXI from "pixi.js";
+import { GameState } from "../models/gameState";
 
 export class DebugHelper {
     private debugState: GameState = {
+        projectorResolution: { width: 1920, height: 1080, centerPos: { x: 1920 / 2, y: 1080 / 2 } },
         track: {
             id: 0,
-            dimensions: { width: 1920, height: 1080, centerPos: { x: 1920 / 2, y: 1080 / 2 } },
-            lapCount: 3,
+            name: "Test",
+            svg: "beeriokart-stadium.svg",
+            playerStartPositions: [
+                {x: 100, y: 100},
+                {x: 200, y: 200}
+            ]
         },
         karts: {
-            1: { id: 1, playerId: 1, position: { x: 100, y: 100 }, rotation: 0, color: 0xff0000 },
-            2: { id: 2, playerId: 2, position: { x: 200, y: 200 }, rotation: 0, color: 0x00ff00 },
-            3: { id: 3, playerId: 3, position: { x: 300, y: 300 }, rotation: 0, color: 0x0000ff },
+            1: { id: 1, position: { x: 100, y: 100 }, isOutOfBounds: false},
+            2: { id: 2, position: { x: 200, y: 200 }, isOutOfBounds: false},
         },
-        itemBoxes: {
-            1: { id: 1, position: { x: 400, y: 400 } },
-            2: { id: 2, position: { x: 500, y: 500 } },
-            3: { id: 3, position: { x: 600, y: 600 } },
+        itemboxes: {
+            1: { id: 1, position: { x: 400, y: 400 }, isActive: true},
+            2: { id: 2, position: { x: 500, y: 500 }, isActive: true},
         },
-        state: null,
         sequence: 0,
         timestamp: Date.now(),
     };
 
     private game: Game;
     private fpsText?: PIXI.Text;
-     private fpsBg?: PIXI.Graphics;
+    private fpsBg?: PIXI.Graphics;
     private fpsVisible = false;
+
+    private currentTrackId = this.debugState.track.id;
+    private tracks = ["beeriokart-stadium.svg", "circuit-0.svg"]
 
     constructor(game: Game) {
         this.game = game;
@@ -48,6 +53,7 @@ export class DebugHelper {
                 }
 
                 case config.controlsKeys.requestSetup:
+                    // TODO: This crashes when you send it twice
                     requestSetup();
                     break;
 
@@ -61,13 +67,20 @@ export class DebugHelper {
                     break;
 
                 case config.controlsKeys.nextTrack:
-                    this.game.layers.circuit.nextTrack();
+                    this.nextTrack();
                     break;
                 case config.controlsKeys.toggleFPS:
                     this.toggleFPSCounter();
                     break;
             }
         });
+    }
+
+    public nextTrack() {
+        if (this.currentTrackId === undefined) return;
+        const nextId = (this.currentTrackId + 1) % this.tracks.length;
+        this.game.layers.circuit.changeTrack(nextId, this.tracks[nextId]);
+        this.currentTrackId = nextId;
     }
 
 private toggleFPSCounter() {

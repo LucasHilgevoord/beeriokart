@@ -13,12 +13,14 @@
   "license": "ISC",
   "dependencies": {
     "aruco-marker": "^3.0.1",
+    "humps": "^2.0.1",
     "node.js": "^0.0.1-security",
     "pixi.js": "^8.13.2",
     "socket.io-client": "^4.8.1",
     "vite": "^7.1.5"
   },
   "devDependencies": {
+    "@types/humps": "^2.0.6",
     "@types/node": "^24.3.1",
     "typescript": "^5.9.2"
   }

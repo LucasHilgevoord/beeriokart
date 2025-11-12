@@ -38,7 +38,7 @@ export class CircuitLayer extends BaseLayer {
        return this.track?.getCorners().map(({ x, y }) => this.circuitToScreen(x, y)) ?? [];
     }
 
-    public nextTrack() {
-        this.track?.nextTrack();
+    public changeTrack(id: number, svg: string) {
+        this.track?.changeTrack(id, svg);
     }
 }

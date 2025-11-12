@@ -1,5 +1,5 @@
 import { Container } from "pixi.js";
-import { GameObject } from "../../objects/gameObject";
+import { GameObject } from "../../components/gameObjects/gameObject";
 
 export class ObjectFactory<Obj extends GameObject, D> {
     public readonly container = new Container();

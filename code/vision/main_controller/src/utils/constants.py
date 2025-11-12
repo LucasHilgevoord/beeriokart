@@ -2,14 +2,11 @@
 class KnownClients:
     Frontend = "Frontend"
 
-SERVER_MESSAGES = [
-    'game:setup',
-    'game:setupComplete',
-    'game:start',
-    'game:update',
-    'game:trigger',
-    'socket:status',
-    'socket:heartbeat',
-]
-
-#TODO: REFACTOR
+class ServerMessages:
+    gameSetup = 'game:setup'
+    gameSetupComplete = 'game:setupComplete'
+    gameStart ='game:start'
+    gameUpdate = 'game:update'
+    gameTrigger = 'game:trigger'
+    socketStatus = 'socket:status'
+    socketHeartbeat = 'socket:heartbeat'
