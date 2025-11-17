@@ -1,0 +1,9 @@
+﻿Designator,Footprint,Quantity,Value,LCSC Part #
+BT1,BAT,1,Battery_Cell,
+J1,JST_EH_B2B-EH-A_1x02_P2.50mm_Vertical,1,Conn_01x02_Socket,
+M1,motor,1,Motor_DC,
+M2,PinHeader_1x03_P2.54mm_Vertical,1,Motor_Servo,
+SW1,SlideSwitch,1,SW_SPDT,
+U1,step up!,1,5V-buck-up,
+U2,DRV8833,1,DRV8833,
+U3,ESP32-S3-supermini,1,esp32-s3-supermini,

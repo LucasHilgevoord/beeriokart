@@ -1,0 +1,191 @@
+(footprint "DRV8833"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "DRV8833"
+		(at -2.25 -1.15 90)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "b4b91d06-c047-4efa-862b-0a5aac2ba1ac")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "DRV8833"
+		(at -0.75 -1.15 90)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "925c99c8-d41f-4b9d-8dc0-e3c1352562ee")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f459fcc3-cc90-4cab-aeb5-4f873a3e1f64")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c74c3e7b-4e63-44d9-9847-cf201dec7378")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -9.652 -9.652)
+		(end 9.652 6.604)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "5023bb2d-01c6-436f-b992-0d75972689c6")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0.75 -1.15 90)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "a1bb92c7-bfbd-43d2-ab71-2b23600ec152")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "0" thru_hole oval
+		(at -7.6 -7.94)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b0ca3c28-995a-47f9-bb84-04d6c964ebde")
+	)
+	(pad "1" thru_hole oval
+		(at -7.6 -5.4)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8f5ef1e3-74d1-479c-8267-856a42a0baab")
+	)
+	(pad "2" thru_hole oval
+		(at -7.6 -2.86)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "457624c6-bd89-426b-a2eb-6f5722c47f3a")
+	)
+	(pad "3" thru_hole oval
+		(at -7.6 -0.32)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f27c4a09-d857-4ee3-bcc4-03ea5d2415ab")
+	)
+	(pad "4" thru_hole oval
+		(at -7.6 2.22)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "43451f99-1db3-4f4f-9f11-90dc4015e963")
+	)
+	(pad "5" thru_hole oval
+		(at -7.6 4.76)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "09be2b20-e741-461c-aba8-a4cdac6c8b82")
+	)
+	(pad "6" thru_hole oval
+		(at 7.64 -7.94)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "94a7c399-6b6c-4f44-88b0-77ba977fc3ff")
+	)
+	(pad "7" thru_hole oval
+		(at 7.64 -5.4)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e04b8950-0ca9-457a-ac4e-f84d92c38ede")
+	)
+	(pad "8" thru_hole oval
+		(at 7.64 -2.86)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8c757642-7fc1-43b6-a456-f26fd096cd03")
+	)
+	(pad "9" thru_hole oval
+		(at 7.64 -0.32)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "b150460d-cb06-4a32-90ea-e20b1498e0e3")
+	)
+	(pad "10" thru_hole oval
+		(at 7.64 2.22)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "42da6cc5-ffeb-48cd-91d6-a1bc45e33652")
+	)
+	(pad "11" thru_hole oval
+		(at 7.64 4.76)
+		(size 3 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d7e8b953-391c-475c-b6ef-fc0da49f6d48")
+	)
+	(group ""
+		(uuid "2335a938-5ffd-4e9a-886e-a4fa789fe92f")
+		(members "42da6cc5-ffeb-48cd-91d6-a1bc45e33652" "8c757642-7fc1-43b6-a456-f26fd096cd03"
+			"94a7c399-6b6c-4f44-88b0-77ba977fc3ff" "b150460d-cb06-4a32-90ea-e20b1498e0e3"
+			"d7e8b953-391c-475c-b6ef-fc0da49f6d48" "e04b8950-0ca9-457a-ac4e-f84d92c38ede"
+		)
+	)
+	(group ""
+		(uuid "d2569de6-b237-44df-805f-61f7f79196dd")
+		(members "09be2b20-e741-461c-aba8-a4cdac6c8b82" "43451f99-1db3-4f4f-9f11-90dc4015e963"
+			"457624c6-bd89-426b-a2eb-6f5722c47f3a" "8f5ef1e3-74d1-479c-8267-856a42a0baab"
+			"b0ca3c28-995a-47f9-bb84-04d6c964ebde" "f27c4a09-d857-4ee3-bcc4-03ea5d2415ab"
+		)
+	)
+	(embedded_fonts no)
+)

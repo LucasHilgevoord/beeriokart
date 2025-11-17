@@ -1,0 +1,82 @@
+(footprint "motor"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -0.1 -5.4 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "96ce1216-2140-43be-abdf-78c29d6026d6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+		)
+	)
+	(property "Value" "Motor"
+		(at -0.1 -3.9 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "00ebaff5-e3ee-4d97-ab73-83a6b20d0dd6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3df76a7a-624b-4a80-82b2-daa736e930f7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "47f17d04-a71f-48e0-9902-3bf4e1ce85c9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_text user "${REFERENCE}"
+		(at -0.1 -2.4 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "31d2ffff-d2dd-495e-8876-ab43aa1b6744")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd oval
+		(at -3 0 180)
+		(size 4 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b86ce572-1c5c-48e9-9c72-f06cd8561429")
+	)
+	(pad "2" smd oval
+		(at 3 0 180)
+		(size 4 3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "4773fa2e-c48d-430e-851f-99df57b51076")
+	)
+	(embedded_fonts no)
+)
