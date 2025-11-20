@@ -1,0 +1,156 @@
+from typing import List
+from models.game_objects.checkpoint import Checkpoint
+from models.game_objects.player import Player
+from models.game_objects.track import Track
+from utils.svg_render import svg_to_png
+import tkinter as tk
+
+class TrackVisualizer:
+    def __init__(self, app, svg_path, canvas_width, canvas_height, track: Track):
+        self.master = app
+        app.title("Track Visualizer")
+
+        self.track = track
+
+        # Setup canvas to display the track
+        self.canvas = tk.Canvas(app, width=canvas_width, height=canvas_height)
+        self.canvas.pack()
+
+        # Convert SVG to png and load it
+        track_image_data = svg_to_png(svg_path, canvas_width, canvas_height)
+        self.track_image = tk.PhotoImage(data=track_image_data)
+
+        # Draw it as background
+        self.canvas.create_image(0, 0, anchor=tk.NW, image=self.track_image)
+
+        # Dictionary to hold player ui elements
+        self.player_ui: dict[int, dict[str, int]] = {}
+
+        # Draw track nodes
+        self._draw_checkpoints()
+
+        # Draw player spawn points
+        self._draw_spawn_points()
+
+    def _draw_checkpoints(self):
+        """ Method to draw track nodes on the canvas """
+        # Draw the track nodes on the canvas
+        if (not self.track.checkpoints):
+            print("Warning: No track checkpoints found!")
+            return
+        
+        radius = 5
+        for checkpoint in self.track.checkpoints:
+            checkpoint: Checkpoint
+            # Make the node 0 blue, others red
+            color = "blue" if checkpoint.id == 0 else "#ffd9d9"
+
+            pos = checkpoint.position
+            x, y = pos.x, pos.y
+            self.canvas.create_oval(x - radius, y - radius, x + radius, y + radius, fill=color, outline="white", tags="node_marker")
+            self.canvas.create_line(checkpoint.line_start.x, checkpoint.line_start.y, checkpoint.line_end.x, checkpoint.line_end.y, fill="#ffd9d9", width=2)
+
+        # Draw a line connecting the nodes
+        for i in range(len(self.track.checkpoints)):
+            start_node = self.track.checkpoints[i]
+            end_node = self.track.checkpoints[(i + 1) % len(self.track.checkpoints)]
+            self.canvas.create_line(start_node.position.x, start_node.position.y,end_node.position.x, end_node.position.y,fill="orange", width=2, dash=(4, 2))
+
+        self.canvas.tag_raise("node_marker")
+
+    def _draw_spawn_points(self):
+        """ Method to draw player spawn points on the canvas """
+        if (not self.track.player_start_positions):
+            print("Warning: No player start positions found!")
+            return
+        
+        height = 15
+        width = 25
+        for start_pos in self.track.player_start_positions:
+            pos = start_pos.position
+            x, y = pos.x, pos.y
+            self.canvas.create_rectangle(x - width, y - height, x + width, y + height, outline="gray", width=2)
+
+    def draw_players(self, players: List[Player]):
+        """ Draw player karts on the canvas """
+        if (not players):
+            print("Warning: No players found!")
+            return
+        
+        colors = ["green", "blue", "red", "yellow", "purple", "orange", "black"]
+        
+        radius = 8
+        for player in players:
+            pos = player.kart.position
+            x, y = pos.x, pos.y
+            player_kart_id = self.canvas.create_oval(x - radius, y - radius, x + radius, y + radius, fill=colors[player.id], outline="white")
+
+            # Store UI elements for later updates
+            id_text_id = self.canvas.create_text(
+                pos.x, pos.y - 15,
+                text=f"ID: {player.id}",
+                fill="black",
+                font=("Arial", 10, "bold")
+            )
+
+            # Draw the lap number above the kart
+            lap_text_id = self.canvas.create_text(
+                pos.x, pos.y - 30,
+                text=f"Lap: {player.current_lap}",
+                fill="black",
+                font=("Arial", 10, "bold")
+            )
+
+            # Draw the placement in the race
+            pos_text_id = self.canvas.create_text(
+                pos.x, pos.y - 45,
+                text=f"Place: {player.current_placement}",
+                fill="black",
+                font=("Arial", 10, "bold")
+            )
+
+            # Store all UI elements in a dictionary so we can update them later
+            self.player_ui[player.id] = {
+                "kart": player_kart_id,
+                "id_text": id_text_id,
+                "lap_text": lap_text_id,
+                "pos_text": pos_text_id,
+            }
+
+    def _update_players(self, players: List[Player]):
+        """ Update player kart positions on the canvas """
+        if not players:
+            print("Warning: No players found!")
+            return
+
+        radius = 8
+        for player in players:
+            ui = self.player_ui.get(player.id)
+            if ui is None:
+                continue
+
+            pos = player.kart.position
+            x, y = pos.x, pos.y
+
+            # Update kart
+            self.canvas.coords(
+                ui["kart"],
+                x - radius, y - radius, x + radius, y + radius
+            )
+
+            # Update ID text
+            self.canvas.coords(ui["id_text"], x, y - 15)
+
+            # Update lap text
+            self.canvas.coords(ui["lap_text"], x, y - 30)
+            self.canvas.itemconfig(ui["lap_text"], text=f"Lap: {player.current_lap}")
+
+            # Update position text
+            self.canvas.coords(ui["pos_text"], x, y - 45)
+            self.canvas.itemconfig(
+                ui["pos_text"],
+                text=f"Place: {player.current_placement}"
+            )
+
+    def update(self, players: List[Player]):
+        self._update_players(players)
