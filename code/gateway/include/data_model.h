@@ -1,6 +1,7 @@
+// data_model.h
 #pragma once
 
-struct ControllerData {
+struct KartControllerData {
     float joystick_x;
     float joystick_y;
     float throttle;
@@ -17,5 +18,3 @@ struct CarCommand {
     int id;
     bool force_stop;
 };
-
-

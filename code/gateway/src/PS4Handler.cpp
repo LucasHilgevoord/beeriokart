@@ -1,52 +1,85 @@
+// PS4Handler.cpp
 #include "PS4Handler.h"
-#include <PS4Controller.h>
 #include <Arduino.h>
+#include <Bluepad32.h>
 #include "data_model.h"
 #include "espnow_sender.h"
 
-static ControllerData latestControllerData = {};
+const size_t controllerToPeerMap[BP32_MAX_GAMEPADS] = {0, 1, 2};
+static ControllerPtr controllers[BP32_MAX_GAMEPADS];
 
-void notify() {
-    latestControllerData.joystick_x = PS4.LStickX();
-    latestControllerData.joystick_y = PS4.LStickY();
-    latestControllerData.throttle = PS4.R2Value();
-    latestControllerData.horn = PS4.Circle();
-    latestControllerData.id = 1;
-    latestControllerData.item = PS4.Cross();
+void onConnectedController(ControllerPtr ctl) {
+    Serial.printf("Controller connected: %s\n", ctl->getModelName().c_str());
 
-    // debug prints
-    Serial.print("LX: "); Serial.print(PS4.LStickX());
-    Serial.print(" LY: "); Serial.print(PS4.LStickY());
-    Serial.print(" RX: "); Serial.print(PS4.RStickX());
-    Serial.print(" RY: "); Serial.print(PS4.RStickY());
-    Serial.print(" | Buttons: ");
-    if (PS4.Cross()) Serial.print("Cross ");
-    if (PS4.Circle()) Serial.print("Circle ");
-    if (PS4.Square()) Serial.print("Square ");
-    if (PS4.Triangle()) Serial.print("Triangle ");
-    if (PS4.Up()) Serial.print("Up ");
-    if (PS4.Down()) Serial.print("Down ");
-    if (PS4.Left()) Serial.print("Left ");
-    if (PS4.Right()) Serial.print("Right ");
-    Serial.println();
-
-    // Send controller data immediately on event
-    sendLatestControllerData();
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if (controllers[i] == nullptr) {
+            controllers[i] = ctl;
+            Serial.printf("Assigned to slot %d\n", i);
+            break;
+        }
+    }
 }
 
-ControllerData getLatestControllerData() {
-    return latestControllerData;
+void onDisconnectedController(ControllerPtr ctl) {
+    Serial.printf("Controller disconnected: %s\n", ctl->getModelName().c_str());
+
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        if (controllers[i] == ctl) {
+            controllers[i] = nullptr;
+            Serial.printf("Cleared slot %d\n", i);
+            break;
+        }
+    }
 }
 
-void onConnect() {
-    Serial.println("PS4 controller connected!");
+
+void setupPs4Handler() {
+    Serial.println("Setting up PS4 handler...");
+
+    // Clear controller slots
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        controllers[i] = nullptr;
+    }
+
+    BP32.setup(&onConnectedController, &onDisconnectedController);
+    BP32.enableNewBluetoothConnections(true);
+    Serial.println("PS4 handler setup complete");
 }
 
-void onDisConnect() {
-    Serial.println("PS4 controller disconnected!");
+void updatePs4Handler() {
+    BP32.update();
+
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+        ControllerPtr gp = controllers[i];
+        if (!gp || !gp->isConnected())
+            continue;
+
+        float joy_x = gp->axisX() / 512.0f;
+        float joy_y = gp->axisY() / 512.0f;
+
+        float throttle = gp->throttle() / 1023.0f;
+
+        bool horn = gp->a();
+        bool item = gp->x();
+
+        Serial.printf("P%d: lx=%d ly=%d thr=%.2f horn=%d item=%d\n",
+                      i + 1,
+                      gp->axisX(),
+                      gp->axisY(),
+                      throttle,
+                      horn,
+                      item);
+
+        KartControllerData data{};
+        data.joystick_x = joy_x;
+        data.joystick_y = joy_y;
+        data.throttle   = throttle;
+        data.horn       = horn;
+        data.id         = i;
+        data.item       = item;
+
+        size_t peerIndex = controllerToPeerMap[i];
+        sendControllerDataToPeer(peerIndex, data);
+    }
 }
 
-void sendLatestControllerData() {
-    ControllerData data = getLatestControllerData();
-    sendControllerData(&data, sizeof(data));
-}

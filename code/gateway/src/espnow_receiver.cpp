@@ -4,9 +4,9 @@
 #include "data_model.h"
 
 void onDataReceivedInternal(const uint8_t* mac, const uint8_t* data, int len) {
-    if (len == sizeof(ControllerData)) {
-        ControllerData receivedData;
-        memcpy(&receivedData, data, sizeof(ControllerData));
+    if (len == sizeof(KartControllerData)) {
+        KartControllerData receivedData;
+        memcpy(&receivedData, data, sizeof(KartControllerData));
         Serial.print("Received | LX: "); Serial.print(receivedData.joystick_x);
         Serial.print(" LY: "); Serial.print(receivedData.joystick_y);
         Serial.print(" Throttle: "); Serial.print(receivedData.throttle);
