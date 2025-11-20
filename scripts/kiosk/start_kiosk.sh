@@ -24,8 +24,14 @@ print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
-# Start npm server
-"$SCRIPT_DIR/start_frontend.sh" &
+if [ "$USE_DEV_SERVER" = true ]; then
+    print_status "Starting development server..."
+    "$SCRIPT_DIR/start_frontend.sh" & KIOSK_URL="$DEV_SERVER_URL"
+else
+    print_status "Using production NGINX server at $NGINX_SERVER_URL"
+    KIOSK_URL="$NGINX_SERVER_URL"
+fi
+
 
 print_status "Starting single display kiosk..."
 print_status "Display URL: $KIOSK_URL (zoom: ${KIOSK_ZOOM}x)"

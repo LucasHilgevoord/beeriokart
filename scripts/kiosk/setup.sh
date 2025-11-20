@@ -5,6 +5,9 @@
 
 set -e
 
+# Change this to the correct user
+USER="beerio"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -16,9 +19,6 @@ print_status() { echo -e "${BLUE}[KIOSK]${NC} $1"; }
 print_success() { echo -e "${GREEN}[KIOSK]${NC} $1"; }
 print_warning() { echo -e "${YELLOW}[KIOSK]${NC} $1"; }
 print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
-
-# Change this to the correct user
-USER="beerio"
 
 # Get script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
