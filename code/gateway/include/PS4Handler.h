@@ -1,8 +1,8 @@
+// ps4_handler.h
 #pragma once
-#include "data_model.h"
 
-void notify();
-void onConnect();
-void onDisConnect();
-ControllerData getLatestControllerData();
-void sendLatestControllerData();
+// Init Bluepad32 + internal state
+void setupPs4Handler();
+
+// Should be called regularly in loop()
+void updatePs4Handler();
