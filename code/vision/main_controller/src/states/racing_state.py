@@ -36,23 +36,19 @@ class RacingState(State):
             KnownClients.Frontend, { "event": ServerMessages.gameStart }
         )
 
+        self._playing = True
         # TODO: Remove Forcestop on all karts
 
     def on_enter(self):
         print("[State] - Entering Playing State")
         loop = asyncio.get_running_loop()
         self._setup_task = loop.create_task(self._setup())
-        self._playing = True
 
-    async def on_exit(self):
+    def on_exit(self):
         print("[State] - Exiting Playing State")
         self._kartDetector = None
         if self._setup_task and not self._setup_task.done():
             self._setup_task.cancel()
-            try:
-                await self._setup_task
-            except asyncio.CancelledError:
-                pass
 
     async def update(self):
         while self._playing:

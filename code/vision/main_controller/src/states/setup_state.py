@@ -154,14 +154,10 @@ class SetupState(State):
         loop = asyncio.get_running_loop()
         self._setup_task = loop.create_task(self._setup())
 
-    async def on_exit(self):
+    def on_exit(self):
         print("[State] - Exiting Setup State")
         if self._setup_task and not self._setup_task.done():
             self._setup_task.cancel()
-            try:
-                await self._setup_task
-            except asyncio.CancelledError:
-                pass
 
     async def update(self):
         while not self._setup_done:

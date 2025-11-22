@@ -1,5 +1,8 @@
 import time
 from typing import List
+from models.game_objects.itembox import Itembox
+from models.game_objects.positionNode import PositionNode
+from utils.types import Vector2D
 from models.game_objects.track import Track
 from states.pre_race_state import PreRaceState
 from states.racing_state import RacingState
@@ -21,8 +24,9 @@ class GameController:
 
         # Initialize data
         self.reset_game()
-        self.tracks = self.fetch_tracks()
         self.game_config = self.fetch_game_config()
+        resolution = (self.game_config.projector_resolution.width, self.game_config.projector_resolution.height)
+        self.tracks = self.fetch_tracks(resolution)
 
         # Initialize States
         self.initialization_state = InitializationState(self)
@@ -34,8 +38,25 @@ class GameController:
     def reset_game(self):
         self.game = GameState()
 
-    def fetch_tracks(self):
-        return load_json_as(self.base_dir, "resources/track_data.json", List[Track])
+    def fetch_tracks(self, resolution):
+        tracks = load_json_as(self.base_dir, "resources/track_data.json", List[Track])
+
+        for track in tracks:
+            track.nodes = [
+                PositionNode(id=node.id, position=self._unnormalize_position(node.position, resolution))
+                for node in track.nodes
+            ]
+            track.player_start_positions = [
+                PositionNode(id=node.id, position=self._unnormalize_position(node.position, resolution))
+                for node in track.player_start_positions
+            ]
+            track.itemboxes = [
+                Itembox(id=box.id, position=self._unnormalize_position(box.position, resolution))
+                for box in track.itemboxes
+            ]
+
+
+        return tracks
     
     def fetch_game_config(self):
         return load_json_as(self.base_dir, "resources/game_config.json", GameConfig)
@@ -51,3 +72,7 @@ class GameController:
         while True:
             await self.state.update()
             time.sleep(0.01)
+
+    def _unnormalize_position(self, position, resolution) -> Vector2D:
+        width, height = resolution
+        return Vector2D(int(position.x * width), int(position.y * height))
