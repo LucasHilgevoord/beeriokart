@@ -1,12 +1,9 @@
 {
     "max_players": 4,
-    "max_laps": 3,
+    "lap_count": 3,
+    "selected_map": 1,
     "projector_resolution": {
         "width": 1920,
-        "height": 1080,
-        "center_pos": {
-            "x": 960,
-            "y": 540
-        }
+        "height": 1080
     }
 }

@@ -1,0 +1,1 @@
+Source: https://www.mariowiki.com/Gallery:Mario_Kart_8#Items 

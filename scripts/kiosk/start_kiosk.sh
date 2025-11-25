@@ -26,11 +26,13 @@ source "$SCRIPT_DIR/config.sh"
 
 if [ "$USE_DEV_SERVER" = true ]; then
     print_status "Starting development server..."
-    "$SCRIPT_DIR/start_frontend.sh" & KIOSK_URL="$DEV_SERVER_URL"
+    KIOSK_URL="$DEV_SERVER_URL"
+    "$SCRIPT_DIR/start_frontend.sh" &
 else
     print_status "Using production NGINX server at $NGINX_SERVER_URL"
     KIOSK_URL="$NGINX_SERVER_URL"
 fi
+
 
 
 print_status "Starting single display kiosk..."

@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import List
 from models.game_objects.itembox import Itembox
 from models.game_objects.positionNode import PositionNode
+from utils.types import Vector2D
 
 @dataclass
 class Track:
@@ -12,3 +13,4 @@ class Track:
     background_audio: str
     nodes: List[PositionNode]
     player_start_positions: List[PositionNode]
+    player_card_positions: List[Vector2D]

@@ -7,13 +7,11 @@ export class Kart extends GameObject {
 
     constructor(data: KartData) {
         super(data.id);
-        console.log(data);
 
         this.gfx = new Graphics();
         this.container.addChild(this.gfx);
 
         this.drawKart(data);
-
         this.setPosition(data.position);
     }
 
@@ -21,8 +19,7 @@ export class Kart extends GameObject {
         this.gfx.clear(); // clear previous drawing
 
         const color = data.isOutOfBounds ? 0xFF0000 : 0x00FF00; // red if out, green if in bounds
-        this.gfx.circle(0, 0, 80).fill(0x000000).stroke({ width: 2, color: color});
-        
+        this.gfx.circle(0, 0, 30).fill(0x000000).stroke({ width: 2, color: color});
     }
 
     public update(data: KartData) {

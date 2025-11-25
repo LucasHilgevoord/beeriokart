@@ -1,4 +1,3 @@
-from dataclasses import asdict
 import time
 from controllers.camera_controller import CameraController
 from states.state import State
@@ -13,7 +12,7 @@ class InitializationState(State):
         print("[Initialization] - Starting system initialization...")
 
         # Initialize the Camera
-        res =  self.controller.game_config.projector_resolution
+        res =  self.controller.default_game_config.projector_resolution
         self.controller.camera = CameraController(resolution=(res.width, res.height))
         self.controller.camera.start()
 

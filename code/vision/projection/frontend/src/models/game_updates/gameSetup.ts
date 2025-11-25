@@ -1,13 +1,15 @@
 import { Itembox } from "../game_objects/itembox";
-import { Kart } from "../game_objects/kart";
+import { Player } from "../game_objects/player";
 import { ProjectorResolution } from "../game_objects/projector";
 import { Track } from "../game_objects/track";
+import { Vec2 } from "../utils";
 
 export type GameSetup = {
     projectorResolution: ProjectorResolution;
+    playerStartPositions: Vec2[];
     track: Track;
     objects: {
-        karts: Kart[];
+        players: Player[];
         itemboxes: Itembox[];
     };
     timestamp: number;

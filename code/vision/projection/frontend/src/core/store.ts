@@ -10,7 +10,7 @@ function createGameState(): GameState {
     return {
         projectorResolution: {} as ProjectorResolution,
         track: {} as Track,
-        karts: {},
+        players: {},
         itemboxes: {},
         sequence: 0,
         timestamp: 0,
@@ -35,8 +35,8 @@ export function setupGameState(setupData: GameSetup) {
         state.track = setupData.track;
 
         // Put the kart data into the records
-        state.karts = Object.fromEntries(
-            (setupData.objects.karts ?? []).map(kart => [kart.id, kart])
+        state.players = Object.fromEntries(
+            (setupData.objects.players ?? []).map(player => [player.id, player])
         );
 
         // Put the itemboxes into the records
@@ -53,7 +53,7 @@ export function setupGameState(setupData: GameSetup) {
 
 export function updateGameState(data: GameUpdate) {
     gameState.set(state => {
-        data.updates?.karts?.forEach(kart => { state.karts[kart.id] = kart; });
+        data.updates?.players?.forEach(player => { state.players[player.id] = player; });
         data.updates?.itemboxes?.forEach(itembox => { state.itemboxes[itembox.id] = itembox; });
 
         state.sequence = data.sequence;

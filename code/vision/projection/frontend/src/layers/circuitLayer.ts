@@ -6,12 +6,9 @@ export class CircuitLayer extends BaseLayer {
     private track?: Track;
     public get Track () { return this.track; }
 
-    public readonly objects = new ObjectService();
-
     constructor() {
         super();
         this.createTrack();
-        this.container.addChild(this.objects.container);
     }
 
     public createTrack() {
@@ -41,4 +38,5 @@ export class CircuitLayer extends BaseLayer {
     public changeTrack(id: number, svg: string) {
         this.track?.changeTrack(id, svg);
     }
+    
 }

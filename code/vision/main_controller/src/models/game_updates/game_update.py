@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 from typing import List
-from models.game_objects.kart import Kart
-
+from game_objects.itembox import Itembox
+from game_objects.player import Player
 
 @dataclass
 class GameUpdateObjects:
-    # NOTE: Atm we send the kart data only, not the player, this can be changed later if we need more info of the player to visualise
-    karts: List[Kart] | None = None
+    players: List[Player] | None = None
+    itemboxes: List[Itembox] | None = None
 
 @dataclass
 class GameUpdate:
