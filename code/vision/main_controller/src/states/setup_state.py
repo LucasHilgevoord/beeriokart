@@ -1,6 +1,5 @@
 from dataclasses import asdict
 import datetime
-import time
 import asyncio
 from models.game_updates.game_setup import GameSetup, GameSetupObjects
 from models.game_objects.kart import Kart
@@ -20,23 +19,23 @@ class SetupState(State):
         debug = True
 
         print("[SETUP] Starting input requests..")
-        player_count = 1 if debug else await self.request_player_count()
+        player_count = self.controller.default_game_config.max_players if debug else await self.request_player_count()
         self.controller.game.players = self.create_players(player_count)
 
-        selected_map = 1 if debug else await self.request_map_selection()
+        selected_map = self.controller.default_game_config.selected_map if debug else await self.request_map_selection()
         self.controller.game.track = self.controller.tracks[selected_map - 1]
 
-        lap_count = 1 if debug else await self.request_lap_count()
+        lap_count = self.controller.default_game_config.lap_count if debug else await self.request_lap_count()
         self.controller.game.lap_count = lap_count
         print("[SETUP] Setup input requests complete..")
 
         print("[SETUP] Creating GameSetup")
-        player_karts = [player.kart for player in self.controller.game.players]
         setup = GameSetup(
-            projector_resolution=self.controller.game_config.projector_resolution,
+            projector_resolution=self.controller.default_game_config.projector_resolution,
+            lap_count=self.controller.game.lap_count,
             track=self.controller.game.track,
             objects=GameSetupObjects(
-                karts=player_karts,
+                players=self.controller.game.players,
                 itemboxes=self.controller.game.track.itemboxes
             ),
             timestamp=int(datetime.datetime.now().timestamp())
@@ -76,7 +75,7 @@ class SetupState(State):
 
 
     async def request_player_count(self):
-        max_players = self.controller.game_config.max_players
+        max_players = self.controller.default_game_config.max_players
         while True:
             try:
                 user_input = input(f"Enter number of players (1-{max_players}): ").strip()
@@ -130,21 +129,21 @@ class SetupState(State):
         return map_selection
 
     async def request_lap_count(self):
-        max_laps = self.controller.game_config.max_laps
+        lap_count = self.controller.game_config.lap_count
         while True:
             try:
-                user_input = input(f"Enter number of laps (1-{max_laps}): ").strip()
+                user_input = input(f"Enter number of laps (1-{lap_count}): ").strip()
                 if not user_input.isdigit():
                     print("Please enter a number.")
                     continue
 
                 lap_count = int(user_input)
-                if 1 <= lap_count <= max_laps:
+                if 1 <= lap_count <= lap_count:
                     break
                 else:
-                    print(f"Please enter a valid number between 1 and {max_laps}.")
+                    print(f"Please enter a valid number between 1 and {lap_count}.")
             except ValueError:
-                print(f"Invalid input. Please enter a number between 1 and {max_laps}.")
+                print(f"Invalid input. Please enter a number between 1 and {lap_count}.")
             await asyncio.sleep(0)
         print(f"Number of laps selected: {lap_count}")
         return lap_count

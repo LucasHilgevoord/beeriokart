@@ -1,12 +1,14 @@
 import { Itembox } from "./game_objects/itembox";
-import { Kart } from "./game_objects/kart";
+import { Player } from "./game_objects/player";
 import { ProjectorResolution } from "./game_objects/projector";
 import { Track } from "./game_objects/track";
+import { Vec2 } from "./utils";
 
 export type GameState = {
     projectorResolution: ProjectorResolution;
+    lapCount: number;
     track: Track;
-    karts: Record<number, Kart>;
+    players: Record<number, Player>;
     itemboxes: Record<number, Itembox>;
     sequence: number;
     timestamp: number;

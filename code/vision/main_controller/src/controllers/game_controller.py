@@ -24,8 +24,8 @@ class GameController:
 
         # Initialize data
         self.reset_game()
-        self.game_config = self.fetch_game_config()
-        resolution = (self.game_config.projector_resolution.width, self.game_config.projector_resolution.height)
+        self.default_game_config = self.fetch_game_config()
+        resolution = (self.default_game_config.projector_resolution.width, self.default_game_config.projector_resolution.height)
         self.tracks = self.fetch_tracks(resolution)
 
         # Initialize States
@@ -54,7 +54,9 @@ class GameController:
                 Itembox(id=box.id, position=self._unnormalize_position(box.position, resolution))
                 for box in track.itemboxes
             ]
-
+            track.player_card_positions = [
+                self._unnormalize_position(pos, resolution) for pos in (track.player_card_positions or [])
+            ]
 
         return tracks
     

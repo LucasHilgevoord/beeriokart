@@ -27,7 +27,6 @@ class ServerMessage:
 class ProjectorResolution:
     width: int
     height: int
-    center_pos: Vector2D
     
 @dataclass
 class StatusMsg:

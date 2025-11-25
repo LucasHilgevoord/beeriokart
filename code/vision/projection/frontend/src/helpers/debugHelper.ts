@@ -7,7 +7,8 @@ import { GameState } from "../models/gameState";
 
 export class DebugHelper {
     private debugState: GameState = {
-        projectorResolution: { width: 1920, height: 1080, centerPos: { x: 1920 / 2, y: 1080 / 2 } },
+        projectorResolution: { width: 1920, height: 1080 },
+        lapCount: 5,
         track: {
             id: 0,
             name: "Test",
@@ -15,15 +16,53 @@ export class DebugHelper {
             playerStartPositions: [
                 {x: 100, y: 100},
                 {x: 200, y: 200}
+            ],
+            playerCardPositions: [ 
+                { x: 650, y: 650 }, 
+                { x: 1250, y: 650 },
+                { x: 650, y: 450 }, 
+                { x: 1250, y: 450 }
             ]
         },
-        karts: {
-            1: { id: 1, position: { x: 100, y: 100 }, isOutOfBounds: false},
-            2: { id: 2, position: { x: 200, y: 200 }, isOutOfBounds: false},
-        },
+        players: [
+            {
+                id: 1,
+                kart: { id: 1, position: { x: 300, y: 200 }, isOutOfBounds: false },
+                currentLap: 2,
+                currentCheckpointIndex: 0,
+                currentPlacement: 1,
+                itemInventory: [1]
+            },
+            {
+                id: 2,
+                kart: { id: 2, position: { x: 200, y: 300 }, isOutOfBounds: false },
+                currentLap: 1,
+                currentCheckpointIndex: 0,
+                currentPlacement: 2,
+                itemInventory: [2]
+            },
+            {
+                id: 3,
+                kart: { id: 3, position: { x: 150, y: 400 }, isOutOfBounds: false },
+                currentLap: 1,
+                currentCheckpointIndex: 0,
+                currentPlacement: 3,
+                itemInventory: [1]
+            },
+            {
+                id: 4,
+                kart: { id: 4, position: { x: 200, y: 600 }, isOutOfBounds: false },
+                currentLap: 1,
+                currentCheckpointIndex: 0,
+                currentPlacement: 4,
+                itemInventory: [3]
+            }
+        ],
         itemboxes: {
-            1: { id: 1, position: { x: 400, y: 400 }, isActive: true},
-            2: { id: 2, position: { x: 500, y: 500 }, isActive: true},
+            1: { id: 1, position: { x: 900, y: 100 }, isActive: true},
+            2: { id: 2, position: { x: 900, y: 200 }, isActive: true},
+            3: { id: 3, position: { x: 900, y: 850 }, isActive: true},
+            4: { id: 4, position: { x: 900, y: 950 }, isActive: true},
         },
         sequence: 0,
         timestamp: Date.now(),

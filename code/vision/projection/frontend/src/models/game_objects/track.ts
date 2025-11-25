@@ -5,4 +5,5 @@ export type Track = {
     name: string;
     svg: string;
     playerStartPositions: Vec2[];
+    playerCardPositions: Vec2[];
 };

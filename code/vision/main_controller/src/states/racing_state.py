@@ -1,5 +1,5 @@
 import asyncio
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict
 import os
 from image_processing.image_formatter import ImageFormatter
 from image_processing.kart_detector import KartDetector
@@ -66,21 +66,21 @@ class RacingState(State):
             # Sequence increment
             self.sequence += 1
 
-            # TODO: Update backend PlayerKart
-
             if karts:
-                # print(karts)
-                
                 for kart in karts:
-                    kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(kart.position)
-                    # print(f"Kart {kart.id} out of bounds: {kart.is_out_of_bounds}")
+                    kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
+                        kart.position
+                    )
+                    for player in self.controller.game.players:
+                        if player.kart.id == kart.id:
+                            player.item_inventory = [1] # Temp
+                            player.current_placement = 1 # Temp
+                            player.kart = kart
+                            break
 
-                karts_payload = [
-                    asdict(k) if is_dataclass(k) else vars(k) for k in karts
-                ]
-
+                players_payload = [asdict(player) for player in self.controller.game.players]
                 update_payload = {
-                    "updates": {"karts": karts_payload},
+                    "updates": {"players": players_payload},
                     "sequence": self.sequence,
                     "timestamp": int(time.time() * 1000),
                 }

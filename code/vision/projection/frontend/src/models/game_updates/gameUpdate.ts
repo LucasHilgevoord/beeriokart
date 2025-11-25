@@ -1,10 +1,10 @@
 import { Item } from "../game_objects/item";
 import { Itembox } from "../game_objects/itembox";
-import { Kart } from "../game_objects/kart";
+import { Player } from "../game_objects/player";
 
 export type GameUpdate = {
     updates?: {
-        karts?: Kart[];
+        players: Player[];
         itemboxes?: Itembox[];
         items?: Item[];
     };

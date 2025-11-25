@@ -30,7 +30,7 @@ export class Game {
     constructor() {
         this.app = new Application();
         this.layers = new LayerManager();
-        this.objectService = new  ObjectService();
+        this.objectService = new ObjectService();
     }
 
     async init() {
@@ -179,19 +179,13 @@ export class Game {
         const trackH = state.projectorResolution.height ?? 500;
         this.layers.circuit.setSize(trackW, trackH);
 
-        // TODO: For testing we just center the track
         this.layers.circuit.setPosition(
             (this.app.renderer.width - trackW) / 2,
             (this.app.renderer.height - trackH) / 2,
         );
-        // this.layers.circuit.setPosition(
-        //     state.track.dimensions?.centerPos.x ?? (this.app.renderer.width - trackW) / 2,
-        //     state.track.dimensions?.centerPos.y ?? (this.app.renderer.height - trackH) / 2,
-        // );
 
         this.layers.circuit.Track?.setSize(trackW, trackH);
         await this.layers.circuit.Track?.setTrack(state.track.id, state.track.svg);
-
         this.objectService.setupObjects(state);
     }
 
