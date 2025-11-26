@@ -9,6 +9,7 @@ import { Bus, Events } from '../services/eventbus/bus';
 function createGameState(): GameState {
     return {
         projectorResolution: {} as ProjectorResolution,
+        lapCount: 3,
         track: {} as Track,
         players: {},
         itemboxes: {},

@@ -24,10 +24,9 @@ class RacingState(State):
         svg_folder = os.path.join(self.controller.base_dir, "assets/tracks")
         self._boundaryDetector = BoundaryDetector(svg_folder)
 
-        res = (self.controller.game_config.projector_resolution.width, self.controller.game_config.projector_resolution.height)
-        print(res)
+        resolution = self.controller.default_game_config.projector_resolution
         self._boundaryDetector.detect_boundaries(
-            resolution=res,
+            resolution=(resolution.width, resolution.height),
             map_svg=self.controller.game.track.svg)
         
         # Send a signal to the frontend that we will start the game!
@@ -51,19 +50,23 @@ class RacingState(State):
             self._setup_task.cancel()
 
     async def update(self):
+        target_frame_time = 1 / 60.0
+        next_frame_time = time.perf_counter()
+
         while self._playing:
-            # Capture & preprocess frame
             frame = self.controller.camera.generate_frame()
             formatted_frame = self._formatter.format_perspective_circuit_image(
                 frame, self.controller.tranform_matrix
             )
             
-            # Detect karts and stream a debug frame
-            karts_frame, karts = self._kartDetector.detect_karts(formatted_frame)
-            boundary_frame = self._boundaryDetector.draw_boundaries(karts_frame)
-            self.controller.server.push_frame(boundary_frame)
+            if self.controller.default_game_config.debug_mode:
+                karts_frame, karts = self._kartDetector.detect_karts(formatted_frame, debug_mode=True)
+                boundary_frame = self._boundaryDetector.draw_boundaries(karts_frame)
+                self.controller.server.push_frame(boundary_frame)
+            else:
+                _, karts = self._kartDetector.detect_karts(formatted_frame)
 
-            # Sequence increment
+
             self.sequence += 1
 
             if karts:
@@ -71,14 +74,13 @@ class RacingState(State):
                     kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
                         kart.position
                     )
+                
                     for player in self.controller.game.players:
                         if player.kart.id == kart.id:
-                            player.item_inventory = [1] # Temp
-                            player.current_placement = 1 # Temp
                             player.kart = kart
                             break
 
-                players_payload = [asdict(player) for player in self.controller.game.players]
+                players_payload = [asdict(player.to_dto()) for player in self.controller.game.players]
                 update_payload = {
                     "updates": {"players": players_payload},
                     "sequence": self.sequence,
@@ -92,4 +94,15 @@ class RacingState(State):
                         "payload": update_payload,
                     },
                 )
-            time.sleep(0.05)
+
+            print(f"[RACING] - Frame processed {time.time()}")
+            # ------------------------------------------------
+
+            # frame pacing
+            next_frame_time += target_frame_time
+            now = time.perf_counter()
+            sleep_time = next_frame_time - now
+            if sleep_time > 0:
+                await asyncio.sleep(sleep_time)
+            else:
+                next_frame_time = now

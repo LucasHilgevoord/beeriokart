@@ -34,11 +34,11 @@ export function onGameStart() {
 }
 
 export function onGameUpdate(payload: GameUpdate) {
-    console.log("Updating Data", payload);
-    const state = gameState.get();
+    // console.log("Updating Data", payload);
+    // const state = gameState.get();
 
     // Skip if the sequence is behind the last one we have
-    if (payload.sequence <= state.sequence) return;
+    // if (payload.sequence <= state.sequence) return;
     updateGameState(payload);
 }
 

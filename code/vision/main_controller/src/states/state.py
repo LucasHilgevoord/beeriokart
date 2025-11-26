@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 class State(ABC):
     controller: Optional["GameController"] = None
 
-    def __init__(self, controller: "GameController" = None) -> None:
+    def __init__(self, controller: "GameController"):
         self.controller = controller
 
     @abstractmethod
@@ -18,7 +18,6 @@ class State(ABC):
     def on_exit(self):
         pass
 
-    @abstractmethod
     @abstractmethod
     async def update(self):
         pass

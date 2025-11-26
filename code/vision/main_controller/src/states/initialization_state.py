@@ -17,7 +17,7 @@ class InitializationState(State):
         self.controller.camera.start()
 
         # Initialize Game Server
-        self.controller.server = GameServer()
+        self.controller.server = GameServer(enable_debug_stream=self.controller.default_game_config.debug_mode)
         self.controller.server.run()
 
         # Initialize CanBus

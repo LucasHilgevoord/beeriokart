@@ -33,11 +33,6 @@ export class ObjectService {
 
     constructor() {
         this.container.sortableChildren = true;
-
-        // Add factories containers to main container
-        this.container.addChild(this.itemboxFactory.container);
-        this.container.addChild(this.kartFactory.container);
-        this.container.addChild(this.playerCardFactory.container);
     }
 
     public setupObjects(state: GameState) {
@@ -47,12 +42,17 @@ export class ObjectService {
         this.lapCount = state.lapCount || 3;
 
         this.clear();
+        this.container.addChild(this.itemboxFactory.container);
+        this.container.addChild(this.kartFactory.container);
+        this.container.addChild(this.playerCardFactory.container);
+
         this.kartFactory.sync(this.mapPlayersToKarts(state.players));
         this.itemboxFactory.sync(Object.values(state.itemboxes));
         this.playerCardFactory.sync(Object.values(state.players));
     }
 
     public updateObjects(data: GameUpdate) {
+        console.log("ObjectService: updateObjects");
         if (data.updates?.players) {
             this.kartFactory.sync(this.mapPlayersToKarts(data.updates.players));
             this.playerCardFactory.sync(data.updates.players);
@@ -79,6 +79,6 @@ export class ObjectService {
         this.playerCardFactory.clear();
         this.kartFactory.clear();
         this.itemboxFactory.clear();
-        // this.container.removeChildren(); // Breaks Debug Mode
+        this.container.removeChildren(); // Breaks Debug Mode
     }
 }

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import math
 from typing import Literal
 import numpy as np
 
@@ -9,6 +10,11 @@ class Vector2D:
 
     def to_array(self) -> np.ndarray:
         return np.array([self.x, self.y])
+    
+    def dist(self, other: "Vector2D") -> float:
+        dx = other.x - self.x
+        dy = other.y - self.y
+        return math.hypot(dx, dy)
 
 @dataclass
 class Corner:
