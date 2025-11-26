@@ -9,10 +9,8 @@ from controllers.track_visualizer import TrackVisualizer
 from controllers.track_simulator import TrackSimulator
 from controllers.item_manager import ItemManager
 from models.game_objects.item import Item
-from models.game_objects.itembox import Itembox
 from models.game_objects.kart import Kart
 from models.game_objects.player import Player
-from models.game_objects.positionNode import PositionNode
 from models.game_objects.track import Track
 from models.game_state import GameConfig, GameState
 from utils.file_loader import load_json_as

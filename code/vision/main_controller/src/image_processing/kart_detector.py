@@ -21,7 +21,7 @@ class KartDetector:
         self._minimum_contour_area = 25
         self._stream = GameServer()
 
-    def detect_karts(self, frame: np.ndarray) -> tuple[np.ndarray, list[Kart]]:
+    def detect_karts(self, frame: np.ndarray, debug_mode = False) -> tuple[np.ndarray, list[Kart]]:
         kart_list: list[Kart] = []
 
         for color in self.colors:
@@ -31,9 +31,10 @@ class KartDetector:
             if self._is_valid_position(center_point):
                 kart_list.append(Kart(id=id, position=center_point))
         
-        if kart_list:
-            karts_frame = self._draw_karts(frame, kart_list)
-            return karts_frame, kart_list
+        if debug_mode:
+            if kart_list:
+                karts_frame = self._draw_karts(frame, kart_list)
+                return karts_frame, kart_list
 
         return frame, kart_list
     

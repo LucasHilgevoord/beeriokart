@@ -7,9 +7,8 @@ from utils.types import ServerMessage
 import uvicorn
 import numpy as np
 import cv2
-import asyncio
 
-from utils.constants import KnownClients, ServerMessages
+from utils.constants import ServerMessages
 
 class GameServer:
     _instance = None
@@ -22,10 +21,11 @@ class GameServer:
                     cls._instance = super(GameServer, cls).__new__(cls)
         return cls._instance
 
-    def __init__(self, host="0.0.0.0", port=5000, video_resolution=(1280, 720)):
+    def __init__(self, host="0.0.0.0", port=5000, video_resolution=(1280, 720), enable_debug_stream=False):
         if hasattr(self, "_initialized") and self._initialized:
             return
         self._initialized = True
+        self.enable_debug_stream = enable_debug_stream
 
         self.host = host
         self.port = port
@@ -33,10 +33,17 @@ class GameServer:
 
         #region Socket.IO setup
         self._sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
-        self._app = FastAPI()
-        self._app_sio = socketio.ASGIApp(self._sio, self._app)
-        self._app.mount("/socket.io", self._app_sio)
+        
         self._clients = {}
+        
+        if self.enable_debug_stream:
+            self._app = FastAPI()
+            self._app_sio = socketio.ASGIApp(self._sio, self._app)
+            self._app.mount("/socket.io", self._app_sio)
+        else:
+            # socket-only server
+            self._app = None
+            self._app_sio = socketio.ASGIApp(self._sio)
 
         #region Socket.IO events
         @self._sio.event
@@ -76,12 +83,13 @@ class GameServer:
 
         #endregion
         #region Video streaming setup
-        self._frame = None
-        self._frame_lock = threading.Lock()
+        if self.enable_debug_stream:
+            self._frame = None
+            self._frame_lock = threading.Lock()
 
-        @self._app.get("/video")
-        def video_feed():
-            return StreamingResponse(self._generate_frames(), media_type="multipart/x-mixed-replace; boundary=frame")
+            @self._app.get("/video")
+            def video_feed():
+                return StreamingResponse(self._generate_frames(), media_type="multipart/x-mixed-replace; boundary=frame")
         #endregion
 
     #region socket functions
@@ -98,8 +106,9 @@ class GameServer:
     #endregion
     #region video stream
     def push_frame(self, frame: np.ndarray):
-        with self._frame_lock:
-            self._frame = frame
+        if self.enable_debug_stream:
+            with self._frame_lock:
+                self._frame = frame
 
     def _generate_frames(self):
         while True:
@@ -116,6 +125,10 @@ class GameServer:
 
     def run(self):
         def start():
-            uvicorn.run(self._app, host=self.host, port=self.port)
+            if self.enable_debug_stream:
+                uvicorn.run(self._app, host=self.host, port=self.port)
+            else:
+                uvicorn.run(self._app_sio, host=self.host, port=self.port)
+
 
         threading.Thread(target=start).start()

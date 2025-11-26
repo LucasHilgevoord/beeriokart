@@ -14,7 +14,8 @@ export class ObjectFactory<Obj extends GameObject, D> {
 
     public sync(list: D[] = []) {
         console.log("Syncing object factory with list of length", list.length);
-        const objects = new Set(list.map(this.getId));
+        const objects = new Set<number>();
+        for (const dto of list) objects.add(this.getId(dto));
 
         // remove unused/removed
         for (const id of this.objects.keys()) {
@@ -51,6 +52,7 @@ export class ObjectFactory<Obj extends GameObject, D> {
     }
 
     public update(dto: D) {
+        console.log("Update object", dto);
         const id = this.getId(dto);
         const obj = this.objects.get(id);
         if (!obj) {return;}
@@ -61,6 +63,7 @@ export class ObjectFactory<Obj extends GameObject, D> {
     public get(id: number) { return this.objects.get(id); }
 
     public remove(id: number) {
+        console.log("removing object", id);
         const obj = this.objects.get(id);
         if (!obj) return;
         obj.destroy();

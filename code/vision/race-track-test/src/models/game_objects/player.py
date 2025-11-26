@@ -10,4 +10,4 @@ class Player:
     current_lap: int = 0
     current_checkpoint_index: int = 0
     current_placement: int = 0
-    item_inventory: List[Item] = field(default_factory=list)
+    item_inventory: List[Item] | None = field(default_factory=list)

@@ -1,8 +1,11 @@
 import time
 from typing import List
-from models.game_objects.itembox import Itembox
-from models.game_objects.positionNode import PositionNode
-from utils.types import Vector2D
+from communication.game_server import GameServer
+from communication.game_server import GameServer
+from controllers.camera_controller import CameraController
+from models.game_objects.item import Item
+from states.state import State
+from utils.geometry import unnormalize_position
 from models.game_objects.track import Track
 from states.pre_race_state import PreRaceState
 from states.racing_state import RacingState
@@ -15,18 +18,17 @@ from states.setup_state import SetupState
 class GameController:
     def __init__(self, base_dir):
         self.base_dir = base_dir
-        self.camera = None
-        self.server = None
+        self.camera: CameraController | None = None
+        self.server: GameServer | None = None
 
-        self.state = None
-        self.mask = None
+        self.state: State | None = None
         self.tranform_matrix = None
 
         # Initialize data
         self.reset_game()
-        self.default_game_config = self.fetch_game_config()
-        resolution = (self.default_game_config.projector_resolution.width, self.default_game_config.projector_resolution.height)
-        self.tracks = self.fetch_tracks(resolution)
+        self.default_game_config: GameConfig = self.fetch_game_config()
+        self.tracks: List[Track] = self.fetch_tracks()
+        self.items: List[Item] = self.fetch_items()
 
         # Initialize States
         self.initialization_state = InitializationState(self)
@@ -38,43 +40,56 @@ class GameController:
     def reset_game(self):
         self.game = GameState()
 
-    def fetch_tracks(self, resolution):
-        tracks = load_json_as(self.base_dir, "resources/track_data.json", List[Track])
+    def fetch_items(self) -> List[Item]:
+        items = load_json_as(self.base_dir, "resources/item_config.json", List[Item])
+        return items
 
+    def fetch_tracks(self) -> List[Track]:
+        tracks = load_json_as(self.base_dir, "resources/track_config.json", List[Track])
+        if not tracks:
+            print("No tracks found in track_config.json")
+            return tracks
+
+        resolution = self.default_game_config.projector_resolution
+
+        # Unnormalize positions
         for track in tracks:
-            track.nodes = [
-                PositionNode(id=node.id, position=self._unnormalize_position(node.position, resolution))
-                for node in track.nodes
-            ]
-            track.player_start_positions = [
-                PositionNode(id=node.id, position=self._unnormalize_position(node.position, resolution))
-                for node in track.player_start_positions
-            ]
-            track.itemboxes = [
-                Itembox(id=box.id, position=self._unnormalize_position(box.position, resolution))
-                for box in track.itemboxes
-            ]
+            track: Track
+            for checkpoint in track.checkpoints:
+                if checkpoint.position is not None:
+                    checkpoint.position = unnormalize_position(checkpoint.position, resolution)
+            
+            for start_position in track.player_start_positions:
+                if start_position.position is not None:
+                    start_position.position = unnormalize_position(start_position.position, resolution)
+            
+            for box in track.itemboxes:
+                if box.position is not None:
+                    box.position = unnormalize_position(box.position, resolution)
+
             track.player_card_positions = [
-                self._unnormalize_position(pos, resolution) for pos in (track.player_card_positions or [])
+                unnormalize_position(card_pos, resolution) if card_pos is not None else None
+                for card_pos in (track.player_card_positions or [])
             ]
 
         return tracks
     
-    def fetch_game_config(self):
-        return load_json_as(self.base_dir, "resources/game_config.json", GameConfig)
+    def fetch_game_config(self) -> GameConfig:
+        game_config = load_json_as(self.base_dir, "resources/game_config.json", GameConfig)
+        assert isinstance(game_config, GameConfig), "Expected GameConfig but got a list"
+        return game_config
 
-    def switch_state(self, new_state):
+    def switch_state(self, new_state: State):
         if self.state is not None:
             self.state.on_exit()
+
         self.state = new_state
-        self.state.on_enter()
+        if (self.state is not None):
+            self.state.on_enter()
 
     async def run(self):
         self.switch_state(self.initialization_state)
         while True:
-            await self.state.update()
+            if self.state is not None:
+                await self.state.update()
             time.sleep(0.01)
-
-    def _unnormalize_position(self, position, resolution) -> Vector2D:
-        width, height = resolution
-        return Vector2D(int(position.x * width), int(position.y * height))

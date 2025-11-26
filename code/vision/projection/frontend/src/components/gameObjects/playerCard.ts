@@ -1,11 +1,15 @@
-import { Assets, Graphics, Sprite, Texture } from 'pixi.js';
+import { Assets, Graphics, Sprite, Texture, Text } from 'pixi.js';
 import { GameObject } from './gameObject';
 import { Player } from '../../models/game_objects/player';
 import { Vec2 } from '../../models/utils';
-import { Text } from 'pixi.js';
 
 export class PlayerCard extends GameObject {
     public readonly gfx: Graphics;
+    private itemBox: Graphics;
+
+    private itemSprite: Sprite;
+    private placementSprite: Sprite;
+    private lapText: Text;
     
     // Card styling
     private width = 350;
@@ -30,91 +34,115 @@ export class PlayerCard extends GameObject {
     private placementX = -this.width / 2 + this.padding;
 
     private maxLap: number;
+    private currentLap: number = -1;
+    private currentPlacement: number = -1;
+    private currentItemId: number | null = null;
 
     constructor(data: Player, position: Vec2, maxLap: number) {
         super(data.id);
-        console.log("Creating PlayerCard for Player ID:", data.id);
         this.gfx = new Graphics();
-        this.container.addChild(this.gfx);
-        this.maxLap = maxLap;
+        this.itemBox = new Graphics();
 
-        this.drawPlayerCard(data);
-        this.setPosition(position);
-    }
+        this.itemSprite = new Sprite();
+        this.itemBox.addChild(this.itemSprite);
 
-    private drawPlayerCard(data: Player) {
-        this.gfx.clear();
+        this.placementSprite = new Sprite();
+        this.gfx.addChild(this.placementSprite);
 
-        this.drawCardBorder();
-        this.drawText(data);
-        this.drawItemIcon(data.itemInventory[0]);
-        this.drawPlacement(data.currentPlacement);
-
-        if (data.id >= 3) {
-            this.flipCard()
-        }
-    }
-
-    private drawCardBorder() {
-        this.gfx
-            .roundRect(-this.width/2, -this.height/2, this.width, this.height, this.radius)
-            .fill(this.fillColor)
-            .stroke({ width: 2, color: this.borderColor });
-    }
-
-    private drawText(data: Player) {    
-        //TODO: Add total lap count dynamically
-        const text = new Text({
-            text: `Player #${data.id}\nLap: ${data.currentLap}/${this.maxLap}`,
+        this.lapText = new Text({
+            text: "",
             style: {
                 fontSize: this.fontSize,
                 fill: this.textColor,
             },
-            anchor: 0,
         });
-        text.x = -this.width / 2 + this.padding;
-        text.y = -this.height / 2 + this.padding;
-        this.gfx.addChild(text);
+        this.gfx.addChild(this.lapText);
+
+        this.gfx.addChild(this.itemBox);
+        this.container.addChild(this.gfx);
+        this.maxLap = maxLap;
+
+        this.drawCardBorder();
+        if (data.id >= 3) {
+            this.flipCard();
+        }
+
+        this.update(data);
+        this.setPosition(position);
     }
 
-    private async drawItemIcon(itemId: number | null) {
-        const box = new Graphics();
-        box.roundRect(0, 0, this.boxSize, this.boxSize, this.boxRadius)
+    private drawCardBorder() {
+        this.gfx
+            .roundRect(-this.width / 2, -this.height / 2, this.width, this.height, this.radius)
+            .fill(this.fillColor)
+            .stroke({ width: 2, color: this.borderColor });
+
+        this.itemBox
+            .roundRect(0, 0, this.boxSize, this.boxSize, this.boxRadius)
             .stroke({ width: 2, color: this.borderColor });
         
-        box.x = this.boxX;
-        box.y = this.boxY;
-        this.gfx.addChild(box);
-
-        if (itemId !== null && itemId !== 0) {
-            const texture = (await Assets.load(`/assets/objects/items/${itemId}.png`)) as Texture;
-            const sprite = new Sprite(texture);
-
-            // Scale sprite proportionally to fit inside the box
-            const maxSize = this.boxSize - this.padding * 2;
-            const scale = Math.min(maxSize / sprite.width, maxSize / sprite.height);
-            sprite.width = sprite.width * scale;
-            sprite.height = sprite.height * scale;
-
-            // Position sprite relative to box
-            sprite.x = (this.boxSize - sprite.width) / 2;
-            sprite.y = (this.boxSize - sprite.height) / 2;
-
-            // Add sprite as child of the box
-            box.addChild(sprite);
-        }
+        this.itemBox.x = this.boxX;
+        this.itemBox.y = this.boxY;
     }
 
-    private async drawPlacement(placement: number) {
-        // Load the 130x130 texture
-        const texture = (await Assets.load(`/assets/objects/placements/${placement}.png`)) as Texture;
-        const sprite = new Sprite(texture);
-        const scale = this.placementSize / 130;
-        sprite.scale.set(scale);
+    private drawText(data: Player) {    
+        if (data.currentLap === this.currentLap) return;
+        this.currentLap = data.currentLap;
 
-        sprite.x = this.placementX;
-        sprite.y = this.placementY;
-        this.gfx.addChild(sprite);
+        this.lapText.text = `Player #${data.id}\nLap: ${data.currentLap}/${this.maxLap}`;
+        this.lapText.x = -this.width / 2 + this.padding;
+        this.lapText.y = -this.height / 2 + this.padding;
+    }
+
+    private drawItemIcon(itemId: number | null) {
+        if (itemId === this.currentItemId) return;
+        this.currentItemId = itemId;
+
+        if (!itemId) {
+            this.itemSprite.visible = false;
+            return;
+        }
+
+        const texture = Assets.get(`/assets/objects/items/${itemId}.png`) as Texture;
+        if (!texture) {
+            this.itemSprite.visible = false;
+            return;
+        }
+
+        this.itemSprite.visible = true;
+        this.itemSprite.texture = texture;
+
+        const maxSize = this.boxSize - this.padding * 2;
+        const scale = Math.min(maxSize / this.itemSprite.width, maxSize / this.itemSprite.height);
+        this.itemSprite.scale.set(scale);
+
+        this.itemSprite.x = (this.boxSize - this.itemSprite.width) / 2;
+        this.itemSprite.y = (this.boxSize - this.itemSprite.height) / 2;
+    }
+
+    private drawPlacement(placement: number) {
+        if (placement === this.currentPlacement) return;
+        this.currentPlacement = placement;
+
+        if (placement < 1 || placement > 4) {
+            this.placementSprite.visible = false;
+            return;
+        }
+
+        const texture = Assets.get(`/assets/objects/placements/${placement}.png`) as Texture;
+        if (!texture) {
+            this.placementSprite.visible = false;
+            return;
+        }
+
+        this.placementSprite.visible = true;
+        this.placementSprite.texture = texture;
+
+        const scale = this.placementSize / 130;
+        this.placementSprite.scale.set(scale);
+
+        this.placementSprite.x = this.placementX;
+        this.placementSprite.y = this.placementY;
     }
 
     private flipCard() {
@@ -123,6 +151,8 @@ export class PlayerCard extends GameObject {
     }
 
     public update(data: Player) {
-        this.drawPlayerCard(data);
+        this.drawText(data);
+        this.drawItemIcon(data.itemInventory[0]);
+        this.drawPlacement(data.currentPlacement);
     }
 }

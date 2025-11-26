@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import List
+from models.game_objects.checkpoint import Checkpoint
 from models.game_objects.itembox import Itembox
 from models.game_objects.positionNode import PositionNode
 from utils.types import Vector2D
@@ -11,6 +12,6 @@ class Track:
     svg: str
     itemboxes: List[Itembox]
     background_audio: str
-    nodes: List[PositionNode]
+    checkpoints: List[Checkpoint]
     player_start_positions: List[PositionNode]
     player_card_positions: List[Vector2D]

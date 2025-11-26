@@ -18,7 +18,7 @@ export class GameObjectCollection<Obj extends GameObject, D> {
         // remove unused/removed
         for (const id of this.objects.keys()) {
             if (!objects.has(id)) {
-                console.warn("Removed object with id", id);
+                // console.warn("Removed object with id", id);
                 this.remove(id);
             }
         }
@@ -35,7 +35,7 @@ export class GameObjectCollection<Obj extends GameObject, D> {
     }
 
     public add(dto: D) {
-        console.log("Adding object", dto);
+        // console.log("Adding object", dto);
         const id = this.getId(dto);
 
         if (this.objects.has(id))
@@ -50,6 +50,7 @@ export class GameObjectCollection<Obj extends GameObject, D> {
     }
 
     public update(dto: D) {
+        // console.log("Update object", dto);
         const id = this.getId(dto);
         const obj = this.objects.get(id);
         if (!obj) {return;}
@@ -60,6 +61,7 @@ export class GameObjectCollection<Obj extends GameObject, D> {
     public get(id: number) { return this.objects.get(id); }
 
     public remove(id: number) {
+        // console.log("removing object", id);
         const obj = this.objects.get(id);
         if (!obj) return;
         obj.destroy();

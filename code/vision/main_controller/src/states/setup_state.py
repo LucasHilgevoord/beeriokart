@@ -40,7 +40,6 @@ class SetupState(State):
             ),
             timestamp=int(datetime.datetime.now().timestamp())
         )
-        print(setup)
 
         print("[SETUP] Sending game setup")
         await self.controller.server.send_message_to_client(
@@ -129,7 +128,7 @@ class SetupState(State):
         return map_selection
 
     async def request_lap_count(self):
-        lap_count = self.controller.game_config.lap_count
+        lap_count = self.controller.default_game_config.lap_count
         while True:
             try:
                 user_input = input(f"Enter number of laps (1-{lap_count}): ").strip()

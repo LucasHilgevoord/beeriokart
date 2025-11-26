@@ -17,3 +17,5 @@ class GameConfig:
     selected_map: int
     lap_count: int
     projector_resolution: ProjectorResolution
+    max_items_in_inventory: int
+    debug_mode: bool
