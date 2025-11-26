@@ -14,5 +14,6 @@ class GameState:
 @dataclass
 class GameConfig:
     max_players: int
-    max_laps: int
+    lap_count: int
     projector_resolution: ProjectorResolution
+    max_items_in_inventory: int

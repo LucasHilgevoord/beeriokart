@@ -1,24 +1,24 @@
 import math
 import random
 from typing import List
-from controllers.mouse_input_handler import MouseInputHandler
+from controllers.item_manager import ItemManager
+from helpers.mouse_input_handler import MouseInputHandler
 from models.game_objects.player import Player
 from models.game_objects.track import Track
 from utils.types import Vector2D
 from utils.geometry import angle_between
 
 class TrackSimulator:
-    speed_px_per_sec = 200
-    max_steer_angle_deg = 10
-    max_steer_angle_rad = math.radians(max_steer_angle_deg)
-
     mouse_control_enabled = False
 
-    def __init__(self, players: List[Player], track: Track, input_handler: MouseInputHandler = None):
+    def __init__(self, players: List[Player], track: Track, item_manager: ItemManager, input_handler: MouseInputHandler = None):
         self.players = players
         self.track = track
-        self.speed = self.speed_px_per_sec
+
+        self.item_manager = item_manager
         self.input_handler = input_handler
+
+        self.use_chance_for_item_use = 100
 
         # Create a target position for each player
         self.target_positions: dict[int, Vector2D] = {}
@@ -43,7 +43,17 @@ class TrackSimulator:
             return
 
         for player in self.players:
+            if player.kart.is_force_stop:
+                continue
             self._move_player_to_next_target(player, delta_time)
+
+        # Use the items right after they get it.
+        for player in self.players:
+            if len(player.item_inventory) >= 1:
+                # Added extra chance to drop an item to make simulation a bit smoother
+                random_drop_chance = random.randint(1, self.use_chance_for_item_use)
+                if random_drop_chance == 1:
+                    self.item_manager.use_item(player, player.item_inventory[0])
 
     
     def _get_player_target_pos(self, player: Player) -> Vector2D:
@@ -92,7 +102,8 @@ class TrackSimulator:
             to_candidate = Vector2D(candidate.x - curr_pos.x, candidate.y - curr_pos.y)
             angle = angle_between(forward, to_candidate)
 
-            if angle <= self.max_steer_angle_rad:
+            max_steer_rad = math.radians(player.kart.steer_angle_deg)
+            if angle <= max_steer_rad:
                 target = candidate
                 break
         
@@ -131,7 +142,9 @@ class TrackSimulator:
         dirY = dy / dist
 
         # Set movevement distance for this frame
-        max_move = self.speed * dt
+        speed = player.kart.boost_speed if player.kart.is_boosting else player.kart.normal_speed
+
+        max_move = speed * dt
         new_x = curr_pos.x + dirX * max_move
         new_y = curr_pos.y + dirY * max_move
         player.kart.position = Vector2D(new_x, new_y)

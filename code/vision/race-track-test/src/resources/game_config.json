@@ -1,12 +1,9 @@
 {
     "max_players": 4,
-    "max_laps": 3,
+    "lap_count": 3,
     "projector_resolution": {
         "width": 1280,
-        "height": 720,
-        "center_pos": {
-            "x": 960,
-            "y": 540
-        }
-    }
+        "height": 720
+    },
+    "max_items_in_inventory": 1
 }

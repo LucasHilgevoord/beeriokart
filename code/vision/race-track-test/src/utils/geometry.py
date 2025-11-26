@@ -1,5 +1,5 @@
 import math
-from utils.types import Vector2D
+from utils.types import ProjectorResolution, Vector2D
 
 def is_left_of_line(a: Vector2D, b: Vector2D, c: Vector2D) -> bool:
     """
@@ -28,3 +28,12 @@ def angle_between(v1: Vector2D, v2: Vector2D) -> float:
     # Clamp value to avoid numerical issues
     cos_theta = max(-1.0, min(1.0, dot / (mag1 * mag2)))
     return math.acos(cos_theta)
+
+def collides(pos: Vector2D, center: Vector2D, radius: float) -> bool:
+    dx = pos.x - center.x
+    dy = pos.y - center.y
+    return dx * dx + dy * dy <= radius * radius
+
+def unnormalize_position(position: Vector2D, resolution: ProjectorResolution) -> Vector2D:
+    width, height = resolution.width, resolution.height
+    return Vector2D(int(position.x * width), int(position.y * height))
