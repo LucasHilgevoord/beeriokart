@@ -39,8 +39,7 @@ export class ObjectService {
         this.playerCardPositions = state.track.playerCardPositions
             ? Object.values(state.track.playerCardPositions)
             : [];
-        this.lapCount = state.lapCount || 3;
-
+        this.lapCount = state.lapCount;
         this.clear();
         this.container.addChild(this.itemboxFactory.container);
         this.container.addChild(this.kartFactory.container);

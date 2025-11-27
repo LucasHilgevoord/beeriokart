@@ -3,7 +3,6 @@ import threading
 import socketio
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
-from utils.types import ServerMessage
 import uvicorn
 import numpy as np
 import cv2

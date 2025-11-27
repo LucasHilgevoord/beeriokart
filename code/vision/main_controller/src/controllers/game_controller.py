@@ -3,6 +3,7 @@ from typing import List
 from communication.game_server import GameServer
 from communication.game_server import GameServer
 from controllers.camera_controller import CameraController
+from controllers.audio_controller import AudioController
 from models.game_objects.item import Item
 from states.state import State
 from utils.geometry import unnormalize_position
@@ -20,6 +21,8 @@ class GameController:
         self.base_dir = base_dir
         self.camera: CameraController | None = None
         self.server: GameServer | None = None
+        self.audio: AudioController | None = None
+
 
         self.state: State | None = None
         self.tranform_matrix = None

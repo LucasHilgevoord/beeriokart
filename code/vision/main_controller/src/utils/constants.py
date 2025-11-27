@@ -10,3 +10,11 @@ class ServerMessages:
     gameTrigger = 'game:trigger'
     socketStatus = 'socket:status'
     socketHeartbeat = 'socket:heartbeat'
+    startCountdown = 'game:startCountdown'
+
+class AudioSounds:
+    countdown = 'countdown'
+    race_start = 'race_start'
+
+class AudioMusic:
+    goldmine = 'goldmine'

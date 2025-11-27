@@ -13,6 +13,7 @@ class GameSetupObjects:
 @dataclass
 class GameSetup:
     projector_resolution: ProjectorResolution
+    countdown_duration: int
     lap_count: int
     track: Track
     objects: GameSetupObjects

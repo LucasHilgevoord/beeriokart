@@ -16,6 +16,7 @@ export function onServerMessage(message: ServerMessage) {
     case ServerEvent.gameStart: return onGameStart();
     case ServerEvent.socketStatus: return onSocketStatus(message.payload);
     case ServerEvent.socketHeartbeat: return onSocketHeartbeat(message.payload);
+    case ServerEvent.gameCountdown: return onGameCountdown();
     default:
       console.warn('[onServerMessage] Unhandled event:', message.event, message.payload);
   }
@@ -31,6 +32,10 @@ export function onSetupComplate() {
 
 export function onGameStart() {
     Bus.fire(Events.onGameStart);
+}
+
+export function onGameCountdown() {
+    Bus.fire(Events.onGameCountdown);
 }
 
 export function onGameUpdate(payload: GameUpdate) {

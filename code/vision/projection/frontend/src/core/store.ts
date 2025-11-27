@@ -8,8 +8,9 @@ import { Bus, Events } from '../services/eventbus/bus';
 /** Create an initial empty game state */
 function createGameState(): GameState {
     return {
+        countdownDuration: 0,
         projectorResolution: {} as ProjectorResolution,
-        lapCount: 3,
+        lapCount: 0,
         track: {} as Track,
         players: {},
         itemboxes: {},
@@ -34,6 +35,7 @@ export function setupGameState(setupData: GameSetup) {
     let newState = gameState.set(state => {
         state.projectorResolution = setupData.projectorResolution;
         state.track = setupData.track;
+        state.lapCount = setupData.lapCount;
 
         // Put the kart data into the records
         state.players = Object.fromEntries(
