@@ -15,24 +15,23 @@ class SetupState(State):
         self._cornerDetector = CornerDetector()
 
     async def _setup(self):
-        # For debugging purposes, we can skip user input
-        debug = True
+        use_default = self.controller.default_game_config.use_default_setup
 
-        print("[SETUP] Starting input requests..")
-        player_count = self.controller.default_game_config.max_players if debug else await self.request_player_count()
+        print("[SETUP] - Starting input requests..")
+        player_count = self.controller.default_game_config.max_players if use_default else self.request_player_count()
         self.controller.game.players = self.create_players(player_count)
 
-        selected_map = self.controller.default_game_config.selected_map if debug else await self.request_map_selection()
+        selected_map = self.controller.default_game_config.selected_map if use_default else self.request_map_selection()
         self.controller.game.track = self.controller.tracks[selected_map - 1]
 
-        lap_count = self.controller.default_game_config.lap_count if debug else await self.request_lap_count()
-        self.controller.game.lap_count = lap_count
-        print("[SETUP] Setup input requests complete..")
+        self.controller.game.lap_count = self.controller.default_game_config.lap_count if use_default else self.request_lap_count()
+        print("[SETUP] - Setup input requests complete..")
 
-        print("[SETUP] Creating GameSetup")
+        print("[SETUP] - Creating GameSetup")
         setup = GameSetup(
             projector_resolution=self.controller.default_game_config.projector_resolution,
             lap_count=self.controller.game.lap_count,
+            countdown_duration=self.default_game_config.countdown_duration,
             track=self.controller.game.track,
             objects=GameSetupObjects(
                 players=self.controller.game.players,
@@ -41,7 +40,7 @@ class SetupState(State):
             timestamp=int(datetime.datetime.now().timestamp())
         )
 
-        print("[SETUP] Sending game setup")
+        print("[SETUP] - Sending game setup")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend,
             {
@@ -49,31 +48,26 @@ class SetupState(State):
                 "payload": asdict(setup)
             }
         )
+        print("[SETUP] - Game setup sent successfully")
 
-        # TODO: Await ACK from client that the setup is received!
-        print("[SETUP] Game setup sent successfully")
-
-        # Detect the aruco markers for kart positions
-        print("[SETUP] Detecting Aruco markers for kart positions...")
+        print("[SETUP] - Detecting Aruco markers for kart positions...")
         self._cornerDetector.detect_aruco_markers(self.controller)
-        print("[SETUP] Aruco markers detected.")
+        print("[SETUP] - Aruco markers detected.")
 
         # Check if all karts are on the correct spot
         # TODO (Extra feature): Implement kart position verification
 
-        # Send ready signal to frontend
         print("[SETUP] Sending ready signal to frontend...")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend, { "event": ServerMessages.gameSetupComplete }
         )
 
-        # Mark setup as done
-        print("[SETUP] complete.")
+        print("[SETUP] - Complete.")
         self._setup_done = True
         self.controller.switch_state(self.controller.pre_race_state)
 
 
-    async def request_player_count(self):
+    def request_player_count(self):
         max_players = self.controller.default_game_config.max_players
         while True:
             try:
@@ -89,7 +83,6 @@ class SetupState(State):
                     print(f"Please enter a valid number between 1 and {max_players}.")
             except ValueError:
                 print(f"Invalid input. Please enter a number between 1 and {max_players}.")
-            await asyncio.sleep(0)
 
         print(f"Number of players selected: {player_count}")
         return player_count
@@ -103,8 +96,7 @@ class SetupState(State):
 
         return players
 
-    async def request_map_selection(self):
-        print("a")
+    def request_map_selection(self):
         total_maps = len(self.controller.tracks)
         while True:
             try:
@@ -122,12 +114,11 @@ class SetupState(State):
                     print("Please enter a valid map number (1-2).")
             except ValueError:
                 print("Invalid input. Please enter a number between 1 and 2.")
-            await asyncio.sleep(0)
 
         print(f"Map selected: {map_selection}")
         return map_selection
 
-    async def request_lap_count(self):
+    def request_lap_count(self):
         lap_count = self.controller.default_game_config.lap_count
         while True:
             try:
@@ -143,7 +134,6 @@ class SetupState(State):
                     print(f"Please enter a valid number between 1 and {lap_count}.")
             except ValueError:
                 print(f"Invalid input. Please enter a number between 1 and {lap_count}.")
-            await asyncio.sleep(0)
         print(f"Number of laps selected: {lap_count}")
         return lap_count
 

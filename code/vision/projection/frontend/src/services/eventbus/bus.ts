@@ -6,7 +6,8 @@ export const Events = {
     onGameSetupComplete: 'onGameSetupComplete',
     onGameDataUpdated: 'onGameDataUpdated', // todo: prob a better name needed
     onGameTrigger: 'onGameTrigger',
-    onGameStart: 'onGameStart'
+    onGameStart: 'onGameStart',
+    onGameCountdown: 'onGameCountdown'
 } as const;
 
 export type GameEvents = typeof Events[keyof typeof Events];

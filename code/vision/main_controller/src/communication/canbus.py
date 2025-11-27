@@ -1,7 +1,5 @@
 import can
 import struct
-import threading
-import time
 
 from utils.types import CanBusSendMessage, CanBusRecvMessage
 
@@ -18,15 +16,15 @@ class CanBus:
 
     def receiveMessage(self):
         receivedMsg = self.bus.recv()
-        msg = CanBusRecvMessage(playerid=None, itembtn=None)
+        msg = CanBusRecvMessage(playerId=None, itemBtn=None)
 
         if receivedMsg is not None:
             print("receivedData: ", receivedMsg.data)
             self.recvLen = struct.calcsize(self.recvFmt)
 
-            msg.playerid, msg.itembtn = struct.unpack(self.recvFmt, receivedMsg.data[:self.recvLen])
+            msg.playerId, msg.itemBtn = struct.unpack(self.recvFmt, receivedMsg.data[:self.recvLen])
 
-            print(f"playerid: {msg.playerid}, ItemBtn: {msg.itembtn}")
+            print(f"playerid: {msg.playerId}, ItemBtn: {msg.itemBtn}")
 
             return msg
 
@@ -35,11 +33,11 @@ class CanBus:
             return None
 
     def sendMessage(self):
-        self.message = CanBusSendMessage(playerid=1, forceStop=False, boostActive=True)
+        self.message = CanBusSendMessage(playerId=1, forceStop=False, boostActive=True)
 
         self.msg = can.Message(
             arbitration_id=50,
-            data = struct.pack(self.sendFmt, self.message.playerid, self.message.forceStop, self.message.boostActive),
+            data = struct.pack(self.sendFmt, self.message.playerId, self.message.forceStop, self.message.boostActive),
             is_extended_id=False
         )
 

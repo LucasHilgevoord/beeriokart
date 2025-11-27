@@ -6,6 +6,8 @@ import { Vec2 } from "../utils";
 
 export type GameSetup = {
     projectorResolution: ProjectorResolution;
+    lapCount: number;
+    countdownDuration: number;
     playerStartPositions: Vec2[];
     track: Track;
     objects: {

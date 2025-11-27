@@ -8,7 +8,7 @@
             {"id": 1, "position": {"x": 0.3515625, "y": 0.1527778}},
             {"id": 2, "position": {"x": 0.3515625, "y": 0.2222222}}
         ],
-        "background_audio": "beeriokart_stadium.mp3",
+        "background_audio": "goldmine",
         "checkpoints": [
             {"id": 0, "position": {"x": 0.5859375, "y": 0.8333333}, "width": 170},
             {"id": 1, "position": {"x": 0.765625, "y": 0.8333333}, "width": 170},

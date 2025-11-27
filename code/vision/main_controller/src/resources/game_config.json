@@ -7,5 +7,8 @@
         "height": 1080
     },
     "max_items_in_inventory": 1,
-    "debug_mode": false
+    "debug_mode": false,
+    "play_sounds": true,
+    "use_default_setup": false,
+    "countdown_duration": 3
 }

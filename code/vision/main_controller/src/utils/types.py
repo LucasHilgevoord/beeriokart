@@ -41,11 +41,11 @@ class StatusMsg:
     timestamp: int
 @dataclass
 class CanBusSendMessage:
-    playerid: int
+    playerId: int
     forceStop: bool
     boostActive: bool
     
 @dataclass
 class CanBusRecvMessage:
-    playerid: int
+    playerId: int
     itembtn: bool

@@ -8,5 +8,6 @@ export const config = {
         toggleSplashScreen: 's',
         nextTrack: 't',
         toggleFPS: 'f',
+        toggleCountdown: 'c',
     },
 };

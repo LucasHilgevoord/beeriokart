@@ -1,25 +1,34 @@
-import asyncio
 import threading
+import time
 import pygame
 
-class AudioManager:
+class AudioController:
     def __init__(self):
-        pygame.mixer.init()
+        self.audio_available = True
+        try:
+            pygame.mixer.init()
+            self.music_channel = pygame.mixer.Channel(0)
+        except pygame.error as e:
+            print(f"[AudioController] - Audio device not found: {e}")
+            self.audio_available = False
+
         self.sfx = {}
         self.music = {}
         self.lock = threading.RLock()
-        self.music_channel = pygame.mixer.Channel(0)
 
-    # -----------------------------
+    
     # MUSIC METHODS
-    # -----------------------------
     def load_music(self, key: str, path: str):
         """Register a music file path (MP3/WAV)."""
+        if not self.audio_available:
+            return
         with self.lock:
             self.music[key] = path
 
-    def start_music(self, key: str, loop: bool = True):
+    def start_music(self, key: str, loop: bool = False):
         """Play background music. Can be stopped or looped."""
+        if not self.audio_available:
+            return
         with self.lock:
             if key not in self.music:
                 raise KeyError(f"Music '{key}' not loaded")
@@ -30,33 +39,30 @@ class AudioManager:
 
     def stop_music(self):
         """Stop background music immediately."""
+        if not self.audio_available:
+            return
         pygame.mixer.music.stop()
 
-    # -----------------------------
     # SFX METHODS
-    # -----------------------------
     def load_sound(self, key: str, path: str):
         """Load a WAV/OGG sound effect."""
+        if not self.audio_available:
+            return
         with self.lock:
             self.sfx[key] = pygame.mixer.Sound(path)
 
-    def play_sound(self, key: str):
-        """Play SFX synchronously in a separate thread."""
+    def play_sound(self, key: str, blocking: bool = False):
+        """Play a sound either blocking or non-blocking."""
+        if not self.audio_available:
+            return
         with self.lock:
             if key not in self.sfx:
                 raise KeyError(f"SFX '{key}' not loaded")
             sound = self.sfx[key]
 
-        t = threading.Thread(target=sound.play, daemon=True)
-        t.start()
-        return t
-
-    async def play_sound_async(self, key: str):
-        """Play SFX asynchronously"""
-        with self.lock:
-            if key not in self.sfx:
-                raise KeyError(f"SFX '{key}' not loaded")
-            sound = self.sfx[key]
-
-        # Use asyncio to run in thread
-        return asyncio.create_task(asyncio.to_thread(sound.play))
+        if blocking:
+            channel = sound.play()
+            while channel.get_busy():
+                time.sleep(0.01)
+        else:
+            sound.play()

@@ -18,42 +18,53 @@ class RacingState(State):
         self.sequence = 0
 
     async def _setup(self):
-        print("[RACING] - Initializing Kart Detector")
-        # Initialize kart detector
+        print("[RACING] - Initializing Kart detector...")
         self._kartDetector = KartDetector()
         svg_folder = os.path.join(self.controller.base_dir, "assets/tracks")
         self._boundaryDetector = BoundaryDetector(svg_folder)
 
+        print("[RACING] - Initializing Out of bounds detector...")
         resolution = self.controller.default_game_config.projector_resolution
         self._boundaryDetector.detect_boundaries(
             resolution=(resolution.width, resolution.height),
             map_svg=self.controller.game.track.svg)
         
-        # Send a signal to the frontend that we will start the game!
-        print("[RACING] Sending ready signal to frontend...")
+        print("[RACING] - Sending ready signal to frontend...")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend, { "event": ServerMessages.gameStart }
         )
+        
+        print("[RACING] - Starting background music...")
+        if self.controller.default_game_config.play_sounds:
+            self.controller.audio.start_music(self.controller.game.track.background_audio, loop=True)
+
+        for player in self.controller.game.players:
+            player.kart.is_force_stop = False
+            # TODO: Send update through canbus
 
         self._playing = True
-        # TODO: Remove Forcestop on all karts
+
 
     def on_enter(self):
         print("[State] - Entering Playing State")
         loop = asyncio.get_running_loop()
+        print("Created Loop:", loop)
         self._setup_task = loop.create_task(self._setup())
 
     def on_exit(self):
         print("[State] - Exiting Playing State")
         self._kartDetector = None
+        self.controller.audio.stop_music()
         if self._setup_task and not self._setup_task.done():
             self._setup_task.cancel()
 
     async def update(self):
-        target_frame_time = 1 / 60.0
-        next_frame_time = time.perf_counter()
+        # Prevents update hijacking the event loop
+        await asyncio.sleep(0.1) 
 
         while self._playing:
+            target_frame_time = 1 / 30.0
+            next_frame_time = time.perf_counter()
             frame = self.controller.camera.generate_frame()
             formatted_frame = self._formatter.format_perspective_circuit_image(
                 frame, self.controller.tranform_matrix
@@ -79,8 +90,14 @@ class RacingState(State):
                         if player.kart.id == kart.id:
                             player.kart = kart
                             break
+                        
+                # Create a list of player DTOs
+                player_dtos = [player.to_dto() for player in self.controller.game.players]
+                for dto in player_dtos:
+                    dto.current_placement = 1
+                    dto.item_inventory.append(1)
 
-                players_payload = [asdict(player.to_dto()) for player in self.controller.game.players]
+                players_payload = [asdict(dto) for dto in player_dtos]
                 update_payload = {
                     "updates": {"players": players_payload},
                     "sequence": self.sequence,
@@ -95,10 +112,9 @@ class RacingState(State):
                     },
                 )
 
-            print(f"[RACING] - Frame processed {time.time()}")
-            # ------------------------------------------------
 
-            # frame pacing
+            # Frame pacing
+            print(f"[RACING] - Frame processed {time.time()}")
             next_frame_time += target_frame_time
             now = time.perf_counter()
             sleep_time = next_frame_time - now

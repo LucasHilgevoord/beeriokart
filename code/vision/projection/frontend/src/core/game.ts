@@ -8,6 +8,7 @@ import { DebugHelper } from '../helpers/debugHelper';
 import { GameUpdate } from '../models/game_updates/gameUpdate';
 import { GameTrigger } from '../models/game_triggers/gameTrigger';
 import { GameState } from '../models/gameState';
+import { Countdown } from '../components/ui/countdown';
 
 export class Game {
     public readonly app: Application;
@@ -17,6 +18,7 @@ export class Game {
     private readonly enableDebug: boolean = true;
 
     private splashScreen?: SplashScreen;
+    private countdown?: Countdown;
     private cornerMarkers: CornerMarkers | null = null;
     private debugHelper?: DebugHelper;
 
@@ -26,6 +28,7 @@ export class Game {
     private onGameStart?: any;
     private onGameDataUpdated?: any;
     private onGameTrigger?: any;
+    private onGameCountdown?: any;
 
     constructor() {
         this.app = new Application();
@@ -54,7 +57,6 @@ export class Game {
     //#region Game States
     private async setupGame(state: GameState) {
         this.stopGame();
-
         console.log("Game: State - Setup", state);
         await this.setupScene(state);
 
@@ -62,13 +64,18 @@ export class Game {
 
         let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
             onSetupComplete.unsubscribe();
-            this.completeSetup()
+            this.completeSetup(state)
         });
     }
 
-    private completeSetup() {
+    private completeSetup(state: GameState) {
         console.log("Game: State - Setup Completed");
         this.setCornerMarkersVisibility(false);
+
+        this.onGameCountdown = Bus.addListener(Events.onGameCountdown, () => {
+            this.onGameCountdown.unsubscribe();
+            this.startCountdown(state.countdownDuration);
+        });
 
         this.onGameStart = Bus.addListener(Events.onGameStart, () => {
             this.onGameStart.unsubscribe();
@@ -86,6 +93,19 @@ export class Game {
             console.log("OnTrigger");
             this.onTrigger(event);
         });
+    }
+
+    private async createCountdown(countdownDuration: number) {
+        const centerX = this.app.renderer.width / 2;
+        const centerY = this.app.renderer.height / 2;
+        this.countdown = new Countdown({
+            x: centerX,
+            y: centerY,
+            size: 150,
+            timerDuration: countdownDuration,
+        });
+        this.app.stage.addChild(this.countdown.gfx);
+        await this.countdown.startCountdown();
     }
 
     private createSplashScreen() {
@@ -110,6 +130,14 @@ export class Game {
             this.splashScreen.view.destroy();
             this.splashScreen = undefined;
             console.log("Splash screen removed");
+        }
+    }
+
+    public async startCountdown(countdownDuration: number) {
+        if(this.countdown) {
+            await this.countdown.startCountdown();
+        } else {
+            await this.createCountdown(countdownDuration);
         }
     }
 

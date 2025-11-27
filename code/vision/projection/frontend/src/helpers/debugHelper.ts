@@ -7,6 +7,7 @@ import { GameState } from "../models/gameState";
 
 export class DebugHelper {
     private debugState: GameState = {
+        countdownDuration: 3,
         projectorResolution: { width: 1920, height: 1080 },
         lapCount: 5,
         track: {
@@ -110,6 +111,10 @@ export class DebugHelper {
                     break;
                 case config.controlsKeys.toggleFPS:
                     this.toggleFPSCounter();
+                    break;
+
+                case config.controlsKeys.toggleCountdown:
+                    this.game.startCountdown(3);
                     break;
             }
         });
