@@ -4,9 +4,15 @@
 #include <esp_now.h>
 #include <WiFi.h>
 #include "data_model.h"
+#include "PS4Handler.h"
 #include "network_config.h"
 
-bool addEspNowPeer(const uint8_t address[6])
+EspnowSender sender;
+
+CarCommand senderData;
+
+
+bool EspnowSender::addEspNowPeer(const uint8_t address[6])
 {
     esp_now_peer_info_t peerInfo = {};
     memcpy(peerInfo.peer_addr, address, 6);
@@ -16,7 +22,7 @@ bool addEspNowPeer(const uint8_t address[6])
     return esp_now_add_peer(&peerInfo) == ESP_OK;
 }
 
-void setupEspNowSender()
+void EspnowSender::setup()
 {
     WiFi.mode(WIFI_STA);
 
@@ -39,29 +45,74 @@ void setupEspNowSender()
     }
 }
 
-void sendControllerDataToPeer(size_t peerIndex, const KartControllerData &data)
+void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControllerData &data, int i)
 {
-    if (peerIndex >= NetworkConfig::PEER_COUNT)
+    // Get canbus received config like if its boosting
+    // Get ps4 controller data
+    // Compute together to make sender data
+    if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
     {
-        Serial.printf("sendControllerDataToPeer: invalid peerIndex %u\n", (unsigned)peerIndex);
-        return;
+        if (!ps4.hasChanged(player[i].controllerData, lastSentData[i]))
+        {
+            xSemaphoreGive(playerMutex);
+            return;
+        }
+
+        lastSentData[i] = player[i].controllerData;
+
+        float magnitude = sqrt(player[i].controllerData.joystick_x * player[i].controllerData.joystick_x + player[i].controllerData.joystick_y * player[i].controllerData.joystick_y);
+
+        senderData.playerId = player[i].controllerData.playerId;
+        float rotation = player[i].controllerData.joystick_x * magnitude;
+        senderData.rotation = roundf(rotation * 100) / 100;
+
+
+        if (senderData.rotation > 1){
+            senderData.rotation = 1;
+        }
+
+        senderData.throttle = player[i].controllerData.throttle;
+        senderData.horn = player[i].controllerData.horn;
+        senderData.force_stop = player[i].canRecv.forceStop;
+
+        if (player[i].canRecv.boostActive)
+        {
+            senderData.boost = player[i].controllerData.item;
+        }
+
+        xSemaphoreGive(playerMutex);
     }
 
-    esp_err_t result = esp_now_send(
-        NetworkConfig::PEER_ADDRESSES[peerIndex],
-        reinterpret_cast<const uint8_t *>(&data),
-        sizeof(KartControllerData));
+        Serial.printf("P%d: Rotation=%f thr=%.2f horn=%d boost=%d, force=%d\n",
+                    senderData.playerId,
+                    senderData.rotation,
+                    senderData.throttle,
+                    senderData.horn,
+                    senderData.boost,
+                    senderData.force_stop);
 
-    if (result != ESP_OK)
-    {
-        Serial.printf("ESP-NOW send failed to peer %u, err=%d\n", (unsigned)peerIndex, result);
-    }
+        if (peerIndex >= NetworkConfig::PEER_COUNT)
+        {
+            Serial.printf("sendControllerDataToPeer: invalid peerIndex %u\n", (unsigned)peerIndex);
+            return;
+        }
+
+        esp_err_t result = esp_now_send(
+            NetworkConfig::PEER_ADDRESSES[peerIndex],
+            reinterpret_cast<const uint8_t *>(&senderData),
+            sizeof(CarCommand));
+        
+        Serial.println("test1 Send");
+        if (result != ESP_OK)
+        {
+            Serial.printf("ESP-NOW send failed to peer %u, err=%d\n", (unsigned)peerIndex, result);
+        }
 }
 
-void sendControllerDataToAll(const KartControllerData &data)
+void EspnowSender::sendControllerDataToAll(const KartControllerData &data)
 {
     for (size_t i = 0; i < NetworkConfig::PEER_COUNT; ++i)
     {
-        sendControllerDataToPeer(i, data);
+        // sendControllerDataToPeer(i, data);
     }
 }

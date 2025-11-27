@@ -2,8 +2,27 @@
 #define ESPNOW_RECEIVER_H
 
 #include <stddef.h>
+#include "data_model.h"
 
-void setupEspNowReceiver();
-void onDataReceived(const void* data, size_t len);
+
+
+class EspnowReceiver
+{
+public:
+    void setup();
+    void onDataReceived(const void* data, size_t len);
+    bool hasReceived;
+    CarCommand receivedData;
+    void printReceived();
+
+
+};
+
+extern EspnowReceiver receiver;
+
+
+
+
+
 
 #endif

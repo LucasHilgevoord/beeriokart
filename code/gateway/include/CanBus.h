@@ -8,44 +8,44 @@ extern "C" {
 #include "freertos/semphr.h"
 #include "can.h"
 #include "mcp2515.h"
+#include "data_model.h"
+#include <cstring>
 
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_intr_alloc.h"
 #include "esp_log.h"
 #include "esp_task_wdt.h"
+
 }
 
 #define TAG "CAN_MODULE"
 
-CAN_FRAME_t can_frame_rx[1];
-CAN_FRAME frame;
+extern CAN_FRAME_t can_frame_rx[1];
+extern CAN_FRAME frame;
 
-struct sendControls
-{
-    int playerId;
-    bool itemBtn;
-};
 
-struct receiveControls
-{
-    int playerId;
-    bool forceStop;
-    bool boostActive;
-};
 
 class CanBus {
 private:
+    bool SPI_Init(void);
+    bool currentBtn;
+    bool lastBtnState[NUM_PLAYERS] = {false};
+
 
 public:
-
     esp_err_t ret;
 
-    bool SPI_Init(void);
-    void canInit();
-    void sendMessage();
-    void receiveMessage();
+
+    void init();
+    void sendMessage(int i);
+    void receiveMessage(int i);
+    void interrupt_receiveMessage();
 
 };
+
+extern CanBus can;
+extern SemaphoreHandle_t playerMutex;
+
 
 #endif

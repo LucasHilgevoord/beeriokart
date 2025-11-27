@@ -5,14 +5,27 @@
 #include "data_model.h"
 #include "espnow_sender.h"
 
-const size_t controllerToPeerMap[BP32_MAX_GAMEPADS] = {0, 1, 2};
 static ControllerPtr controllers[BP32_MAX_GAMEPADS];
 
-void onConnectedController(ControllerPtr ctl) {
+KartControllerData lastSentData[BP32_MAX_GAMEPADS];
+
+bool PS4Handler::hasChanged(const KartControllerData &a, const KartControllerData &b)
+{
+    return a.joystick_x != b.joystick_x ||
+           a.joystick_y != b.joystick_y ||
+           a.throttle != b.throttle ||
+           a.horn != b.horn ||
+           a.item != b.item;
+}
+
+void PS4Handler::onConnectedController(ControllerPtr ctl)
+{
     Serial.printf("Controller connected: %s\n", ctl->getModelName().c_str());
 
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
-        if (controllers[i] == nullptr) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++)
+    {
+        if (controllers[i] == nullptr)
+        {
             controllers[i] = ctl;
             Serial.printf("Assigned to slot %d\n", i);
             break;
@@ -20,11 +33,14 @@ void onConnectedController(ControllerPtr ctl) {
     }
 }
 
-void onDisconnectedController(ControllerPtr ctl) {
+void PS4Handler::onDisconnectedController(ControllerPtr ctl)
+{
     Serial.printf("Controller disconnected: %s\n", ctl->getModelName().c_str());
 
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
-        if (controllers[i] == ctl) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++)
+    {
+        if (controllers[i] == ctl)
+        {
             controllers[i] = nullptr;
             Serial.printf("Cleared slot %d\n", i);
             break;
@@ -32,54 +48,57 @@ void onDisconnectedController(ControllerPtr ctl) {
     }
 }
 
-
-void setupPs4Handler() {
+void PS4Handler::setup()
+{
     Serial.println("Setting up PS4 handler...");
 
     // Clear controller slots
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++)
+    {
         controllers[i] = nullptr;
     }
 
-    BP32.setup(&onConnectedController, &onDisconnectedController);
+    BP32.setup(&ps4.onConnectedController, &ps4.onDisconnectedController);
     BP32.enableNewBluetoothConnections(true);
     Serial.println("PS4 handler setup complete");
 }
 
-void updatePs4Handler() {
+void PS4Handler::update()
+{
     BP32.update();
 
-    for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
+    for (int i = 0; i < BP32_MAX_GAMEPADS; i++)
+    {
         ControllerPtr gp = controllers[i];
         if (!gp || !gp->isConnected())
             continue;
 
-        float joy_x = gp->axisX() / 512.0f;
-        float joy_y = gp->axisY() / 512.0f;
+        float joy_x = roundf((gp->axisX() / 512.0f) * 10) / 10;
+        float joy_y = roundf((gp->axisY() / 512.0f) * 10) / 10;
 
-        float throttle = gp->throttle() / 1023.0f;
+        float throttle = roundf((gp->throttle() / 1023.0f) * 10) /10;
 
         bool horn = gp->a();
         bool item = gp->x();
 
-        Serial.printf("P%d: lx=%d ly=%d thr=%.2f horn=%d item=%d\n",
-                      i + 1,
-                      gp->axisX(),
-                      gp->axisY(),
-                      throttle,
-                      horn,
-                      item);
+        // Serial.printf("P%d: lx=%f ly=%f thr=%f horn=%d item=%d\n",
+        //               i + 1,
+        //               joy_x,
+        //               joy_y,
+        //               throttle,
+        //               horn,
+        //               item);
 
-        KartControllerData data{};
-        data.joystick_x = joy_x;
-        data.joystick_y = joy_y;
-        data.throttle   = throttle;
-        data.horn       = horn;
-        data.id         = i;
-        data.item       = item;
+        if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
+        {
+            player[i].controllerData.joystick_x = joy_x;
+            player[i].controllerData.joystick_y = joy_y;
+            player[i].controllerData.throttle = throttle;
+            player[i].controllerData.horn = horn;
+            player[i].controllerData.playerId = i;
+            player[i].controllerData.item = item;
+            xSemaphoreGive(playerMutex);
+        }
 
-        size_t peerIndex = controllerToPeerMap[i];
-        sendControllerDataToPeer(peerIndex, data);
     }
 }
-

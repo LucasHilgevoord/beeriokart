@@ -71,7 +71,7 @@ class KartDetector:
     
     def _is_valid_position(self, currentCenterPoint) -> bool:
         if currentCenterPoint is None:
-            return False  # can't process without a current point
+            return False 
 
         if currentCenterPoint is not None and self.last_car_position is not None:
             pixel_dist = np.linalg.norm(
@@ -79,7 +79,7 @@ class KartDetector:
             )
             if pixel_dist > self.max_dist:
                 is_valid_point = False
-                print(f"Skipping frame — movement too large ({pixel_dist:.2f}px)")
+                print(f"Skipping frame: movement too large ({pixel_dist:.2f}px)")
             else:
                 is_valid_point = True
 
