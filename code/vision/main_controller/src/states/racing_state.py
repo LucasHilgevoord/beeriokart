@@ -78,7 +78,7 @@ class RacingState(State):
         await asyncio.sleep(0.1) 
 
         while self._playing:
-            target_frame_time = 1 / 30.0
+            target_frame_time = 1 / 60.0
             next_frame_time = time.perf_counter()
             frame = self.controller.camera.generate_frame()
             formatted_frame = self._formatter.format_perspective_circuit_image(
@@ -109,6 +109,8 @@ class RacingState(State):
 
             if karts:
                 for kart in karts:
+                    if kart.position is None:
+                        continue
                     kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
                         kart.position
                     )

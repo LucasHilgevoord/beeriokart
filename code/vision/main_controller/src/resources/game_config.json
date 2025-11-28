@@ -11,5 +11,5 @@
     "use_default_setup": true,
     "countdown_duration": 3,
     "debug_mode": false,
-    "use_simulator": true
+    "use_simulator": false
 }

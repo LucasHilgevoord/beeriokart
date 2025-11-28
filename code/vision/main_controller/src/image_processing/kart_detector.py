@@ -9,6 +9,24 @@ from communication.game_server import GameServer
 
 class KartDetector:
     def __init__(self):
+        self.kf = cv2.KalmanFilter(4, 2)
+        dt = 1.0
+        self.kf.transitionMatrix = np.array([
+            [1, 0, dt, 0],
+            [0, 1, 0, dt],
+            [0, 0, 1, 0 ],
+            [0, 0, 0, 1 ],
+        ], dtype=np.float32)
+        self.kf.measurementMatrix = np.array([
+            [1, 0, 0, 0],
+            [0, 1, 0, 0]
+        ], dtype=np.float32)
+        self.kf.processNoiseCov = np.eye(4, dtype=np.float32) * 1e-2
+        self.kf.measurementNoiseCov = np.eye(2, dtype=np.float32) * 1e-1
+        self.kf.errorCovPost = np.eye(4, dtype=np.float32)
+        self.initialized = False
+
+
         self.last_car_position = None
         self.max_dist = 500
         self._green_lower = np.array([40, 70, 50])
@@ -21,6 +39,31 @@ class KartDetector:
         self._minimum_contour_area = 25
         self._stream = GameServer()
 
+    def _kalman_update(self, center_point: Vector2D | None) -> Vector2D | None:
+        # First frame: initialize KF
+        if not self.initialized:
+            if center_point is None:
+                return None
+
+            self.kf.statePost = np.array(
+                [center_point.x, center_point.y, 0, 0],
+                dtype=np.float32
+            ).reshape(4,1)
+            self.initialized = True
+            return center_point
+
+        # Always predict first
+        pred = self.kf.predict()
+        pred_point = Vector2D(int(pred[0]), int(pred[1]))
+
+        # If no point exists return the prediction
+        if center_point is not None:
+            z = np.array([center_point.x, center_point.y], dtype=np.float32).reshape(2,1)
+            est = self.kf.correct(z)
+            return Vector2D(int(est[0]), int(est[1]))
+
+        return pred_point
+
     def detect_karts(self, frame: np.ndarray, debug_mode = False) -> tuple[np.ndarray, list[Kart]]:
         kart_list: list[Kart] = []
 
@@ -28,8 +71,10 @@ class KartDetector:
             id, lower_color, upper_color = self.colors[color]
             color_mask = self._detect_color(frame, upper_color, lower_color)
             center_point = self._detect_biggest_blob(color_mask)
-            if self._is_valid_position(center_point):
-                kart_list.append(Kart(id=id, position=center_point))
+            filtered_position = self._kalman_update(center_point)
+
+            if self._is_valid_position(filtered_position):
+                kart_list.append(Kart(id=id, position=filtered_position))
         
         if debug_mode:
             if kart_list:
@@ -71,7 +116,7 @@ class KartDetector:
     
     def _is_valid_position(self, currentCenterPoint) -> bool:
         if currentCenterPoint is None:
-            return False 
+            return False
 
         if currentCenterPoint is not None and self.last_car_position is not None:
             pixel_dist = np.linalg.norm(
@@ -79,7 +124,7 @@ class KartDetector:
             )
             if pixel_dist > self.max_dist:
                 is_valid_point = False
-                print(f"Skipping frame: movement too large ({pixel_dist:.2f}px)")
+                print(f"Skipping frame — movement too large ({pixel_dist:.2f}px)")
             else:
                 is_valid_point = True
 
@@ -89,7 +134,6 @@ class KartDetector:
         self.last_car_position = currentCenterPoint
         return False
         
-
     def _draw_karts(self, frame: np.ndarray, karts: list[Kart], size = 25):
         for kart in karts:
             cx, cy = kart.position.x, kart.position.y
