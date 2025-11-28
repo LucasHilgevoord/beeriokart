@@ -11,8 +11,8 @@ class Kart:
     stun_countdown_in_ms: int = 0
 
     # These attributes are for in the physical kart, but are used for simulation
-    max_speed: float = 300
-    boost_speed: float = 300
-    normal_speed: float = 200
+    max_speed: float = 400
+    boost_speed: float = 400
+    normal_speed: float = 300
     steer_angle_deg: float = 10
     

@@ -200,12 +200,12 @@ export class Game {
         await Assets.load([
             "/assets/objects/itembox/itembox-spritesheet.json",
             "/assets/logo/beeriokart-logo.png",
+            "/assets/objects/items/0.png",
             "/assets/objects/items/1.png",
             "/assets/objects/items/2.png",
             "/assets/objects/items/3.png",
             "/assets/objects/items/4.png",
             "/assets/objects/items/5.png",
-            "/assets/objects/items/6.png",
             "/assets/objects/placements/1.png",
             "/assets/objects/placements/2.png",
             "/assets/objects/placements/3.png",

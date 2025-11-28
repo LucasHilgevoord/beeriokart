@@ -20,7 +20,7 @@ class SetupState(State):
         use_default = self.controller.default_game_config.use_default_setup
 
         print("[SETUP] - Starting input requests..")
-        player_count = 1 if use_default else self.request_player_count()
+        player_count = 4 if use_default else self.request_player_count()
         self.controller.game.players = self.create_players(player_count)
 
         selected_map = self.controller.default_game_config.selected_map if use_default else self.request_map_selection()
@@ -41,7 +41,7 @@ class SetupState(State):
             ),
             timestamp=int(datetime.datetime.now().timestamp())
         )
-
+        print(setup)
         print("[SETUP] - Sending game setup")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend,
@@ -84,7 +84,7 @@ class SetupState(State):
         # Check if all karts are on the correct spot
         # TODO (Extra feature): Implement kart position verification
 
-        print("[SETUP] Sending ready signal to frontend...")
+        print("[SETUP] - Sending ready signal to frontend...")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend, { "event": ServerMessages.gameSetupComplete }
         )
