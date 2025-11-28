@@ -26,3 +26,16 @@ class Item():
     position: Vector2D | None = None
     collision_radius: float | None = None
     caster_id: int | None = None  # Player who used/threw the item
+
+    def to_dto(self) -> ItemDTO:
+        return ItemDTO(
+            id=self.id,
+            position=self.position,
+            caster_id=self.caster_id
+        )
+
+@dataclass
+class ItemDTO():
+    id: int
+    position: Vector2D
+    caster_id: int

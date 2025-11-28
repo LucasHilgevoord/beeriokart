@@ -1,0 +1,133 @@
+import math
+import time
+from controllers.item_manager import ItemManager
+from models.game_objects.checkpoint import Checkpoint
+from models.game_objects.item import Item
+from models.game_objects.itembox import Itembox
+from models.game_objects.itembox import Itembox
+from models.game_objects.player import Player
+from models.game_objects.track import Track
+from models.game_state import GameConfig
+from utils.types import Vector2D
+
+
+class TrackProcessor:
+    def setup(self, players: list[Player], track: Track, item_manager: ItemManager, game_config: GameConfig):
+        self.players = players
+        self.track = track
+        self.item_manager = item_manager
+        self.game_config = game_config
+
+        # Build checkpoint lines
+        self.checkpoints: list[Checkpoint] = self.track.checkpoints
+        self._build_checkpoints()
+
+        self._scheduled_itembox_respawns: dict[int, float] = {}
+
+    def update(self, delta_time: float):
+        self._check_itembox_respawns()
+        self._update_stunned_players(delta_time)
+
+
+    def _update_stunned_players(self, delta_time: float):
+        """ Update stun countdown for players """
+        for player in self.players:
+            if player.kart.stun_countdown_in_ms > 0:
+                player.kart.stun_countdown_in_ms -= int(delta_time * 1000)
+                if player.kart.stun_countdown_in_ms <= 0:
+                    player.kart.stun_countdown_in_ms = 0
+                    player.kart.is_force_stop = False
+                    print(f"Player {player.id} is no longer stunned.")
+
+
+    def _build_checkpoints(self):
+        """ Build lines for each checkpoint based on position and width """
+        if not self.checkpoints and len(self.checkpoints) <= 1:
+            return
+
+        for checkpoint in self.checkpoints:
+            if checkpoint.position is None:
+                continue
+
+            prev_node: Checkpoint = self.checkpoints[checkpoint.id - 1]
+            next_node: Checkpoint = self.checkpoints[(checkpoint.id + 1) % len(self.checkpoints)]
+
+            # Calculate direction vector of the checkpoint to the next node
+            dir_x = next_node.position.x - prev_node.position.x
+            dir_y = next_node.position.y - prev_node.position.y
+            length = math.hypot(dir_x, dir_y)
+
+            if length == 0:
+                continue
+
+            # Normalize direction vector
+            dir_x /= length
+            dir_y /= length
+
+            # Calculate perpendicular vector
+            perp_x = -dir_y
+            perp_y = dir_x
+
+            # Calculate line start and end points
+            half_width = checkpoint.width / 2
+            checkpoint.line_start = Vector2D(
+                checkpoint.position.x + perp_x * half_width,
+                checkpoint.position.y + perp_y * half_width
+            )
+            checkpoint.line_end = Vector2D(
+                checkpoint.position.x - perp_x * half_width,
+                checkpoint.position.y - perp_y * half_width
+            )
+
+
+    def on_itembox_collected(self, player: Player, itembox: Itembox):
+        itembox.is_active = False
+
+        # Give the player a random item if they have space
+        if len(player.item_inventory) < self.game_config.max_items_in_inventory:
+            self.item_manager.give_random_item(player)
+
+        # Scedule a respawn
+        respawn_time = time.time() + 5.0
+        self._scheduled_itembox_respawns[itembox.id] = respawn_time
+
+        print(f"Itembox collected player: {player.id}, itembox: {itembox.id}")
+
+
+    def on_checkpoint_crossed(self, player: Player, checkpoint_id: int):
+        """ Handle player crossing a checkpoint """
+        player.current_checkpoint_index = checkpoint_id
+        if checkpoint_id == 0:
+            player.current_lap += 1
+        print(f"Player {player.id} crossed checkpoint {checkpoint_id}, lap {player.current_lap}")
+
+
+    def _check_itembox_respawns(self):
+        """Reactivate itemboxes"""
+        now = time.time()
+
+        for box_id, respawn_time in list(self._scheduled_itembox_respawns.items()):
+            if now >= respawn_time:
+                # Reactivate the itembox
+                box = next((b for b in self.track.itemboxes if b.id == box_id), None)
+                if box is not None:
+                    box.is_active = True
+                    print(f"Itembox {box_id} respawned.")
+
+                # Remove from schedule
+                del self._scheduled_itembox_respawns[box_id]
+        
+
+    def on_player_crossed_finish_line(self, player: Player):
+        # TODO: Not implemented yet
+        pass
+
+
+    def on_player_out_of_bounds(self, player: Player):
+        # TODO: Not implemented yet
+        pass
+
+
+    def on_item_collision(self, player: Player, item: Item):
+        print(f"Player {player.id} collided with item {item.name}")
+        self.item_manager.on_item_hit(player, item)
