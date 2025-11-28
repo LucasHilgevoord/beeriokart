@@ -1,9 +1,13 @@
 import time
 from typing import List
+from controllers.track_processor import TrackProcessor
+from controllers.track_observer import TrackObserver
+from controllers.item_manager import ItemManager
 from communication.game_server import GameServer
 from communication.game_server import GameServer
 from controllers.camera_controller import CameraController
 from controllers.audio_controller import AudioController
+from controllers.track_simulator import TrackSimulator
 from models.game_objects.item import Item
 from states.state import State
 from utils.geometry import unnormalize_position
@@ -23,7 +27,6 @@ class GameController:
         self.server: GameServer | None = None
         self.audio: AudioController | None = None
 
-
         self.state: State | None = None
         self.tranform_matrix = None
 
@@ -32,6 +35,13 @@ class GameController:
         self.default_game_config: GameConfig = self.fetch_game_config()
         self.tracks: List[Track] = self.fetch_tracks()
         self.items: List[Item] = self.fetch_items()
+
+        self.use_simulator = self.default_game_config.use_simulator
+
+        self.item_manager = ItemManager()
+        self.track_processor = TrackProcessor()
+        self.track_observer = TrackObserver()
+        self.track_simulator = TrackSimulator()
 
         # Initialize States
         self.initialization_state = InitializationState(self)
@@ -74,7 +84,6 @@ class GameController:
                 unnormalize_position(card_pos, resolution) if card_pos is not None else None
                 for card_pos in (track.player_card_positions or [])
             ]
-
         return tracks
     
     def fetch_game_config(self) -> GameConfig:

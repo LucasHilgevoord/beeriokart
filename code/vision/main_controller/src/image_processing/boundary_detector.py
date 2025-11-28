@@ -77,5 +77,14 @@ class BoundaryDetector:
         """
         if self.boundary_mask is None:
             raise ValueError("Boundary mask not initialized. Call detectBoundaries() first.")
+        
+        # Convert to integer pixel indices
+        x = int(kart_position.x)
+        y = int(kart_position.y)
+        h, w = self.boundary_mask.shape[:2]
 
-        return bool(self.boundary_mask[kart_position.y, kart_position.x] == 0)  
+        # If it's outside the rendered area, just treat as out of bounds
+        if x < 0 or y < 0 or x >= w or y >= h:
+            return True
+
+        return bool(self.boundary_mask[y, x] == 0)  

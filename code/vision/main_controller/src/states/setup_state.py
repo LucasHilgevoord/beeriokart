@@ -1,6 +1,8 @@
 from dataclasses import asdict
 import datetime
 import asyncio
+from controllers.track_processor import TrackProcessor
+from controllers.track_observer import TrackObserver
 from models.game_updates.game_setup import GameSetup, GameSetupObjects
 from models.game_objects.kart import Kart
 from models.game_objects.player import Player
@@ -31,7 +33,7 @@ class SetupState(State):
         setup = GameSetup(
             projector_resolution=self.controller.default_game_config.projector_resolution,
             lap_count=self.controller.game.lap_count,
-            countdown_duration=self.default_game_config.countdown_duration,
+            countdown_duration=self.controller.default_game_config.countdown_duration,
             track=self.controller.game.track,
             objects=GameSetupObjects(
                 players=self.controller.game.players,
@@ -53,6 +55,31 @@ class SetupState(State):
         print("[SETUP] - Detecting Aruco markers for kart positions...")
         self._cornerDetector.detect_aruco_markers(self.controller)
         print("[SETUP] - Aruco markers detected.")
+
+        print("[SETUP] - Setting up Track Processor...")
+        # Create the track processor to process track data
+        self.controller.track_processor.setup(
+            players=self.controller.game.players,
+            track=setup.track,
+            item_manager=self.controller.item_manager,
+            game_config=self.controller.default_game_config
+        )
+        
+        # Create the track observer
+        print("[SETUP] - Setting up Track Observer...")
+        self.controller.track_observer.setup(
+            players=self.controller.game.players,
+            track=setup.track,
+            item_manager=self.controller.item_manager,
+            game_config=self.controller.default_game_config,
+            track_processor=self.controller.track_processor
+        )
+
+        print("[SETUP] - Setting up Item Manager...")
+        self.controller.item_manager.setup(
+            available_items=self.controller.items,
+            players=self.controller.game.players
+        )
 
         # Check if all karts are on the correct spot
         # TODO (Extra feature): Implement kart position verification

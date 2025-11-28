@@ -8,9 +8,9 @@ class Player:
     id: int
     kart: Kart | None = None
     current_lap: int = 0
-    current_node_index: int = 0
+    current_checkpoint_index: int = 0
     current_placement: int | None = None
-    item_inventory: List[Item] | None = field(default_factory=list)
+    item_inventory: List[Item] = field(default_factory=list)
 
     def to_dto(self) -> "PlayerDTO":
         return PlayerDTO(

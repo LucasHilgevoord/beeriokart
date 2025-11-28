@@ -7,7 +7,6 @@ class ItemManager:
     def __init__(self, available_items: List[Item]):
         self.available_items = available_items
 
-        # Idk if this is the best way to track active items per player
         self.active_items: List[Item] = []
         self.total_items_used: int = 0
 

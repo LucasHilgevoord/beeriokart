@@ -11,6 +11,7 @@ import time
 class RacingState(State):
     def __init__(self, controller):
         super().__init__(controller)
+        self._use_simulator = controller.default_game_config.use_simulator
 
         self._kartDetector = None
         self._playing = False
@@ -19,7 +20,21 @@ class RacingState(State):
 
     async def _setup(self):
         print("[RACING] - Initializing Kart detector...")
-        self._kartDetector = KartDetector()
+        if self.controller.game.players is None or self.controller.game.track is None:
+            print("[RACING] - Error: Game players or track not set up!")
+            return
+
+        if (self._use_simulator):
+            self.controller.track_simulator.setup(
+                self.controller.game.players,
+                self.controller.game.track,
+                self.controller.item_manager
+            )
+            self.controller.track_simulator.place_players_at_start()
+        else:
+            self._kartDetector = KartDetector()
+
+
         svg_folder = os.path.join(self.controller.base_dir, "assets/tracks")
         self._boundaryDetector = BoundaryDetector(svg_folder)
 
@@ -70,14 +85,26 @@ class RacingState(State):
                 frame, self.controller.tranform_matrix
             )
             
-            if self.controller.default_game_config.debug_mode:
-                karts_frame, karts = self._kartDetector.detect_karts(formatted_frame, debug_mode=True)
-                boundary_frame = self._boundaryDetector.draw_boundaries(karts_frame)
-                self.controller.server.push_frame(boundary_frame)
+            karts = []
+            if self.controller.default_game_config.use_simulator:
+                self.controller.track_simulator.update(target_frame_time)
+
+                # TODO: Currently it the simulator sets the updated kart directly in the player, the detector returns the kart.
+                karts = [player.kart for player in self.controller.game.players if player.kart is not None]
             else:
-                _, karts = self._kartDetector.detect_karts(formatted_frame)
+                if self.controller.default_game_config.debug_mode:
+                    karts_frame, karts = self._kartDetector.detect_karts(formatted_frame, debug_mode=True)
+                    boundary_frame = self._boundaryDetector.draw_boundaries(karts_frame)
+                    self.controller.server.push_frame(boundary_frame)
+                else:
+                    _, karts = self._kartDetector.detect_karts(formatted_frame)
 
+            # Update all the managers
+            self.controller.track_observer.update()
+            self.controller.track_processor.update(target_frame_time)
+            self.controller.item_manager.update(target_frame_time)
 
+            # Next sequence
             self.sequence += 1
 
             if karts:
@@ -93,10 +120,6 @@ class RacingState(State):
                         
                 # Create a list of player DTOs
                 player_dtos = [player.to_dto() for player in self.controller.game.players]
-                for dto in player_dtos:
-                    dto.current_placement = 1
-                    dto.item_inventory.append(1)
-
                 players_payload = [asdict(dto) for dto in player_dtos]
                 update_payload = {
                     "updates": {"players": players_payload},
@@ -114,7 +137,6 @@ class RacingState(State):
 
 
             # Frame pacing
-            print(f"[RACING] - Frame processed {time.time()}")
             next_frame_time += target_frame_time
             now = time.perf_counter()
             sleep_time = next_frame_time - now

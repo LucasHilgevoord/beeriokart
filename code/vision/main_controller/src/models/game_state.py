@@ -18,7 +18,8 @@ class GameConfig:
     lap_count: int
     projector_resolution: ProjectorResolution
     max_items_in_inventory: int
-    debug_mode: bool
     play_sounds: bool
     use_default_setup: bool
     countdown_duration: int
+    debug_mode: bool
+    use_simulator: bool
