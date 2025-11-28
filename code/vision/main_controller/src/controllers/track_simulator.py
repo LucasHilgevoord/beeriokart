@@ -13,7 +13,7 @@ class TrackSimulator:
         self.track = track
 
         self.item_manager = item_manager
-        self.use_chance_for_item_use = 100
+        self.use_chance_for_item_use = 300
 
         # Create a target position for each player
         self.target_positions: dict[int, Vector2D] = {}

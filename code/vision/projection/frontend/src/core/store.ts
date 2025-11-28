@@ -31,11 +31,12 @@ export const gameState = {
 }
 
 export function setupGameState(setupData: GameSetup) {
-    console.log("Setting up game state...");
+    console.log("Setting up game state...", setupData);
     let newState = gameState.set(state => {
         state.projectorResolution = setupData.projectorResolution;
         state.track = setupData.track;
         state.lapCount = setupData.lapCount;
+        state.countdownDuration = setupData.countdownDuration;
 
         // Put the kart data into the records
         state.players = Object.fromEntries(

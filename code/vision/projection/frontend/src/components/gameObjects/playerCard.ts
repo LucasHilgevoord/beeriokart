@@ -97,15 +97,18 @@ export class PlayerCard extends GameObject {
     private drawItemIcon(itemId: number | null) {
         if (itemId === this.currentItemId) return;
         this.currentItemId = itemId;
+        console.log(`Drawing item icon for item ID: ${itemId}`);
 
-        if (!itemId) {
+        if (itemId == null) {
             this.itemSprite.visible = false;
             return;
         }
 
-        const texture = Assets.get(`/assets/objects/items/${itemId}.png`) as Texture;
+        const texturePath = `/assets/objects/items/${itemId}.png`
+        const texture = Assets.get(texturePath) as Texture;
         if (!texture) {
             this.itemSprite.visible = false;
+            console.error(`Item texture couldn't be found: ${texturePath}`)
             return;
         }
 
@@ -113,7 +116,7 @@ export class PlayerCard extends GameObject {
         this.itemSprite.texture = texture;
 
         const maxSize = this.boxSize - this.padding * 2;
-        const scale = Math.min(maxSize / this.itemSprite.width, maxSize / this.itemSprite.height);
+        const scale = Math.min(maxSize / texture.width, maxSize / texture.height);
         this.itemSprite.scale.set(scale);
 
         this.itemSprite.x = (this.boxSize - this.itemSprite.width) / 2;
@@ -126,12 +129,15 @@ export class PlayerCard extends GameObject {
 
         if (placement < 1 || placement > 4) {
             this.placementSprite.visible = false;
+            console.error(`Player placement is invalid: ${placement}`)
             return;
         }
 
-        const texture = Assets.get(`/assets/objects/placements/${placement}.png`) as Texture;
+        const texturePath = `/assets/objects/placements/${placement}.png`
+        const texture = Assets.get(texturePath) as Texture;
         if (!texture) {
             this.placementSprite.visible = false;
+            console.error(`Placement texture couldn't be found: ${texturePath}`)
             return;
         }
 
