@@ -24,7 +24,10 @@ export class DebugHelper {
                 { x: 1250, y: 650 },
                 { x: 650, y: 450 }, 
                 { x: 1250, y: 450 }
-            ]
+            ],
+            checkpoints: [
+                {id: 0, position: { x: 1125, y: 899 }, width: 170, lineStart: {x: 1125, y: 1050.0}, lineEnd: {x: 1125.0, y: 770.0}},
+            ],
         },
         players: [
             {

@@ -23,3 +23,5 @@ class GameConfig:
     countdown_duration: int
     debug_mode: bool
     use_simulator: bool
+    default_player_count: int
+    default_simulation_player_count: int

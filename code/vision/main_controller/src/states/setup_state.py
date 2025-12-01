@@ -15,11 +15,15 @@ class SetupState(State):
         self._cornerDetector = CornerDetector()
 
     async def _setup(self):
-        use_default = self.controller.default_game_config.use_default_setup
 
         print("[SETUP] - Starting input requests..")
-        default_player_count = 4 if self.controller.default_game_config.use_simulator else 1
-        player_count = default_player_count if use_default else self.request_player_count()
+        config = self.controller.default_game_config
+        use_default = config.use_default_setup
+        player_count = (
+            config.default_simulation_player_count
+            if config.use_simulator
+            else config.default_player_count
+        )
         self.controller.game.players = self.create_players(player_count)
 
         selected_map = self.controller.default_game_config.selected_map if use_default else self.request_map_selection()
@@ -40,6 +44,17 @@ class SetupState(State):
             ),
             timestamp=int(datetime.datetime.now().timestamp())
         )
+
+        print("[SETUP] - Setting up Track Processor...")
+        # Create the track processor to process track data 
+        # NOTE: Has to be done before setup message to include checkpoints in track
+        self.controller.track_processor.setup(
+            players=self.controller.game.players,
+            track=setup.track,
+            item_manager=self.controller.item_manager,
+            game_config=self.controller.default_game_config
+        )
+
         print(setup)
         print("[SETUP] - Sending game setup")
         await self.controller.server.send_message_to_client(
@@ -55,14 +70,7 @@ class SetupState(State):
         self._cornerDetector.detect_aruco_markers(self.controller)
         print("[SETUP] - Aruco markers detected.")
 
-        print("[SETUP] - Setting up Track Processor...")
-        # Create the track processor to process track data
-        self.controller.track_processor.setup(
-            players=self.controller.game.players,
-            track=setup.track,
-            item_manager=self.controller.item_manager,
-            game_config=self.controller.default_game_config
-        )
+
         
         # Create the track observer
         print("[SETUP] - Setting up Track Observer...")
