@@ -1,3 +1,4 @@
+import { Item } from "./game_objects/item";
 import { Itembox } from "./game_objects/itembox";
 import { Player } from "./game_objects/player";
 import { ProjectorResolution } from "./game_objects/projector";
@@ -10,6 +11,7 @@ export type GameState = {
     track: Track;
     players: Record<number, Player>;
     itemboxes: Record<number, Itembox>;
+    items: Record<number, Item>;
     sequence: number;
     timestamp: number;
 };

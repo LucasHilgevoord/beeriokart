@@ -18,7 +18,7 @@ class Player:
             kart=self.kart,
             current_lap=self.current_lap,
             current_placement=self.current_placement if self.current_placement is not None else -1,
-            item_inventory=[item.id for item in self.item_inventory] if self.item_inventory else [],
+            item_inventory=[item.type_id for item in self.item_inventory] if self.item_inventory else [],
         )
 
 @dataclass

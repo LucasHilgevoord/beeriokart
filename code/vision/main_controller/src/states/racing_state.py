@@ -1,6 +1,8 @@
 import asyncio
 from dataclasses import asdict
 import os
+from typing import List
+from models.game_objects.item import Item
 from image_processing.image_formatter import ImageFormatter
 from image_processing.kart_detector import KartDetector
 from image_processing.boundary_detector import BoundaryDetector
@@ -50,8 +52,7 @@ class RacingState(State):
         )
         
         print("[RACING] - Starting background music...")
-        if self.controller.default_game_config.play_sounds:
-            self.controller.audio.start_music(self.controller.game.track.background_audio, loop=True)
+        self.controller.audio.start_music(self.controller.game.track.background_audio, loop=True)
 
         for player in self.controller.game.players:
             player.kart.is_force_stop = False
@@ -80,11 +81,7 @@ class RacingState(State):
         while self._playing:
             target_frame_time = 1 / 30.0
             next_frame_time = time.perf_counter()
-            frame = self.controller.camera.generate_frame()
-            formatted_frame = self._formatter.format_perspective_circuit_image(
-                frame, self.controller.tranform_matrix
-            )
-            
+
             karts = []
             if self.controller.default_game_config.use_simulator:
                 self.controller.track_simulator.update(target_frame_time)
@@ -92,6 +89,10 @@ class RacingState(State):
                 # TODO: Currently it the simulator sets the updated kart directly in the player, the detector returns the kart.
                 karts = [player.kart for player in self.controller.game.players if player.kart is not None]
             else:
+                frame = self.controller.camera.generate_frame()
+                formatted_frame = self._formatter.format_perspective_circuit_image(
+                    frame, self.controller.tranform_matrix
+                )
                 if self.controller.default_game_config.debug_mode:
                     karts_frame, karts = self._kartDetector.detect_karts(formatted_frame, debug_mode=True)
                     boundary_frame = self._boundaryDetector.draw_boundaries(karts_frame)
@@ -105,8 +106,6 @@ class RacingState(State):
             self.controller.item_manager.update(target_frame_time)
 
             # Next sequence
-            self.sequence += 1
-
             if karts:
                 for kart in karts:
                     if kart.position is None:
@@ -120,23 +119,14 @@ class RacingState(State):
                             player.kart = kart
                             break
                         
-                # Create a list of player DTOs
-                player_dtos = [player.to_dto() for player in self.controller.game.players]
-                players_payload = [asdict(dto) for dto in player_dtos]
-                update_payload = {
-                    "updates": {"players": players_payload},
-                    "sequence": self.sequence,
-                    "timestamp": int(time.time() * 1000),
-                }
 
                 await self.controller.server.send_message_to_client(
                     KnownClients.Frontend,
                     {
                         "event": ServerMessages.gameUpdate,
-                        "payload": update_payload,
+                        "payload": self.create_update_payload(),
                     },
                 )
-
 
             # Frame pacing
             next_frame_time += target_frame_time
@@ -146,3 +136,27 @@ class RacingState(State):
                 await asyncio.sleep(sleep_time)
             else:
                 next_frame_time = now
+    
+    def create_update_payload(self):
+        self.sequence += 1
+
+        player_dtos = [player.to_dto() for player in self.controller.game.players]
+        players_payload = [asdict(dto) for dto in player_dtos]
+        updates = {"players": players_payload}
+
+        items = self.controller.item_manager.get_updated_items()
+        if items is not None:
+            item_dtos = [item.to_dto() for item in items]
+            items_payload = [asdict(dto) for dto in item_dtos]
+            updates["items"] = items_payload
+
+        itemboxes = self.controller.track_processor.get_updated_itemboxes()
+        if itemboxes:
+            itemboxes_payload = [asdict(itembox) for itembox in itemboxes]
+            updates["itemboxes"] = itemboxes_payload
+
+        return {
+            "updates": updates,
+            "sequence": self.sequence,
+            "timestamp": int(time.time() * 1000),
+        }

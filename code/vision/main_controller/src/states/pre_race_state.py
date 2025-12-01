@@ -11,8 +11,7 @@ class PreRaceState(State):
             player.kart.is_force_stop = True
             # TODO: Send update through canbus
 
-        if self.controller.default_game_config.play_sounds:
-            self.controller.audio.play_sound(AudioSounds.race_start, blocking=True)
+        self.controller.audio.play_sound(AudioSounds.race_start, blocking=True)
         self.request_start_signal()
 
         print("[PRE-RACING] - Sending countdown start signal to frontend...")
@@ -21,8 +20,7 @@ class PreRaceState(State):
         )
         
         print("[PRE-RACING] - Playing countdown sound...")
-        if self.controller.default_game_config.play_sounds:
-            self.controller.audio.play_sound(AudioSounds.countdown, blocking=True)
+        self.controller.audio.play_sound(AudioSounds.countdown, blocking=True)
 
 
         self._setup_done = True

@@ -3,13 +3,16 @@ import time
 import pygame
 
 class AudioController:
-    def __init__(self):
+    def __init__(self, enabled: bool):
         self.audio_available = True
-        try:
-            pygame.mixer.init()
-            self.music_channel = pygame.mixer.Channel(0)
-        except pygame.error as e:
-            print(f"[AudioController] - Audio device not found: {e}")
+        if enabled: 
+            try:
+                pygame.mixer.init()
+                self.music_channel = pygame.mixer.Channel(0)
+            except pygame.error as e:
+                print(f"[AudioController] - Audio device not found: {e}")
+                self.audio_available = False
+        else:
             self.audio_available = False
 
         self.sfx = {}

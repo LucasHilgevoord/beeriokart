@@ -19,6 +19,7 @@ class ItemType(Enum):
 @dataclass
 class Item():
     id: int
+    type_id: int
     name: str
     alive_time_in_ms: int = 0
     duration_in_ms: int | None = None # Duration the item effect lasts when activated
@@ -31,11 +32,13 @@ class Item():
         return ItemDTO(
             id=self.id,
             position=self.position,
-            caster_id=self.caster_id
+            caster_id=self.caster_id,
+            type_id=self.type_id
         )
 
 @dataclass
 class ItemDTO():
     id: int
+    type_id: int
     position: Vector2D
     caster_id: int

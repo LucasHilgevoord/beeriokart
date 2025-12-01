@@ -1,9 +1,10 @@
+from copy import deepcopy
 import math
 import time
+from typing import List
 from controllers.item_manager import ItemManager
 from models.game_objects.checkpoint import Checkpoint
 from models.game_objects.item import Item
-from models.game_objects.itembox import Itembox
 from models.game_objects.itembox import Itembox
 from models.game_objects.player import Player
 from models.game_objects.track import Track
@@ -23,6 +24,8 @@ class TrackProcessor:
         self._build_checkpoints()
 
         self._scheduled_itembox_respawns: dict[int, float] = {}
+        
+        self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
 
     def update(self, delta_time: float):
         self._check_itembox_respawns()
@@ -99,7 +102,7 @@ class TrackProcessor:
         player.current_checkpoint_index = checkpoint_id
         if checkpoint_id == 0:
             player.current_lap += 1
-        print(f"Player {player.id} crossed checkpoint {checkpoint_id}, lap {player.current_lap}")
+        # print(f"Player {player.id} crossed checkpoint {checkpoint_id}, lap {player.current_lap}")
 
 
     def _check_itembox_respawns(self):
@@ -131,3 +134,9 @@ class TrackProcessor:
     def on_item_collision(self, player: Player, item: Item):
         print(f"Player {player.id} collided with item {item.name}")
         self.item_manager.on_item_hit(player, item)
+
+    def get_updated_itemboxes(self) -> List[Itembox]:
+        if self.track.itemboxes != self._last_active_itemboxes_state: 
+            self._last_active_itemboxes_state = deepcopy(self.track.itemboxes) 
+            return self.track.itemboxes
+        return []

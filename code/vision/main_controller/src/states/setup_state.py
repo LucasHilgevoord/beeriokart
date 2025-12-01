@@ -1,8 +1,6 @@
 from dataclasses import asdict
 import datetime
 import asyncio
-from controllers.track_processor import TrackProcessor
-from controllers.track_observer import TrackObserver
 from models.game_updates.game_setup import GameSetup, GameSetupObjects
 from models.game_objects.kart import Kart
 from models.game_objects.player import Player

@@ -22,15 +22,12 @@ export class Itembox extends GameObject {
         this.anim.play();
     }
     
+    public setVisibility(isVisible: boolean) {
+        this.container.visible = isVisible;
+    }
+
     public update(data: ItemboxData) {
         this.setPosition(data.position);
-    }
-
-    public pickup() {
-        this.container.visible = false;
-    }
-
-    public revive() {
-        this.container.visible = true;
+        this.setVisibility(data.isActive)
     }
 }
