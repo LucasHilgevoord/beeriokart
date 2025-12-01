@@ -144,4 +144,6 @@ class TrackObserver:
             if collides(player.kart.position, item.position, collision_radius):
                 self.track_processor.on_item_collision(player, item)
                 return
+    def get_checkpoint_pos_by_id(self, id: int):
+        return self.checkpoints[id].position
 

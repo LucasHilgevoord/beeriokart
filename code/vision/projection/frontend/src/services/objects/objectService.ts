@@ -17,7 +17,7 @@ export class ObjectService {
 
     public kartFactory = new GameObjectCollection<Kart, KartData>(
         d => d.id,
-        d => new Kart({ id: d.id, position: d.position, isOutOfBounds: d.isOutOfBounds})
+        d => new Kart({ id: d.id, position: d.position, isOutOfBounds: d.isOutOfBounds, currentCheckpointPos: d.currentCheckpointPos})
     );
 
     public itemboxFactory = new GameObjectCollection<Itembox, ItemboxData>(
@@ -82,7 +82,8 @@ export class ObjectService {
         return list.map(p => ({
             id: p.id,
             position: p.kart.position,
-            isOutOfBounds: p.kart.isOutOfBounds
+            isOutOfBounds: p.kart.isOutOfBounds,
+            currentCheckpointPos: p.kart.currentCheckpointPos
         }));
     }
 

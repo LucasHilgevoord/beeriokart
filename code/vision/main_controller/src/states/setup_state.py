@@ -18,7 +18,8 @@ class SetupState(State):
         use_default = self.controller.default_game_config.use_default_setup
 
         print("[SETUP] - Starting input requests..")
-        player_count = 4 if use_default else self.request_player_count()
+        default_player_count = 4 if self.controller.default_game_config.use_simulator else 1
+        player_count = default_player_count if use_default else self.request_player_count()
         self.controller.game.players = self.create_players(player_count)
 
         selected_map = self.controller.default_game_config.selected_map if use_default else self.request_map_selection()
