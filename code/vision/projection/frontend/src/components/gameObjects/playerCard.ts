@@ -97,7 +97,6 @@ export class PlayerCard extends GameObject {
     private drawItemIcon(itemId: number | null) {
         if (itemId === this.currentItemId) return;
         this.currentItemId = itemId;
-        console.log(`Drawing item icon for item ID: ${itemId}`);
 
         if (itemId == null) {
             this.itemSprite.visible = false;

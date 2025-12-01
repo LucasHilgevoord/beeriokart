@@ -29,7 +29,7 @@ export class DebugHelper {
         players: [
             {
                 id: 1,
-                kart: { id: 1, position: { x: 300, y: 200 }, isOutOfBounds: false },
+                kart: { id: 1, position: { x: 300, y: 200 }, isOutOfBounds: false, currentCheckpointPos: {x: 400, y: 400}},
                 currentLap: 2,
                 currentCheckpointIndex: 0,
                 currentPlacement: 1,
@@ -37,7 +37,7 @@ export class DebugHelper {
             },
             {
                 id: 2,
-                kart: { id: 2, position: { x: 200, y: 300 }, isOutOfBounds: false },
+                kart: { id: 2, position: { x: 200, y: 300 }, isOutOfBounds: false, currentCheckpointPos: {x: 300, y: 300}},
                 currentLap: 1,
                 currentCheckpointIndex: 0,
                 currentPlacement: 2,
@@ -45,7 +45,7 @@ export class DebugHelper {
             },
             {
                 id: 3,
-                kart: { id: 3, position: { x: 150, y: 400 }, isOutOfBounds: false },
+                kart: { id: 3, position: { x: 150, y: 400 }, isOutOfBounds: false, currentCheckpointPos: {x: 200, y: 200}},
                 currentLap: 1,
                 currentCheckpointIndex: 0,
                 currentPlacement: 3,
@@ -53,7 +53,7 @@ export class DebugHelper {
             },
             {
                 id: 4,
-                kart: { id: 4, position: { x: 200, y: 600 }, isOutOfBounds: false },
+                kart: { id: 4, position: { x: 200, y: 600 }, isOutOfBounds: false, currentCheckpointPos: {x: 100, y: 100}},
                 currentLap: 1,
                 currentCheckpointIndex: 0,
                 currentPlacement: 4,
@@ -81,7 +81,7 @@ export class DebugHelper {
                     x: Math.floor(Math.random() * this.debugState.projectorResolution.width),
                     y: Math.floor(Math.random() * this.debugState.projectorResolution.height)
                 },
-                isOutOfBounds: false
+                isOutOfBounds: Math.random() < 0.1
             },
             itemInventory: [
                 Math.ceil(Math.random() * 3)

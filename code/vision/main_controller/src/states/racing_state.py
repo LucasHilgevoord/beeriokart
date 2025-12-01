@@ -140,7 +140,10 @@ class RacingState(State):
     def create_update_payload(self):
         self.sequence += 1
 
-        player_dtos = [player.to_dto() for player in self.controller.game.players]
+        player_dtos = [
+            player.to_dto(self.controller.track_observer.get_checkpoint_pos_by_id(player.current_checkpoint_index)) 
+            for player in self.controller.game.players
+        ]
         players_payload = [asdict(dto) for dto in player_dtos]
         updates = {"players": players_payload}
 
