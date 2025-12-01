@@ -4,6 +4,7 @@ import { requestSetup } from "../services/socket/handlers";
 import { Game } from "../core/game";
 import * as PIXI from "pixi.js";
 import { GameState } from "../models/gameState";
+import { GameUpdate } from "../models/game_updates/gameUpdate";
 
 export class DebugHelper {
     private debugState: GameState = {
@@ -65,9 +66,81 @@ export class DebugHelper {
             3: { id: 3, position: { x: 900, y: 850 }, isActive: true},
             4: { id: 4, position: { x: 900, y: 950 }, isActive: true},
         },
+        items: [],
         sequence: 0,
         timestamp: Date.now(),
     };
+
+    private updateSequence = 1;
+    private generateRandomUpdate(): GameUpdate {
+        const players = Object.values(this.debugState.players).map((p) => ({
+            ...p,
+            kart: {
+                ...p.kart,
+                position: {
+                    x: Math.floor(Math.random() * this.debugState.projectorResolution.width),
+                    y: Math.floor(Math.random() * this.debugState.projectorResolution.height)
+                },
+                isOutOfBounds: false
+            },
+            itemInventory: [
+                Math.ceil(Math.random() * 3)
+            ],
+        }));
+
+        const items = [
+            {
+                id: 1,
+                typeId: 0,
+                position: {
+                    x: Math.random() * this.debugState.projectorResolution.width,
+                    y: Math.random() * this.debugState.projectorResolution.height
+                },
+                caster_id: 1
+            },
+            {
+                id: 2,
+                typeId: 1,
+                position: {
+                    x: Math.random() * this.debugState.projectorResolution.width,
+                    y: Math.random() * this.debugState.projectorResolution.height
+                },
+                caster_id: 2
+            },
+            {
+                id: 3,
+                typeId: 2,
+                position: {
+                    x: Math.random() * this.debugState.projectorResolution.width,
+                    y: Math.random() * this.debugState.projectorResolution.height
+                },
+                caster_id: 2
+            },
+            {
+                id: 4,
+                typeId: 3,
+                position: {
+                    x: Math.random() * this.debugState.projectorResolution.width,
+                    y: Math.random() * this.debugState.projectorResolution.height
+                },
+                caster_id: 2
+            }
+        ];
+
+        const itemBoxes = Object.values(this.debugState.itemboxes).map((i) => ({
+            ...i,
+            isActive: Math.random() < 0.5
+        }))
+        return {
+            updates: {
+                players: players,
+                items: items,
+                itemboxes: itemBoxes
+            },
+            sequence: this.updateSequence++,
+            timestamp: Date.now()
+        };
+    }
 
     private game: Game;
     private fpsText?: PIXI.Text;
@@ -101,6 +174,11 @@ export class DebugHelper {
                     console.log("Sending debug game state");
                     Bus.fire(Events.onGameSetupDataFetched, this.debugState);
                     break;
+                
+                case config.controlsKeys.startGame:
+                    // Press twice to trigger both setupComplete and startgame
+                    this.forceStartGame();
+                    break;
 
                 case config.controlsKeys.toggleSplashScreen:
                     this.game.toggleSplashScreen();
@@ -116,6 +194,11 @@ export class DebugHelper {
                 case config.controlsKeys.toggleCountdown:
                     this.game.startCountdown(3);
                     break;
+
+                case config.controlsKeys.debugUpdateGameState:
+                    Bus.fire(Events.onGameDataUpdated, this.generateRandomUpdate());
+                    break;
+
             }
         });
     }
@@ -127,7 +210,12 @@ export class DebugHelper {
         this.currentTrackId = nextId;
     }
 
-private toggleFPSCounter() {
+    private async forceStartGame() {
+        Bus.fire(Events.onGameSetupComplete);
+        Bus.fire(Events.onGameStart);
+    }
+
+    private toggleFPSCounter() {
         if (this.fpsVisible) {
             if (this.fpsText) {
                 this.game.app.stage.removeChild(this.fpsText);

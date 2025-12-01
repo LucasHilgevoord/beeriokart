@@ -9,5 +9,7 @@ export const config = {
         nextTrack: 't',
         toggleFPS: 'f',
         toggleCountdown: 'c',
+        debugUpdateGameState: 'u',
+        startGame: 's'
     },
 };

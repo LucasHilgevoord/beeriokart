@@ -19,7 +19,7 @@ class InitializationState(State):
         print("[Initialization] - Camera initialized.")
 
         # Initialize audio manager
-        self.controller.audio = AudioController()
+        self.controller.audio = AudioController(enabled=self.controller.default_game_config.play_sounds)
         self.controller.audio.load_sound(AudioSounds.race_start, self.controller.base_dir + "/assets/sounds/racestart.wav")
         self.controller.audio.load_sound(AudioSounds.countdown, self.controller.base_dir + "/assets/sounds/countdown.wav")
         self.controller.audio.load_music(AudioMusic.goldmine, self.controller.base_dir + "/assets/music/goldmine.mp3")

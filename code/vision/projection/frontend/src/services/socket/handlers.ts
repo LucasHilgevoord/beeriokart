@@ -1,17 +1,15 @@
 import type {StatusMsg } from './types';
-import {gameState, setupGameState, updateGameState } from '../../core/store';
+import { setupGameState, updateGameState } from '../../core/store';
 import { Bus, Events } from '../eventbus/bus';
 import { getSocket } from './socketIO';
 import { ClientEvent, ServerEvent, ServerMessage } from './events';
 import { GameSetup } from '../../models/game_updates/gameSetup';
 import { GameUpdate } from '../../models/game_updates/gameUpdate';
-import { GameTrigger } from '../../models/game_triggers/gameTrigger';
 
 export function onServerMessage(message: ServerMessage) {
   switch (message.event) {
     case ServerEvent.gameSetup: return onGameSetup(message.payload);
     case ServerEvent.gameUpdate: return onGameUpdate(message.payload);
-    case ServerEvent.gameTrigger: return onGameTrigger(message.payload);
     case ServerEvent.gameSetupComplete: return onSetupComplate();
     case ServerEvent.gameStart: return onGameStart();
     case ServerEvent.socketStatus: return onSocketStatus(message.payload);
@@ -45,13 +43,6 @@ export function onGameUpdate(payload: GameUpdate) {
     // Skip if the sequence is behind the last one we have
     // if (payload.sequence <= state.sequence) return;
     updateGameState(payload);
-}
-
-export function onGameTrigger(payload: GameTrigger[]) {
-    payload.forEach(event => {
-        console.warn("Game Trigger", event);
-        Bus.fire(Events.onGameTrigger, event);
-    });
 }
 
 export function onSocketStatus(msg: StatusMsg) {

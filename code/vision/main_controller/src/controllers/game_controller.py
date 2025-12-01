@@ -4,7 +4,6 @@ from controllers.track_processor import TrackProcessor
 from controllers.track_observer import TrackObserver
 from controllers.item_manager import ItemManager
 from communication.game_server import GameServer
-from communication.game_server import GameServer
 from controllers.camera_controller import CameraController
 from controllers.audio_controller import AudioController
 from controllers.track_simulator import TrackSimulator

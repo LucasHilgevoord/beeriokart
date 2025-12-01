@@ -1,13 +1,15 @@
 [
     {
         "id": 0,
+        "type_id": 0,
         "name": "red-mushroom",
         "duration_in_ms": 3000
     },
     {
         "id": 1,
+        "type_id": 1,
         "name": "banana",
-        "collision_radius": 10.0,
+        "collision_radius": 50.0,
         "stun_duration_in_ms": 2000
     }
 ]

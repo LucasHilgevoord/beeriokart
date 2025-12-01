@@ -6,7 +6,6 @@ import { ObjectService } from '../services/objects/objectService'
 import { SplashScreen } from '../components/ui/splashscreen';
 import { DebugHelper } from '../helpers/debugHelper';
 import { GameUpdate } from '../models/game_updates/gameUpdate';
-import { GameTrigger } from '../models/game_triggers/gameTrigger';
 import { GameState } from '../models/gameState';
 import { Countdown } from '../components/ui/countdown';
 
@@ -22,12 +21,10 @@ export class Game {
     private cornerMarkers: CornerMarkers | null = null;
     private debugHelper?: DebugHelper;
 
-
     /// Listeners
     private onGameSetupFetched?: any;
     private onGameStart?: any;
     private onGameDataUpdated?: any;
-    private onGameTrigger?: any;
     private onGameCountdown?: any;
 
     constructor() {
@@ -88,11 +85,6 @@ export class Game {
         this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdate) => {
             this.objectService.updateObjects(update)
         });
-
-        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTrigger) => {
-            console.log("OnTrigger");
-            this.onTrigger(event);
-        });
     }
 
     private async createCountdown(countdownDuration: number) {
@@ -150,24 +142,8 @@ export class Game {
     }
 
 
-    private onTrigger(event: GameTrigger) {
-        // TODO: Should probably not be a string but fine for now.
-        switch (event.name) {
-            case 'itemboxCollected':
-                const itembox = this.objectService.itemboxFactory.get(event.args.itemboxId);
-                if(itembox) {itembox.pickup();}
-                break;
-            case 'reviveItembox':
-                const reviveItembox = this.objectService.itemboxFactory.get(event.args.itemboxId);
-                if(reviveItembox) {reviveItembox.revive();}
-            default:
-                break;
-        }
-    }
-
     private stopGame() {
         this.onGameDataUpdated?.unsubscribe();
-        this.onGameTrigger?.unsubscribe();
     }
     //#endregion
 

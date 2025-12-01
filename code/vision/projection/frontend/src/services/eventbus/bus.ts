@@ -5,7 +5,6 @@ export const Events = {
     onGameSetupDataFetched: 'onGameSetupDataFetched',
     onGameSetupComplete: 'onGameSetupComplete',
     onGameDataUpdated: 'onGameDataUpdated', // todo: prob a better name needed
-    onGameTrigger: 'onGameTrigger',
     onGameStart: 'onGameStart',
     onGameCountdown: 'onGameCountdown'
 } as const;

@@ -14,6 +14,7 @@ function createGameState(): GameState {
         track: {} as Track,
         players: {},
         itemboxes: {},
+        items: {},
         sequence: 0,
         timestamp: 0,
     };
@@ -47,6 +48,7 @@ export function setupGameState(setupData: GameSetup) {
         state.itemboxes = Object.fromEntries(
             (setupData.objects.itemboxes ?? []).map(b => [b.id, b])
         );
+
         state.sequence = 0;
         state.timestamp = setupData.timestamp;
         return state;
@@ -59,6 +61,7 @@ export function updateGameState(data: GameUpdate) {
     gameState.set(state => {
         data.updates?.players?.forEach(player => { state.players[player.id] = player; });
         data.updates?.itemboxes?.forEach(itembox => { state.itemboxes[itembox.id] = itembox; });
+        data.updates?.items?.forEach(item => { state.items[item.id] = item; });
 
         state.sequence = data.sequence;
         state.timestamp = data.timestamp;
