@@ -1,9 +1,11 @@
 import { BaseLayer } from "./baseLayer";
 import { Track } from "../components/ui/track";
-import { ObjectService } from "../services/objects/objectService";
-
+import { FinishLine } from "../components/ui/finishLine";
+import { Track as TrackData } from "../models/game_objects/track";
+import { Checkpoint } from "../models/game_objects/checkpoint";
 export class CircuitLayer extends BaseLayer {
     private track?: Track;
+    private finishLine?: FinishLine;
     public get Track () { return this.track; }
 
     constructor() {
@@ -39,4 +41,13 @@ export class CircuitLayer extends BaseLayer {
         this.track?.changeTrack(id, svg);
     }
     
+    public drawFinish(trackData: TrackData)
+    {
+        if(!this.finishLine) {
+            const finishLine: Checkpoint = trackData.checkpoints[0];
+            this.finishLine = new FinishLine(finishLine);
+            this.container.addChildAt(this.finishLine.view, 0);
+        }
+        this.finishLine.drawFinishLine();
+    }
 }

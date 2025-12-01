@@ -62,6 +62,7 @@ export class Game {
         let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
             onSetupComplete.unsubscribe();
             this.completeSetup(state)
+            this.layers.circuit.drawFinish(state.track)
         });
     }
 

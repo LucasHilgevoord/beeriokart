@@ -11,5 +11,7 @@
     "use_default_setup": true,
     "countdown_duration": 3,
     "debug_mode": false,
-    "use_simulator": true
+    "use_simulator": true,
+    "default_player_count": 1,
+    "default_simulation_player_count": 4
 }
