@@ -6,8 +6,7 @@
 
 namespace NetworkConfig {
     static constexpr uint8_t PEER_ADDRESSES[][6] = {
-        // {0x00, 0x70, 0x07, 0x1C, 0x69, 0x04}, // esp32 Nick
-        {0x00, 0x70, 0x07, 0x1C, 0x69, 0x04}, // Esp32 -s3 Nick
+        {0xF0, 0xF5, 0xBD, 0x6E, 0x4F, 0xDC}
     };
 
     static constexpr size_t PEER_COUNT = sizeof(PEER_ADDRESSES) / sizeof(PEER_ADDRESSES[0]);

@@ -24,9 +24,6 @@ void EspnowReceiver::setup() {
             return;
     }
 
-
-
-
 }
 
 void EspnowReceiver::onDataReceived(const void* data, size_t len) {
@@ -40,5 +37,4 @@ void EspnowReceiver::printReceived() {
         Serial.print(" ID: "); Serial.print(receiver.receivedData.playerId);
         Serial.print(" ForceStop "); Serial.print(receiver.receivedData.force_stop);
         Serial.println();
-
 }
