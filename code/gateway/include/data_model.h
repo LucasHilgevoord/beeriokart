@@ -1,5 +1,6 @@
 #ifndef DATA_MODEL_H
 #define DATA_MODEL_H
+#include <cstdint>
 #include "config.h"
 
 struct KartControllerData {
@@ -18,6 +19,9 @@ struct CarCommand {
     bool horn;
     int playerId;
     bool force_stop;
+    uint8_t led_r;
+    uint8_t led_g;
+    uint8_t led_b;
 };
 
 struct sendControls

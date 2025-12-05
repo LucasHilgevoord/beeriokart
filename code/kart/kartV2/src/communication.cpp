@@ -99,6 +99,9 @@ void comm_process_espnow_data(const CarCommand *controller_data) {
     
     // Handle horn button as boost
     throttle_set_boost(controller_data->horn);
+    
+    // Update LED color to match PS4 controller
+    led_set_color(controller_data->led_r, controller_data->led_g, controller_data->led_b);
 }
 
 
