@@ -76,7 +76,8 @@ void PS4Handler::update()
         float joy_x = roundf((gp->axisX() / 512.0f) * 10) / 10;
         float joy_y = roundf((gp->axisY() / 512.0f) * 10) / 10;
 
-        float throttle = roundf((gp->throttle() / 1023.0f) * 10) /10;
+        // De code maakt het verschil tussen gas en rem, zet dit om naar een waarde tussen –1.0 en +1.0, en rondt het af op één decimaal.
+        float throttle = roundf(((gp->throttle() - gp->brake()) / 1023.0f) * 10) / 10;
 
         bool horn = gp->a();
         bool item = gp->x();

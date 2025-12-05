@@ -7,3 +7,5 @@ node_modules/
 package-lock.json
 **/dist/
 **/.idea/
+code/kart/kartV2/sdkconfig.dfrobot_firebeetle2_esp32s3
+*.dfrobot_firebeetle2_esp32s3
