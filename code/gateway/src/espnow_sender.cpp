@@ -79,6 +79,35 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
         {
             senderData.boost = player[i].controllerData.item;
         }
+        
+        // Set LED color based on player ID (matching PS4 controller colors)
+        switch(i) {
+            case 0: // Player 1 - Green
+                senderData.led_r = 0;
+                senderData.led_g = 255;
+                senderData.led_b = 0;
+                break;
+            case 1: // Player 2 - Blue
+                senderData.led_r = 0;
+                senderData.led_g = 0;
+                senderData.led_b = 255;
+                break;
+            case 2: // Player 3 - Purple
+                senderData.led_r = 128;
+                senderData.led_g = 0;
+                senderData.led_b = 128;
+                break;
+            case 3: // Player 4 - Orange
+                senderData.led_r = 255;
+                senderData.led_g = 165;
+                senderData.led_b = 0;
+                break;
+            default:
+                senderData.led_r = 255;
+                senderData.led_g = 255;
+                senderData.led_b = 255;
+                break;
+        }
 
         xSemaphoreGive(playerMutex);
     }
