@@ -150,15 +150,13 @@ uint16_t throttle_percent_to_duty(int16_t percent) {
         return 0;
     }
     
-    // Map percentage (5-100) to duty cycle (0-1023)
-    // We want 100% input to result in 100% duty cycle (1023)
-    // So we map 0-100 to 0-1023
-    uint16_t duty = ((abs_percent - THROTTLE_DEADZONE) * current_max_duty) / (100 - THROTTLE_DEADZONE);
+    // Linear mapping from [DEADZONE..100] to [MIN_DUTY..MAX_DUTY]
+    // 0.1 input (10%) -> 650 duty
+    // 1.0 input (100%) -> 900 duty (or boost max)
+    uint32_t duty_range = current_max_duty - THROTTLE_MIN_DUTY;
+    uint32_t percent_range = 100 - THROTTLE_DEADZONE;
     
-    // Ensure minimum duty for motor to actually move
-    if (duty > 0 && duty < THROTTLE_STARTUP_DUTY) {
-        duty = THROTTLE_STARTUP_DUTY;
-    }
+    uint16_t duty = THROTTLE_MIN_DUTY + ((uint32_t)(abs_percent - THROTTLE_DEADZONE) * duty_range) / percent_range;
     
     return duty;
 }
@@ -240,13 +238,15 @@ void throttle_smooth_control(void) {
     if (motor_control.current_duty != motor_control.target_duty) {
         if (motor_control.current_duty < motor_control.target_duty) {
             // Acceleration
-            // Jump start: If we are below startup duty and target is above it, jump to startup duty
-            // This overcomes static friction immediately instead of slowly ramping up
-            if (motor_control.current_duty < THROTTLE_STARTUP_DUTY && motor_control.target_duty >= THROTTLE_STARTUP_DUTY) {
-                motor_control.current_duty = THROTTLE_STARTUP_DUTY;
-            } else {
-                motor_control.current_duty += THROTTLE_ACCEL_STEP;
+            
+            // Ramp faster if we are below the startup duty to minimize dead time
+            // This helps overcome the deadzone quickly without a hard current spike
+            uint16_t step = THROTTLE_ACCEL_STEP;
+            if (motor_control.current_duty < THROTTLE_STARTUP_DUTY) {
+                step = THROTTLE_ACCEL_STEP * 2;
             }
+            
+            motor_control.current_duty += step;
 
             if (motor_control.current_duty > motor_control.target_duty) {
                 motor_control.current_duty = motor_control.target_duty;

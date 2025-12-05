@@ -25,17 +25,17 @@ extern "C" {
 #define THROTTLE_PWM_RESOLUTION LEDC_TIMER_10_BIT  // 10-bit resolution (0-1023)
 
 // Throttle limits and behavior - ADJUSTED for better motor response
-#define THROTTLE_DEFAULT_MAX_DUTY 670     // Reduced to 600 (approx 60%) to prevent brownouts/crashes
-#define THROTTLE_BOOST_MAX_DUTY   710     // Boost mode max duty
-#define THROTTLE_MIN_DUTY       0       // Minimum PWM duty cycle (0%)
-#define THROTTLE_DEADZONE       10      // Increased deadzone slightly
-#define THROTTLE_STARTUP_DUTY   900     // Higher startup duty to overcome friction
+#define THROTTLE_DEFAULT_MAX_DUTY 900     // Reduced to 600 (approx 60%) to prevent brownouts/crashes
+#define THROTTLE_BOOST_MAX_DUTY   1020     // Boost mode max duty
+#define THROTTLE_MIN_DUTY       650       // Minimum PWM duty cycle (0%)
+#define THROTTLE_DEADZONE       10      // Reduced deadzone for better response
+#define THROTTLE_STARTUP_DUTY   650     // Changed to match MIN_DUTY for linear control
 
 // Acceleration and deceleration parameters - BALANCED for responsive but safe control
-#define THROTTLE_ACCEL_STEP     50 // Very slow acceleration to prevent current spikes
-#define THROTTLE_DECEL_STEP     50      // Fast deceleration
-#define THROTTLE_UPDATE_RATE_MS 100      // Keep fast update rate
-#define THROTTLE_TASK_DELAY_MS  100     // Throttle task update rate
+#define THROTTLE_ACCEL_STEP     200    // Increased for faster response (was 256 but with 4x faster updates)
+#define THROTTLE_DECEL_STEP     400    // Fast deceleration
+#define THROTTLE_UPDATE_RATE_MS 20     // Update every 20ms (50Hz) for smoother/faster control (was 80)
+#define THROTTLE_TASK_DELAY_MS  10     // Check queue every 10ms (was 80)
 
 // Power saving timeout
 #define THROTTLE_IDLE_TIMEOUT_MS 5000   // Turn off motor after 5 seconds idle

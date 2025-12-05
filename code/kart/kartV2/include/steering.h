@@ -21,14 +21,15 @@ extern "C" {
 #define SERVO_PWM_RESOLUTION    LEDC_TIMER_14_BIT
 #define STEERING_TASK_DELAY_MS  10  // Steering task update rate (Increased from 20Hz to 100Hz)
 
-// Servo pulse width settings (microseconds) for 3.7g mini servo
-#define SERVO_MIN_PULSE_WIDTH   500   // 0.5ms for full left
-#define SERVO_MAX_PULSE_WIDTH   2500  // 2.5ms for full right
+// Servo pulse width settings (microseconds) for SG90 9g servo
+#define SERVO_MIN_PULSE_WIDTH   500   // 0.5ms for full left (-90 deg)
+#define SERVO_MAX_PULSE_WIDTH   2400  // 2.4ms for full right (+90 deg) - Reduced from 2500 to prevent grinding
 #define SERVO_CENTER_PULSE_WIDTH 1500 // 1.5ms for center
 
 // Angle limits - REDUCED for less aggressive steering
-#define STEERING_MAX_ANGLE  15   // degrees right (was 80)
-#define STEERING_MIN_ANGLE  -15  // degrees left (was -80)
+#define STEERING_MAX_ANGLE  35   // degrees right (was 80)
+#define STEERING_MIN_ANGLE  -35  // degrees left (was -80)
+#define STEERING_INVERTED   1    // Set to 1 to invert steering direction, 0 for normal
 
 // Message queue configuration
 #define STEERING_QUEUE_SIZE 10
