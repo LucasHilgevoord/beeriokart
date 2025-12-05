@@ -41,6 +41,11 @@ void steering_init(void) {
 }
 
 void steering_set_angle(int16_t angle) {
+    // Invert angle if configured
+    #if STEERING_INVERTED
+    angle = -angle;
+    #endif
+
     // Clamp angle to valid range
     if (angle > STEERING_MAX_ANGLE) {
         angle = STEERING_MAX_ANGLE;

@@ -88,10 +88,10 @@ void comm_process_espnow_data(const CarCommand *controller_data) {
     int16_t steering_angle = (int16_t)(joy_x_norm * STEERING_MAX_ANGLE); 
     steering_send_command(steering_angle);
     
-    // Throttle: throttle is 0.0 to 1.0
+    // Throttle: throttle is -1.0 to 1.0
     float throttle_val = controller_data->throttle;
     // Clamp
-    if (throttle_val < 0.0f) throttle_val = 0.0f;
+    if (throttle_val < -1.0f) throttle_val = -1.0f;
     if (throttle_val > 1.0f) throttle_val = 1.0f;
 
     int16_t throttle_percent = (int16_t)(throttle_val * 100.0f);
