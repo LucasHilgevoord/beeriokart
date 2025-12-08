@@ -1,4 +1,5 @@
 import time
+from threading import Thread
 from typing import List
 from communication.canbus import CanBus
 from controllers.track_processor import TrackProcessor
@@ -20,6 +21,7 @@ from states.end_state import EndState
 from states.initialization_state import InitializationState
 from states.setup_state import SetupState
 
+
 class GameController:
     def __init__(self, base_dir):
         self.base_dir = base_dir
@@ -27,6 +29,7 @@ class GameController:
         self.server: GameServer | None = None
         self.audio: AudioController | None = None
         self.canbus = CanBus()
+        self.thread_canbus = None
 
         self.state: State | None = None
         self.tranform_matrix = None
@@ -102,9 +105,16 @@ class GameController:
 
     async def run(self):
         self.switch_state(self.initialization_state)
+        self.thread_canbus = Thread(target=self.canbus.receive_message)
+        self.thread_canbus.start()
+        
         while True:
-            self.canbus.receive_message()
 
             if self.state is not None:
                 await self.state.update()
             time.sleep(0.01)
+
+    def stop_game_loop(self):
+        self.canbus.stop()
+        if self.thread_canbus:
+            self.thread_canbus.join()
