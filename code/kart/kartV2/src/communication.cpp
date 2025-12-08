@@ -66,8 +66,8 @@ void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *data, i
         // Only log every 50th packet to avoid flooding UART
         static int log_counter = 0;
         if (log_counter++ > 50) {
-            ESP_LOGI(TAG, "Controller - LX:%.2f Thr:%.2f Horn:%d",
-                   controller_data.rotation, controller_data.throttle, (int)controller_data.horn);
+            ESP_LOGI(TAG, "Controller - LX:%.2f Thr:%.2f Horn:%d Boost:%d ForceStop:%d SlowMode:%d",
+                   controller_data.rotation, controller_data.throttle, (int)controller_data.horn, (int)controller_data.boost, (int)controller_data.force_stop, (int)controller_data.slow_mode);
             log_counter = 0;
         }
 
@@ -98,7 +98,9 @@ void comm_process_espnow_data(const CarCommand *controller_data) {
     throttle_send_command(throttle_percent);
     
     // Handle horn button as boost
-    throttle_set_boost(controller_data->horn);
+    throttle_set_boost(controller_data->boost);
+    throttle_set_force_stop(controller_data->force_stop);
+    throttle_set_slow_mode(controller_data->slow_mode);
     
     // Update LED color to match PS4 controller
     led_set_color(controller_data->led_r, controller_data->led_g, controller_data->led_b);
