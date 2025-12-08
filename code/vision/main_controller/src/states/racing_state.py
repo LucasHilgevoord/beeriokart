@@ -56,7 +56,7 @@ class RacingState(State):
 
         for player in self.controller.game.players:
             player.kart.is_force_stop = False
-            # TODO: Send update through canbus
+            self.controller.canbus.send_controls(player)
 
         self._playing = True
 

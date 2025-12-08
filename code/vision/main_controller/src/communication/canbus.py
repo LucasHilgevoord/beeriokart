@@ -1,11 +1,19 @@
+import time
 import can
 import struct
 
+from models.game_objects.player import Player
 from utils.types import CanBusSendMessage, CanBusRecvMessage
+from enum import IntEnum
 
 ## documents used in this file: 
 ##  https://python-can.readthedocs.io/en/stable/index.html
 ##  https://docs.python.org/3/library/struct.html
+
+
+class MessageType(IntEnum):
+    CONNECT = 1
+    CONTROLS = 2
 
 
 class CanBus:
@@ -16,7 +24,19 @@ class CanBus:
         self.last_timestamp = None
 
 
+    def connect(self) -> bool:
+        if not self.send(MessageType.CONNECT):
+            print("Failed to connect with canbus module")
+            return False
+        
+        # TODO: Add waiting for ACK message
+        
+        print("Connected")
+        return True
+    
+
     def receive_message(self):
+        #TODO: This should be expanded so it can handle different message types
         received_msg = self.bus.recv()
         msg = CanBusRecvMessage(player_id=None, item_btn=None)
 
@@ -24,24 +44,35 @@ class CanBus:
             return None
 
         self.recv_len = struct.calcsize(self.recv_fmt)
-
         msg.player_id, msg.item_btn = struct.unpack(self.recv_fmt, received_msg.data[:self.recv_len])
+
+        # TODO: Add handling for when the player presses the item_button, that it triggers the item use
 
         print(f"playerid: {msg.player_id}, ItemBtn: {msg.item_btn}")
         return msg
 
 
-    def send_message(self, player_id, force_stop, boost_active):
-        self.message = CanBusSendMessage(player_id=1, force_stop=False, boost_active=True)
+    def send(self, msg_type: MessageType, *values) -> bool:
+        # TODO: We should add a ACK
+        # Convert to bytes
+        data = [int(msg_type) & 0xFF]
+        for value in values:
+            data.append(int(value) & 0xFF)
 
-        self.msg = can.Message(
-            arbitration_id=50,
-            data = struct.pack(self.send_fmt, self.message.player_id, self.message.force_stop, self.message.boostActive),
-            is_extended_id=False
+        data_bytes = bytearray(data)
+        msg = can.Message(
+            data=data_bytes,
+            is_extended_id=False,
         )
 
         try:
-            self.bus.send(self.msg)
-            print(f"Message sent on {self.bus.channel_info}")
+            self.bus.send(msg)
+            print(f"Sent: {list(data_bytes)}")
+            return True
         except can.CanError:
             print("Message NOT sent")
+            return False
+        
+
+    def send_controls(self, player: Player) -> bool:
+        return self.send(MessageType.CONTROLS, player.id, player.kart.is_force_stop, player.kart.is_boosting)

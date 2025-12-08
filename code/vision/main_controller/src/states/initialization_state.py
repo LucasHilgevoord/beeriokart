@@ -30,8 +30,11 @@ class InitializationState(State):
         self.controller.server.run()
 
         # Initialize CanBus
-        ## TODO: Initialize CanBus here
-        ## TODO: Wait for succesfull CanBus connection
+        if self.controller.canbus.connect():
+            print("CanBus connected.")
+        else:
+            print("Failed to connect CanBus.")
+            return
 
         # Wait until the frontend is connected
         while not self.controller.server.is_client_connected(KnownClients.Frontend):

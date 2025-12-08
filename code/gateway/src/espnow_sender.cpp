@@ -52,34 +52,36 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
     // Compute together to make sender data
     if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
     {
-        if (!ps4.hasChanged(player[i].controllerData, lastSentData[i]))
+
+
+        float magnitude = sqrt(player[i].controllerData.joystick_x * player[i].controllerData.joystick_x + player[i].controllerData.joystick_y * player[i].controllerData.joystick_y);
+
+        player[i].senderData.playerId = player[i].controllerData.playerId;
+        float rotation = player[i].controllerData.joystick_x * magnitude;
+        player[i].senderData.rotation = roundf(rotation * 100) / 100;
+
+
+        if (player[i].senderData.rotation > 1){
+            player[i].senderData.rotation = 1;
+        }
+
+        player[i].senderData.throttle = player[i].controllerData.throttle;
+        player[i].senderData.horn = player[i].controllerData.horn;
+        player[i].senderData.force_stop = player[i].canRecv.forceStop;
+
+
+        player[i].senderData.boost = player[i].canRecv.boostActive;
+        
+        if (!ps4.hasChanged(player[i].senderData, lastSentData[i]))
         {
             xSemaphoreGive(playerMutex);
             return;
         }
 
-        lastSentData[i] = player[i].controllerData;
-
-        float magnitude = sqrt(player[i].controllerData.joystick_x * player[i].controllerData.joystick_x + player[i].controllerData.joystick_y * player[i].controllerData.joystick_y);
-
-        senderData.playerId = player[i].controllerData.playerId;
-        float rotation = player[i].controllerData.joystick_x * magnitude;
-        senderData.rotation = roundf(rotation * 100) / 100;
+        lastSentData[i] = player[i].senderData;
 
 
-        if (senderData.rotation > 1){
-            senderData.rotation = 1;
-        }
 
-        senderData.throttle = player[i].controllerData.throttle;
-        senderData.horn = player[i].controllerData.horn;
-        senderData.force_stop = player[i].canRecv.forceStop;
-
-        if (player[i].canRecv.boostActive)
-        {
-            senderData.boost = player[i].controllerData.item;
-        }
-        
         // Set LED color based on player ID (matching PS4 controller colors)
         switch(i) {
             case 0: // Player 1 - Green
@@ -113,12 +115,12 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
     }
 
         Serial.printf("P%d: Rotation=%f thr=%.2f horn=%d boost=%d, force=%d\n",
-                    senderData.playerId,
-                    senderData.rotation,
-                    senderData.throttle,
-                    senderData.horn,
-                    senderData.boost,
-                    senderData.force_stop);
+                    player[i].senderData.playerId,
+                    player[i].senderData.rotation,
+                    player[i].senderData.throttle,
+                    player[i].senderData.horn,
+                    player[i].senderData.boost,
+                    player[i].senderData.force_stop);
 
         if (peerIndex >= NetworkConfig::PEER_COUNT)
         {
@@ -128,7 +130,7 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
 
         esp_err_t result = esp_now_send(
             NetworkConfig::PEER_ADDRESSES[peerIndex],
-            reinterpret_cast<const uint8_t *>(&senderData),
+            reinterpret_cast<const uint8_t *>(&player[i].senderData),
             sizeof(CarCommand));
         
         Serial.println("test1 Send");

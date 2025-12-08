@@ -1,10 +1,14 @@
 from copy import deepcopy
 import random
 from typing import List
+from communication.canbus import CanBus
 from models.game_objects.item import Item, ItemType
 from models.game_objects.player import Player
 
 class ItemManager:
+    def __init__(self, canbus: CanBus):
+        self.canbus = canbus
+
     def setup(self, available_items: List[Item], players: List[Player]):
         self.available_items = available_items
         self.players = players
@@ -96,11 +100,14 @@ class ItemManager:
     def use_red_mushroom(self, player: Player):
         print(f"Player {player.id} speed boosted by Red Mushroom!")
         player.kart.is_boosting = True
+        self.canbus.send_controls(player)
 
 
     def remove_red_mushroom_boost(self, player: Player):
         print(f"Player {player.id} Red Mushroom boost ended.")
         player.kart.is_boosting = False
+        self.canbus.send_controls(player)
+
     # End Mushroom Logic--------------------------------------------------
 
     # Start Banana Logic--------------------------------------------------
@@ -113,6 +120,9 @@ class ItemManager:
     def on_banana_hit(self, hit_player: Player, banana: Item):
         print(f"Player {hit_player.id} slipped on a Banana!")
         hit_player.kart.is_force_stop = True
+        hit_player.kart.is_boosting = False
+        self.canbus.send_controls(hit_player)
+
         hit_player.kart.stun_countdown_in_ms = banana.stun_duration_in_ms
 
         self.remove_item(hit_player, banana)

@@ -38,10 +38,9 @@ public:
 
 
     void init();
+    ERROR_t readMessage(can_frame &frame);
     void sendMessage(int i);
-    void receiveMessage(int i);
-    void interrupt_receiveMessage();
-
+    void receiveMessage();
 };
 
 extern CanBus can;
