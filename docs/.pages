@@ -6,5 +6,24 @@ nav:
     - 📷 Raspberry Pi Camera: setup/raspicam
     - 🍓 Raspberry Pi: setup/raspberry
     - 🖥️ Chromium Kiosk: setup/kiosk
+- Code:
+    - 🤖 Game & Vision: 
+        - Frontend:
+            - Rendering Game: code/game_vision_module/frontend/game_rendering
+            - Communication with Backend: code/game_vision_module/frontend/backend_communication
+            - Debug Options: code/game_vision_module/frontend/debug_options
+        - Backend:
+            - Kart Detecting: code/game_vision_module/backend/kart_detecting
+            - Game Server: code/game_vision_module/backend/game_server
+            - State Management: code/game_vision_module/backend/state_management
+            - Canbus Communication: code/game_vision_module/backend/canbus_communication
+            - Audio Management: code/game_vision_module/backend/audio_management
+            - Game Logic: code/game_vision_module/backend/game_logic # Maybe split into multiple pages ( Lucas can decide :) )
+    # - 🚗 Kart: 
+    # - 🎮 Gateway:
 - Research:
     - 📷 Camera Calibration: research/camera-calibration
+- Construction:
+    - 🛠️ Building the Frame: construction/frame
+    - ⚙️ Canbus: construction/canbus
+    - 🚗 Kart: construction/kart
