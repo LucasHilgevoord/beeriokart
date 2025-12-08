@@ -3,7 +3,7 @@
 ## Overview
 For the beerio kart project detecting of karts was necessary. Color detection was used as we had control over the look of the kart. Using color has the following benefits: low computation cost, able to detect players seperately and low complexity. The `KartDetector` class uses a Kalman filter to smooth it's results allowing for good measurement error handling. 
 
-`Note: Using a LED to match the color to be detected is highly effective in improving detection results`
+`Tip: Using a LED to match the color to be detected is highly effective in improving detection results`
 <!-- TODO: Update after allowing multiple colors to detected -->
 ## Methods
 
@@ -20,13 +20,20 @@ Detects a list of karts in a camera frame.
 ---
 
 ### **Private**
+**`_create_kalman() -> cv2.KalmanFilter`**
 
-**`_kalman_update(center_point: Vector2D | None) -> Vector2D | None`**:
+Initializes a Kalman filter configured to track position (x, y) and velocity (vx, vy).
+
+- **Returns**:
+    - An OpenCV Kalman Filter object.
+
+**`_kalman_update(measurement: Vector2D | None, player_id: int) -> Vector2D | None`**:
 
 Calculates a smoothed value by applying a kalman filter. Reduces noise and acts as measurement error correction.
 
 - **Parameters**:
     - center_point: The raw detection point from the current frame or None when no detection is available.
+    - player_id: The id of the player.
 - **Returns**:
     - The filtered or predicted kart position as Vector2D, or None if the filter is not yet initialized. Responsible for predicting and correcting kart positions. Smooths noisy detections using a Kalman filter.
 ---
@@ -52,12 +59,13 @@ Extracts contours from the binary mask and selects the largest valid blob.
     - The center position (Vector2D) of the largest detected blob, or None if no valid blob is found.
 ---
 
-**`_is_valid_position(currentCenterPoint: Vector2D | None) -> bool`**:
+**`_is_valid_position(point: Vector2D | None, player_id: int) -> bool`**:
 
 Validates whether the new position is realistic compared to the previous one.
 
 - **Parameters**:
-    - currentCenterPoint: The updated kart center position to check.
+    - point: The updated kart center position to check.
+    - player_id: the id of the player.
 - **Returns**: 
     - True when the movement is within a reasonable range.
     - False if detection is missing or movement is unrealistically large.
