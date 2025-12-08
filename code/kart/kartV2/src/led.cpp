@@ -124,9 +124,9 @@ static esp_err_t rmt_new_led_strip_encoder(rmt_encoder_handle_t *ret_encoder) {
 
     uint32_t reset_ticks = WS2812_RESET_US * 10; // 10MHz clock
     led_encoder_ctx->reset_code = (rmt_symbol_word_t){
-        .duration0 = reset_ticks & 0x7FFF,
+        .duration0 = static_cast<uint16_t>(reset_ticks & 0x7FFF),
         .level0 = 0,
-        .duration1 = (reset_ticks >> 15) & 0x7FFF,
+        .duration1 = static_cast<uint16_t>((reset_ticks >> 15) & 0x7FFF),
         .level1 = 0,
     };
 

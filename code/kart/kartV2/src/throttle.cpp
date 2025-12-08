@@ -6,6 +6,10 @@ static const char *TAG = "TaskThrottle";
 QueueHandle_t throttle_queue = NULL;
 
 static uint16_t current_max_duty = THROTTLE_DEFAULT_MAX_DUTY;
+// Persistent flags
+static bool is_boost_active = false;
+static bool is_slow_mode_active = false;
+static bool is_force_stop_active = false;
 
 // Motor control state
 static motor_control_t motor_control = {
@@ -79,19 +83,54 @@ void throttle_init(void) {
              THROTTLE_AIN1_PIN, THROTTLE_AIN2_PIN, THROTTLE_EEP_PIN);
 }
 
-void throttle_set_boost(bool enable) {
-    static bool last_boost_state = false;
-    if (enable == last_boost_state) {
-        return;
+// Helper to apply precedence and update max duty
+static void update_throttle_limits(void) {
+    uint16_t new_max = THROTTLE_DEFAULT_MAX_DUTY;
+    if (is_boost_active) {
+        new_max = THROTTLE_BOOST_MAX_DUTY;
+    } else if (is_slow_mode_active) {
+        new_max = THROTTLE_SLOW_MODE_MAX_DUTY;
     }
-    last_boost_state = enable;
+    if (current_max_duty != new_max) {
+        current_max_duty = new_max;
+        // Recompute target so change is immediate
+        motor_control.target_duty = throttle_percent_to_duty(motor_control.target_throttle);
+    }
+}
 
+// Replace existing throttle_set_boost with persistent version
+void throttle_set_boost(bool enable) {
+    if (is_boost_active == enable) return;
+    is_boost_active = enable;
+    update_throttle_limits();
+    ESP_LOGI(TAG, "Boost %s", enable ? "ENABLED" : "DISABLED");
+}
+
+// Add/replace: persistent slow mode setter
+void throttle_set_slow_mode(bool enable) {
+    if (is_slow_mode_active == enable) return;
+    is_slow_mode_active = enable;
+    update_throttle_limits();
+    ESP_LOGI(TAG, "Slow mode %s", enable ? "ENABLED" : "DISABLED");
+}
+
+// Add/replace: persistent force stop setter
+void throttle_set_force_stop(bool enable) {
+    if (is_force_stop_active == enable) return;
+    is_force_stop_active = enable;
     if (enable) {
-        current_max_duty = THROTTLE_BOOST_MAX_DUTY;
-        ESP_LOGI(TAG, "Boost mode ENABLED (Max Duty: %d)", current_max_duty);
+        // Stop motor and fully disable DRV8833
+        throttle_set_motor_state(MOTOR_STATE_STOP, 0);
+        gpio_set_level((gpio_num_t)THROTTLE_EEP_PIN, 0); // driver sleep/off
+        motor_control.target_throttle = 0;
+        motor_control.target_duty = 0;
+        motor_control.target_state = MOTOR_STATE_STOP;
+        ESP_LOGI(TAG, "Force stop ENABLED: driver OFF");
     } else {
-        current_max_duty = THROTTLE_DEFAULT_MAX_DUTY;
-        ESP_LOGI(TAG, "Boost mode DISABLED (Max Duty: %d)", current_max_duty);
+        // Re-enable DRV8833 for normal operation
+        gpio_set_level((gpio_num_t)THROTTLE_EEP_PIN, 1);
+        vTaskDelay(pdMS_TO_TICKS(2)); // allow wakeup
+        ESP_LOGI(TAG, "Force stop DISABLED: driver ON");
     }
 }
 
@@ -172,6 +211,16 @@ motor_state_t throttle_determine_state(int16_t throttle_percent) {
 }
 
 void throttle_smooth_control(void) {
+    // Force stop overrides everything and keeps driver off
+    if (is_force_stop_active) {
+        // Ensure PWM is zero and driver is off
+        if (motor_control.current_state != MOTOR_STATE_STOP || motor_control.current_duty != 0) {
+            throttle_set_motor_state(MOTOR_STATE_STOP, 0);
+        }
+        gpio_set_level((gpio_num_t)THROTTLE_EEP_PIN, 0);
+        return;
+    }
+    
     static bool sleep_logged = false;
     static bool wake_logged = false;
     
