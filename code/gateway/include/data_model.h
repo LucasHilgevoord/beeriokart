@@ -36,6 +36,7 @@ struct receiveControls
     int playerId;
     bool forceStop;
     bool boostActive;
+    bool slow;
 };
 
 
