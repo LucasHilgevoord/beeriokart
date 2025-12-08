@@ -14,7 +14,8 @@ bool PS4Handler::hasChanged(const CarCommand &a, const CarCommand &b)
            a.throttle != b.throttle ||
            a.horn != b.horn ||
            a.boost != b.boost ||
-           a.force_stop != b.force_stop;
+           a.force_stop != b.force_stop ||
+           a.slow_mode != b.slow_mode;
 }
 
 void PS4Handler::onConnectedController(ControllerPtr ctl)

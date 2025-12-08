@@ -68,7 +68,7 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
         player[i].senderData.throttle = player[i].controllerData.throttle;
         player[i].senderData.horn = player[i].controllerData.horn;
         player[i].senderData.force_stop = player[i].canRecv.forceStop;
-        player[i].senderData.slow = player[i].canRecv.slow;
+        player[i].senderData.slow_mode = player[i].canRecv.slow;
 
         player[i].senderData.boost = player[i].canRecv.boostActive;
         
@@ -114,13 +114,14 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
         xSemaphoreGive(playerMutex);
     }
 
-        Serial.printf("P%d: Rotation=%f thr=%.2f horn=%d boost=%d, force=%d\n",
+        Serial.printf("P%d: Rotation=%f thr=%.2f horn=%d boost=%d, force=%d, slowed=%d\n",
                     player[i].senderData.playerId,
                     player[i].senderData.rotation,
                     player[i].senderData.throttle,
                     player[i].senderData.horn,
                     player[i].senderData.boost,
-                    player[i].senderData.force_stop);
+                    player[i].senderData.force_stop,
+                    player[i].senderData.slow_mode);
 
         if (peerIndex >= NetworkConfig::PEER_COUNT)
         {

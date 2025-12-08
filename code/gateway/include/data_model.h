@@ -19,10 +19,11 @@ struct CarCommand {
     bool horn;
     int playerId;
     bool force_stop;
+    bool slow_mode;
     uint8_t led_r;
     uint8_t led_g;
     uint8_t led_b;
-    bool slow;
+    
 };
 
 struct sendControls

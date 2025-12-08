@@ -19,7 +19,7 @@ receiveControls canRecv;
 sendControls canSender;
 Players player[NUM_PLAYERS];
 
-const size_t controllerToPeerMap[BP32_MAX_GAMEPADS] = {0};
+const size_t controllerToPeerMap[BP32_MAX_GAMEPADS] = {0, 1};
 
 
 
