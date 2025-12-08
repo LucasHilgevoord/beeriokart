@@ -147,7 +147,7 @@ void CanBus::receiveMessage()
                 xSemaphoreGive(playerMutex);
             }
 
-            printf("id: %d, forceStop: %d, boostActive: %d\n", controls.playerId, controls.forceStop, controls.boostActive);
+            printf("id: %d, forceStop: %d, boostActive: %d, is_slowed: %d\n", controls.playerId, controls.forceStop, controls.boostActive, controls.slow);
             break;
         }
 

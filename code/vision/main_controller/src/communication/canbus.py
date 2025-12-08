@@ -75,4 +75,4 @@ class CanBus:
         
 
     def send_controls(self, player: Player) -> bool:
-        return self.send(MessageType.CONTROLS, player.id, player.kart.is_force_stop, player.kart.is_boosting)
+        return self.send(MessageType.CONTROLS, player.id, player.kart.is_force_stop, player.kart.is_boosting, player.kart.is_slowed)
