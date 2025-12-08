@@ -9,6 +9,7 @@ from models.game_objects.itembox import Itembox
 from models.game_objects.player import Player
 from models.game_objects.track import Track
 from models.game_state import GameConfig
+from communication.canbus import CanBus
 from utils.types import Vector2D
 
 
@@ -18,6 +19,7 @@ class TrackProcessor:
         self.track = track
         self.item_manager = item_manager
         self.game_config = game_config
+        self.can_bus = CanBus()
 
         # Build checkpoint lines
         self.checkpoints: list[Checkpoint] = self.track.checkpoints
@@ -128,7 +130,8 @@ class TrackProcessor:
 
     def on_player_out_of_bounds(self, player: Player):
         # TODO: Not implemented yet
-        pass
+        player.kart.is_slowed = True
+        self.can_bus.send_controls(player)
 
 
     def on_item_collision(self, player: Player, item: Item):
