@@ -26,7 +26,7 @@ class CanBus:
 
         self.stop_event = threading.Event()
         self.start_event = threading.Event()
-        self.start_event.set()
+        self.start()
 
 
     def pause(self):
@@ -38,7 +38,7 @@ class CanBus:
         self.bus.shutdown()
 
 
-    def resume(self):
+    def start(self):
         self.start_event.set()
 
 

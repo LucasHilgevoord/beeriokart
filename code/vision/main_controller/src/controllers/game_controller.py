@@ -29,7 +29,7 @@ class GameController:
         self.server: GameServer | None = None
         self.audio: AudioController | None = None
         self.canbus = CanBus()
-        self.thread_canbus = None
+        self.canbus_thread = None
 
         self.state: State | None = None
         self.tranform_matrix = None
@@ -105,8 +105,8 @@ class GameController:
 
     async def run(self):
         self.switch_state(self.initialization_state)
-        self.thread_canbus = Thread(target=self.canbus.receive_message)
-        self.thread_canbus.start()
+        self.canbus_thread = Thread(target=self.canbus.receive_message)
+        self.canbus_thread.start()
         
         while True:
 
@@ -114,7 +114,7 @@ class GameController:
                 await self.state.update()
             time.sleep(0.01)
 
-    def stop_game_loop(self):
+    def stop(self):
         self.canbus.stop()
-        if self.thread_canbus:
-            self.thread_canbus.join()
+        if self.canbus_thread:
+            self.canbus_thread.join()
