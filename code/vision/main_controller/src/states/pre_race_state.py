@@ -9,7 +9,7 @@ class PreRaceState(State):
     async def _setup(self):
         for player in self.controller.game.players:
             player.kart.is_force_stop = True
-            # TODO: Send update through canbus
+            self.controller.canbus.send_controls(player)
 
         self.controller.audio.play_sound(AudioSounds.race_start, blocking=True)
         self.request_start_signal()

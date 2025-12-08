@@ -6,16 +6,15 @@
 #include "espnow_sender.h"
 
 static ControllerPtr controllers[BP32_MAX_GAMEPADS];
+CarCommand lastSentData[BP32_MAX_GAMEPADS];
 
-KartControllerData lastSentData[BP32_MAX_GAMEPADS];
-
-bool PS4Handler::hasChanged(const KartControllerData &a, const KartControllerData &b)
+bool PS4Handler::hasChanged(const CarCommand &a, const CarCommand &b)
 {
-    return a.joystick_x != b.joystick_x ||
-           a.joystick_y != b.joystick_y ||
+    return a.rotation != b.rotation ||
            a.throttle != b.throttle ||
            a.horn != b.horn ||
-           a.item != b.item;
+           a.boost != b.boost ||
+           a.force_stop != b.force_stop;
 }
 
 void PS4Handler::onConnectedController(ControllerPtr ctl)

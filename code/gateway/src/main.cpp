@@ -12,7 +12,7 @@ SemaphoreHandle_t playerMutex;
 
 bool UseCanbus = true;
 bool useSender = true;
-bool useReceiver = true;
+bool useReceiver = false;
 
 KartControllerData controllerData;
 receiveControls canRecv;
@@ -41,12 +41,13 @@ void TaskCanbusSend(void *pvParameters)
         for (size_t i = 0; i < NUM_PLAYERS; i++)
         {
             can.sendMessage(i);
-            vTaskDelay(10 / portTICK_PERIOD_MS);    
-        }
-        
+            vTaskDelay(10 / portTICK_PERIOD_MS);
+            can.receiveMessage();
 
+        }
     }
 }
+
 
 void TaskEspNow(void *pvParameters){
     while (true)
@@ -72,7 +73,8 @@ void setup()
 
     if (UseCanbus == true) {
         can.init();
-        xTaskCreatePinnedToCore(TaskCanbusSend, "Task Canbus", 4096, NULL, 5, NULL, 0);
+        xTaskCreatePinnedToCore(TaskCanbusSend, "Task Canbus Send", 4096, NULL, 5, NULL, 0);
+        // xTaskCreatePinnedToCore(TaskCanbusReceive, "Task Canbus Receive", 4096, NULL, 6, NULL, 0);
     }
 
 

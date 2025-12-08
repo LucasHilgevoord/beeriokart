@@ -14,7 +14,7 @@ class PS4Handler {
 
         // Init Bluepad32 + internal state
         void setup();
-        bool hasChanged(const KartControllerData &a, const KartControllerData &b);
+        bool hasChanged(const CarCommand &a, const CarCommand &b);
 
         static void onConnectedController(ControllerPtr ctl);
         static void onDisconnectedController(ControllerPtr ctl);
@@ -26,5 +26,5 @@ class PS4Handler {
 };
 
 extern PS4Handler ps4;
-extern KartControllerData lastSentData[BP32_MAX_GAMEPADS];
+extern CarCommand lastSentData[BP32_MAX_GAMEPADS];
 extern SemaphoreHandle_t playerMutex;

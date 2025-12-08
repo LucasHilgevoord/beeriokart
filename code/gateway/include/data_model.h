@@ -22,6 +22,7 @@ struct CarCommand {
     uint8_t led_r;
     uint8_t led_g;
     uint8_t led_b;
+    bool slow;
 };
 
 struct sendControls
@@ -43,9 +44,13 @@ struct Players
     KartControllerData controllerData;
     sendControls canSender;
     receiveControls canRecv;
+    CarCommand senderData;
 };
 
-
+enum MessageType {
+    CONNECT = 1,
+    CONTROLS = 2,
+};
 
 extern KartControllerData controllerData;
 extern Players player[NUM_PLAYERS];

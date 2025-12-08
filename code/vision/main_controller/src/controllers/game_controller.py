@@ -1,5 +1,6 @@
 import time
 from typing import List
+from communication.canbus import CanBus
 from controllers.track_processor import TrackProcessor
 from controllers.track_observer import TrackObserver
 from controllers.item_manager import ItemManager
@@ -25,6 +26,7 @@ class GameController:
         self.camera: CameraController | None = None
         self.server: GameServer | None = None
         self.audio: AudioController | None = None
+        self.canbus = CanBus()
 
         self.state: State | None = None
         self.tranform_matrix = None
@@ -37,7 +39,7 @@ class GameController:
 
         self.use_simulator = self.default_game_config.use_simulator
 
-        self.item_manager = ItemManager()
+        self.item_manager = ItemManager(self.canbus)
         self.track_processor = TrackProcessor()
         self.track_observer = TrackObserver()
         self.track_simulator = TrackSimulator()
@@ -101,6 +103,8 @@ class GameController:
     async def run(self):
         self.switch_state(self.initialization_state)
         while True:
+            self.canbus.receive_message()
+
             if self.state is not None:
                 await self.state.update()
             time.sleep(0.01)
