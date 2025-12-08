@@ -70,7 +70,6 @@ class SetupState(State):
         self._cornerDetector.detect_aruco_markers(self.controller)
         print("[SETUP] - Aruco markers detected.")
 
-
         
         # Create the track observer
         print("[SETUP] - Setting up Track Observer...")

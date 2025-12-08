@@ -1,8 +1,6 @@
 import asyncio
 from dataclasses import asdict
 import os
-from typing import List
-from models.game_objects.item import Item
 from image_processing.image_formatter import ImageFormatter
 from image_processing.kart_detector import KartDetector
 from image_processing.boundary_detector import BoundaryDetector
@@ -34,7 +32,7 @@ class RacingState(State):
             )
             self.controller.track_simulator.place_players_at_start()
         else:
-            self._kartDetector = KartDetector()
+            self._kartDetector = KartDetector(self.controller.default_game_config.color_ranges)
 
 
         svg_folder = os.path.join(self.controller.base_dir, "assets/tracks")
