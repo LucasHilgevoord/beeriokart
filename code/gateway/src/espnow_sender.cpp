@@ -68,7 +68,7 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
         player[i].senderData.throttle = player[i].controllerData.throttle;
         player[i].senderData.horn = player[i].controllerData.horn;
         player[i].senderData.force_stop = player[i].canRecv.forceStop;
-        player[i].senderData.slow_mode = player[i].canRecv.slow;
+        player[i].senderData.slow_mode = player[i].canRecv.slowMode;
 
         player[i].senderData.boost = player[i].canRecv.boostActive;
         

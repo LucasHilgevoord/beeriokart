@@ -131,7 +131,7 @@ void CanBus::receiveMessage()
                 .playerId = rx_frame.data[1],
                 .forceStop = rx_frame.data[2],
                 .boostActive = rx_frame.data[3],
-                .slow = rx_frame.data[4]
+                .slowMode = rx_frame.data[4]
             };
 
             int idx = controls.playerId;

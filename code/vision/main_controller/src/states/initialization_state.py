@@ -17,46 +17,6 @@ class InitializationState(State):
     def on_enter(self):
         print("[Initialization] - Starting system initialization...")
 
-        # Initialize CanBus
-        if self.controller.canbus.connect():
-            print("CanBus connected.")
-        else:
-            print("Failed to connect CanBus.")
-            return
-
-        kart: Kart = Kart(id=0, is_force_stop=False, is_boosting= False)
-        player: Player = Player(id=0, kart=kart)
-        self.controller.canbus.send_controls(player=player)
-        time.sleep(5)
-
-        while True:
-            kart.is_force_stop = True
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-            kart.is_force_stop = False
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-            kart.is_boosting = True
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-            kart.is_boosting = False
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-            kart.is_slowed = True
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-            kart.is_slowed = False
-            self.controller.canbus.send_controls(player=player)
-            time.sleep(5)
-
-
-        return
-
         # Initialize the Camera
         res =  self.controller.default_game_config.projector_resolution
         self.controller.camera = CameraController(resolution=(res.width, res.height))

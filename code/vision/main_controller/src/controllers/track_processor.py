@@ -128,9 +128,8 @@ class TrackProcessor:
         pass
 
 
-    def on_player_out_of_bounds(self, player: Player):
-        # TODO: Not implemented yet
-        player.kart.is_slowed = True
+    def on_player_out_of_bounds(self, player: Player, out_of_bounds: bool):
+        player.kart.is_slowed = out_of_bounds
         self.can_bus.send_controls(player)
 
 

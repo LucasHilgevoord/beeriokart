@@ -6,6 +6,7 @@ from models.game_objects.item import Item
 from image_processing.image_formatter import ImageFormatter
 from image_processing.kart_detector import KartDetector
 from image_processing.boundary_detector import BoundaryDetector
+
 from utils.constants import KnownClients, ServerMessages
 from states.state import State
 import time
@@ -110,15 +111,21 @@ class RacingState(State):
                 for kart in karts:
                     if kart.position is None:
                         continue
+                    
+                    previous_out_of_bound = kart.is_out_of_boundss
+
                     kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
                         kart.position
                     )
-                
+
                     for player in self.controller.game.players:
                         if player.kart.id == kart.id:
                             player.kart = kart
+
+                            if kart.is_out_of_bounds != previous_out_of_bound:
+                                self.controller.track_processor.on_player_out_of_bounds(player, kart.is_out_of_bounds)
+                    
                             break
-                        
 
                 await self.controller.server.send_message_to_client(
                     KnownClients.Frontend,
