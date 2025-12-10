@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import List
-from utils.types import ProjectorResolution
+from utils.types import ColorRange, ProjectorResolution
 from models.game_objects.player import Player
 from models.game_objects.track import Track
 
@@ -25,3 +25,4 @@ class GameConfig:
     use_simulator: bool
     default_player_count: int
     default_simulation_player_count: int
+    color_ranges: List[ColorRange]

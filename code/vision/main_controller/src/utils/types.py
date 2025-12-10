@@ -49,3 +49,10 @@ class CanBusSendMessage:
 class CanBusRecvMessage:
     player_id: int
     item_btn: bool
+
+@dataclass 
+class ColorRange:
+    player_id: int
+    color: str
+    lower: list[int]
+    upper: list[int]
