@@ -34,7 +34,7 @@ void EspnowReceiver::printReceived() {
         Serial.print(" Throttle: "); Serial.print(receiver.receivedData.throttle);
         Serial.print(" Horn: "); Serial.print(receiver.receivedData.horn);
         Serial.print(" Item: "); Serial.print(receiver.receivedData.boost);
-        Serial.print(" ID: "); Serial.print(receiver.receivedData.playerId);
-        Serial.print(" ForceStop "); Serial.print(receiver.receivedData.force_stop);
+        Serial.print(" ID: "); Serial.print(receiver.receivedData.player_id);
+        Serial.print(" force_stop "); Serial.print(receiver.receivedData.force_stop);
         Serial.println();
 }

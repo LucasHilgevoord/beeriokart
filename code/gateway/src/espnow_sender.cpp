@@ -56,7 +56,7 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
 
         float magnitude = sqrt(player[i].controllerData.joystick_x * player[i].controllerData.joystick_x + player[i].controllerData.joystick_y * player[i].controllerData.joystick_y);
 
-        player[i].senderData.playerId = player[i].controllerData.playerId;
+        player[i].senderData.player_id = player[i].controllerData.player_id;
         float rotation = player[i].controllerData.joystick_x * magnitude;
         player[i].senderData.rotation = roundf(rotation * 100) / 100;
 
@@ -67,10 +67,10 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
 
         player[i].senderData.throttle = player[i].controllerData.throttle;
         player[i].senderData.horn = player[i].controllerData.horn;
-        player[i].senderData.force_stop = player[i].canRecv.forceStop;
-        player[i].senderData.slow_mode = player[i].canRecv.slowMode;
+        player[i].senderData.force_stop = player[i].canRecv.force_stop;
+        player[i].senderData.slow_mode = player[i].canRecv.slow_mode;
 
-        player[i].senderData.boost = player[i].canRecv.boostActive;
+        player[i].senderData.boost = player[i].canRecv.boost_active;
         
         if (!ps4.hasChanged(player[i].senderData, lastSentData[i]))
         {
@@ -115,7 +115,7 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
     }
 
         Serial.printf("P%d: Rotation=%f thr=%.2f horn=%d boost=%d, force=%d, slowed=%d\n",
-                    player[i].senderData.playerId,
+                    player[i].senderData.player_id,
                     player[i].senderData.rotation,
                     player[i].senderData.throttle,
                     player[i].senderData.horn,

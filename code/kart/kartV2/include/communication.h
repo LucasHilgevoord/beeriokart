@@ -19,7 +19,7 @@ typedef struct {
     float throttle;    // Throttle value
     bool boost;        // Boost activation status
     bool horn;         // Horn activation status
-    int playerId;      // ID of the player sending the command
+    int player_id;      // ID of the player sending the command
     bool force_stop;   // Emergency stop flag
     bool slow_mode;   // Slow mode activation status
     uint8_t led_r;     // LED red channel (0-255)

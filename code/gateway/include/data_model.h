@@ -8,7 +8,7 @@ struct KartControllerData {
     float joystick_y;
     float throttle;
     bool horn;
-    int playerId;
+    int player_id;
     bool item;
 };
 
@@ -17,7 +17,7 @@ struct CarCommand {
     float throttle;
     bool boost;
     bool horn;
-    int playerId;
+    int player_id;
     bool force_stop;
     bool slow_mode;
     uint8_t led_r;
@@ -28,16 +28,16 @@ struct CarCommand {
 
 struct sendControls
 {
-    int playerId;
+    int player_id;
     bool itemBtn;
 };
 
 struct receiveControls
 {
-    int playerId;
-    bool forceStop;
-    bool boostActive;
-    bool slowMode;
+    int player_id;
+    bool force_stop;
+    bool boost_active;
+    bool slow_mode;
 };
 
 

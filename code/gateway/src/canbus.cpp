@@ -50,7 +50,7 @@ void CanBus::sendMessage(int i)
 
     if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
     {
-        player[i].canSender.playerId = player[i].controllerData.playerId;
+        player[i].canSender.player_id = player[i].controllerData.player_id;
         player[i].canSender.itemBtn = player[i].controllerData.item;
         currentBtn = player[i].canSender.itemBtn;
 
@@ -128,13 +128,13 @@ void CanBus::receiveMessage()
             }
 
             receiveControls controls{
-                .playerId = rx_frame.data[1],
-                .forceStop = rx_frame.data[2],
-                .boostActive = rx_frame.data[3],
-                .slowMode = rx_frame.data[4]
+                .player_id = rx_frame.data[1],
+                .force_stop = rx_frame.data[2],
+                .boost_active = rx_frame.data[3],
+                .slow_mode = rx_frame.data[4]
             };
 
-            int idx = controls.playerId;
+            int idx = controls.player_id;
             if (idx < 0 || idx >= NUM_PLAYERS)
             {
                 printf("Invalid player id in CONTROLS: %d\n", idx);
@@ -147,7 +147,7 @@ void CanBus::receiveMessage()
                 xSemaphoreGive(playerMutex);
             }
 
-            printf("id: %d, forceStop: %d, boostActive: %d, is_slowed: %d\n", controls.playerId, controls.forceStop, controls.boostActive, controls.slow);
+            printf("id: %d, force_stop: %d, boost_active: %d, is_slowed: %d\n", controls.player_id, controls.force_stop, controls.boost_active, controls.slow_mode);
             break;
         }
 
