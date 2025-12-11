@@ -59,7 +59,7 @@ struct KartControllerData {
     +joystick_y: float
     +throttle: float
     +horn: bool
-    +playerId: int
+    +player_id: int
     +item: bool
 }
 
@@ -68,19 +68,19 @@ struct CarCommand {
     +throttle: float
     +boost: bool
     +horn: bool
-    +playerId: int
+    +player_id: int
     +force_stop: bool
 }
 
 struct sendControls {
-    +playerId: int
+    +player_id: int
     +itemBtn: bool
 }
 
 struct receiveControls {
-    +playerId: int
-    +forceStop: bool
-    +boostActive: bool
+    +player_id: int
+    +force_stop: bool
+    +boost_active: bool
 }
 
 struct Players

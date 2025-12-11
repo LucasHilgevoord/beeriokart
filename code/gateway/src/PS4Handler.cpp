@@ -112,7 +112,7 @@ void PS4Handler::update()
             player[i].controllerData.joystick_y = joy_y;
             player[i].controllerData.throttle = throttle;
             player[i].controllerData.horn = horn;
-            player[i].controllerData.playerId = i;
+            player[i].controllerData.player_id = i;
             player[i].controllerData.item = item;
             xSemaphoreGive(playerMutex);
         }
