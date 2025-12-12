@@ -97,14 +97,12 @@ class GameController:
             self.state.on_exit()
 
         self.state = new_state
-        if (self.state is not None):
+        if self.state is not None:
             self.state.on_enter()
 
     async def run(self):
         self.switch_state(self.initialization_state)
         while True:
-            self.canbus.receive_message()
-
             if self.state is not None:
                 await self.state.update()
             time.sleep(0.01)
