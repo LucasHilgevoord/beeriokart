@@ -99,7 +99,7 @@ export class DebugHelper {
                     x: Math.random() * this.debugState.projectorResolution.width,
                     y: Math.random() * this.debugState.projectorResolution.height
                 },
-                caster_id: 1
+                casterId: 1
             },
             {
                 id: 2,
@@ -108,7 +108,7 @@ export class DebugHelper {
                     x: Math.random() * this.debugState.projectorResolution.width,
                     y: Math.random() * this.debugState.projectorResolution.height
                 },
-                caster_id: 2
+                casterId: 2
             },
             {
                 id: 3,
@@ -117,7 +117,7 @@ export class DebugHelper {
                     x: Math.random() * this.debugState.projectorResolution.width,
                     y: Math.random() * this.debugState.projectorResolution.height
                 },
-                caster_id: 2
+                casterId: 2
             },
             {
                 id: 4,
@@ -126,7 +126,7 @@ export class DebugHelper {
                     x: Math.random() * this.debugState.projectorResolution.width,
                     y: Math.random() * this.debugState.projectorResolution.height
                 },
-                caster_id: 2
+                casterId: 2
             }
         ];
 

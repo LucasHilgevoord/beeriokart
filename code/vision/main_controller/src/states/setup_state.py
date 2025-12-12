@@ -15,7 +15,6 @@ class SetupState(State):
         self._cornerDetector = CornerDetector()
 
     async def _setup(self):
-
         print("[SETUP] - Starting input requests..")
         config = self.controller.default_game_config
         use_default = config.use_default_setup
