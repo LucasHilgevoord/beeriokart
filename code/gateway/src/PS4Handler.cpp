@@ -4,6 +4,7 @@
 #include <Bluepad32.h>
 #include "data_model.h"
 #include "espnow_sender.h"
+#include "config.h"
 
 static ControllerPtr controllers[BP32_MAX_GAMEPADS];
 CarCommand lastSentData[BP32_MAX_GAMEPADS];
@@ -28,19 +29,9 @@ void PS4Handler::onConnectedController(ControllerPtr ctl)
             controllers[i] = ctl;
             Serial.printf("Assigned to slot %d\n", i);
             
-            switch(i) {
-                case 0: // Player 1 - Green
-                    ctl->setColorLED(0, 255, 0);
-                    break;
-                case 1: // Player 2 - Blue
-                    ctl->setColorLED(0, 0, 255);
-                    break;
-                case 2: // Player 3 - Purple
-                    ctl->setColorLED(128, 0, 128);
-                    break;
-                case 3: // Player 4 - Orange
-                    ctl->setColorLED(255, 165, 0);
-                    break;
+            // Set LED color from config
+            if (i < 4) {
+                ctl->setColorLED(PLAYER_COLORS[i].r, PLAYER_COLORS[i].g, PLAYER_COLORS[i].b);
             }
             
             break;
