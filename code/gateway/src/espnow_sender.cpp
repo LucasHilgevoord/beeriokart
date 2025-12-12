@@ -94,13 +94,13 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const KartControll
         
         // Set LED color based on player ID from config
         if (i < 4) {
-            senderData.led_r = PLAYER_COLORS[i].r;
-            senderData.led_g = PLAYER_COLORS[i].g;
-            senderData.led_b = PLAYER_COLORS[i].b;
+            player[i].senderData.led_r = PLAYER_COLORS[i].r;
+            player[i].senderData.led_g = PLAYER_COLORS[i].g;
+            player[i].senderData.led_b = PLAYER_COLORS[i].b;
         } else {
-            senderData.led_r = 255;
-            senderData.led_g = 255;
-            senderData.led_b = 255;
+            player[i].senderData.led_r = 255;
+            player[i].senderData.led_g = 255;
+            player[i].senderData.led_b = 255;
         }
 
         xSemaphoreGive(playerMutex);

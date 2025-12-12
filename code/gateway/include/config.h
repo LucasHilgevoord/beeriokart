@@ -19,7 +19,7 @@ const PlayerColor PLAYER_COLORS[] = {
 };
 
 const uint8_t PEER_MAC_ADDRESSES[][6] = {
-    {0xD0, 0xCF, 0x13, 0x09, 0x62, 0xDC}  // Peer 1
+    {0xF0, 0xF5, 0xBD, 0x6E, 0x4F, 0xDC}  // Peer 1
 };
 
 const size_t NUM_PEERS = sizeof(PEER_MAC_ADDRESSES) / sizeof(PEER_MAC_ADDRESSES[0]);
