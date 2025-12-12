@@ -47,8 +47,5 @@ class InitializationState(State):
     def on_exit(self):
         print("[State] - Exiting initialization state")
 
-    def handle(self, message, data):
-        print("Handle not implemented in state")
-
     async def update(self):
         pass
