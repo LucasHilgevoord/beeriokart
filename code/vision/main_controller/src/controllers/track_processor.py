@@ -13,18 +13,22 @@ from utils.types import Vector2D
 
 
 class TrackProcessor:
-    def setup(self, players: list[Player], track: Track, item_manager: ItemManager, game_config: GameConfig):
+    def setup(self, players: list[Player], 
+              track: Track, 
+              item_manager: ItemManager, 
+              max_items_in_inventory: int,
+              lap_count: int):
         self.players = players
         self.track = track
         self.item_manager = item_manager
-        self.game_config = game_config
+        self.max_items_in_inventory = max_items_in_inventory
+        self.lap_count = lap_count
 
         # Build checkpoint lines
         self.checkpoints: list[Checkpoint] = self.track.checkpoints
         self._build_checkpoints()
 
         self._scheduled_itembox_respawns: dict[int, float] = {}
-        
         self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
 
     def update(self, delta_time: float):
@@ -87,7 +91,7 @@ class TrackProcessor:
         itembox.is_active = False
 
         # Give the player a random item if they have space
-        if len(player.item_inventory) < self.game_config.max_items_in_inventory:
+        if len(player.item_inventory) < self.max_items_in_inventory:
             self.item_manager.give_random_item(player)
 
         # Scedule a respawn
@@ -101,7 +105,7 @@ class TrackProcessor:
         """ Handle player crossing a checkpoint """
         player.current_checkpoint_index = checkpoint_id
         if checkpoint_id == 0:
-            player.current_lap += 1
+            self._on_player_crossed_finish_line(player)
         # print(f"Player {player.id} crossed checkpoint {checkpoint_id}, lap {player.current_lap}")
 
 
@@ -121,9 +125,12 @@ class TrackProcessor:
                 del self._scheduled_itembox_respawns[box_id]
         
 
-    def on_player_crossed_finish_line(self, player: Player):
-        # TODO: Not implemented yet
-        pass
+    def _on_player_crossed_finish_line(self, player: Player):
+        if (player.current_lap + 1) >= self.lap_count:
+            print(f"Player {player.id } finished the race!")
+        else:
+            player.current_lap += 1
+            print(f"Player {player.id} started lap {player.current_lap}")
 
 
     def on_player_out_of_bounds(self, player: Player):

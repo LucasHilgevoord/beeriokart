@@ -51,7 +51,8 @@ class SetupState(State):
             players=self.controller.game.players,
             track=setup.track,
             item_manager=self.controller.item_manager,
-            game_config=self.controller.default_game_config
+            max_items_in_inventory=self.controller.default_game_config.max_items_in_inventory,
+            lap_count=setup.lap_count
         )
 
         print(setup)
@@ -68,7 +69,6 @@ class SetupState(State):
         print("[SETUP] - Detecting Aruco markers for kart positions...")
         self._cornerDetector.detect_aruco_markers(self.controller)
         print("[SETUP] - Aruco markers detected.")
-
         
         # Create the track observer
         print("[SETUP] - Setting up Track Observer...")

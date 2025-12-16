@@ -108,10 +108,7 @@ class RacingState(State):
                 for kart in karts:
                     if kart.position is None:
                         continue
-                    kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
-                        kart.position
-                    )
-                
+                    kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(kart.position)
                     for player in self.controller.game.players:
                         if player.kart.id == kart.id:
                             player.kart = kart
