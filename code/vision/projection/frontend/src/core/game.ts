@@ -8,6 +8,7 @@ import { DebugHelper } from '../helpers/debugHelper';
 import { GameUpdate } from '../models/game_updates/gameUpdate';
 import { GameState } from '../models/gameState';
 import { Countdown } from '../components/ui/countdown';
+import { Finish } from '../components/ui/finish';
 
 export class Game {
     public readonly app: Application;
@@ -20,6 +21,7 @@ export class Game {
     private countdown?: Countdown;
     private cornerMarkers: CornerMarkers | null = null;
     private debugHelper?: DebugHelper;
+    private finishUI?: Finish;
 
     /// Listeners
     private onGameSetupFetched?: any;
@@ -102,6 +104,8 @@ export class Game {
             console.log("All players finished the race!");
             this.onPlayerFinished?.unsubscribe();
             this.onAllPlayersFinished?.unsubscribe();
+            
+            this.ShowFinishUI();
         });
     }
 
@@ -258,6 +262,7 @@ export class Game {
             display: 'block',
         });
     }
+    
     public SetPlayerFinished(playerId: number) {
         console.log(`Player ${playerId} has finished the race!`);
 
@@ -268,5 +273,16 @@ export class Game {
             playerCard.isFinished = true;
             playerCard.drawFinishedIcon();
         }
+    }
+
+    public ShowFinishUI() {
+        console.log("Showing finish UI...");
+        if (!this.finishUI) {
+            const centerX = this.app.renderer.width / 2;
+            const centerY = this.app.renderer.height / 2;
+            this.finishUI = new Finish({ x: centerX, y: centerY });
+            this.app.stage.addChild(this.finishUI.gfx);
+        }
+        this.finishUI.showFinish();
     }
 }

@@ -203,11 +203,8 @@ export class DebugHelper {
                     Bus.fire(Events.onGameDataUpdated, this.generateRandomUpdate());
                     break;
                 case config.controlsKeys.finishPlayer:
-                    this.finishedPlayers = !this.finishedPlayers;
-
                     if (this.finishedPlayers) {
                         for (const player of Object.values(this.debugState.players)) {
-                            // Reset card
                             player.currentLap = 0;
                             this.game.objectService.playerCardFactory.get(player.id)?.resetCard();
                         }
@@ -215,11 +212,12 @@ export class DebugHelper {
                         for (const player of Object.values(this.debugState.players)) {
                             player.currentLap = this.debugState.lapCount;
                             this.game.SetPlayerFinished(player.id);
-                            Bus.fire(Events.onPlayerFinished, player.id);
                         }
-
-                        Bus.fire(Events.onAllPlayersFinished);
+                        
+                        console.log("sending all players finished");
+                        this.game.ShowFinishUI();
                     }
+                    this.finishedPlayers = !this.finishedPlayers;
                     break;
             }
         });
