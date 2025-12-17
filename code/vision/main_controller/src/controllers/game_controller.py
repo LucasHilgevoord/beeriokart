@@ -1,4 +1,5 @@
 import time
+from threading import Thread
 from typing import List
 from communication.canbus import CanBus
 from controllers.track_processor import TrackProcessor
@@ -19,6 +20,8 @@ from models.game_state import GameConfig, GameState
 from states.end_state import EndState
 from states.initialization_state import InitializationState
 from states.setup_state import SetupState
+from utils.types import CanBusRecvMessage
+from queue import Empty, Queue
 
 class GameController:
     def __init__(self, base_dir):
@@ -27,6 +30,8 @@ class GameController:
         self.server: GameServer | None = None
         self.audio: AudioController | None = None
         self.canbus = CanBus()
+        self.canbus_thread = None
+        self.q = Queue()
 
         self.state: State | None = None
         self.tranform_matrix = None
@@ -100,9 +105,38 @@ class GameController:
         if self.state is not None:
             self.state.on_enter()
 
+
+    def compute_canbus_received(self):
+        try:
+            player_id, item_btn = self.q.get(timeout=0.01)
+        except Empty:
+            return
+        
+        print("Received canbus message player: ", player_id, "Itembtn: ", item_btn)
+
+        if player_id > 3 or player_id < 0:
+            print(f"Received invalid player id from canbus: {player_id}")
+            return
+
+        # Get the single player with the matching id
+        print("Received canbus message player: ", player_id, "Itembtn: ", item_btn)
+        player = next((p for p in self.game.players if p.id == player_id), None)
+        if player:
+            player.item_button_pressed = item_btn
+
+
     async def run(self):
         self.switch_state(self.initialization_state)
+        self.canbus_thread = Thread(target=self.canbus.receive_message, args=(self.q,))
+        self.canbus_thread.start()
+        
         while True:
             if self.state is not None:
                 await self.state.update()
             time.sleep(0.01)
+
+
+    def stop(self):
+        self.canbus.stop()
+        if self.canbus_thread:
+            self.canbus_thread.join()

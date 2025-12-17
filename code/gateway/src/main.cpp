@@ -9,20 +9,14 @@
 #include "freertos/semphr.h"
 
 SemaphoreHandle_t playerMutex;
-
 bool UseCanbus = true;
 bool useSender = true;
 bool useReceiver = false;
 
-KartControllerData controllerData;
+PS4ControllerData controllerData;
 receiveControls canRecv;
 sendControls canSender;
-Players player[NUM_PLAYERS];
-
-const size_t controllerToPeerMap[BP32_MAX_GAMEPADS] = {0};
-
-
-
+Players player[MAX_PLAYERS];
 PS4Handler ps4;
 
 void TaskPS4(void *pvParameters)
@@ -34,11 +28,12 @@ void TaskPS4(void *pvParameters)
     }
 }
 
+
 void TaskCanbusSend(void *pvParameters)
 {
     while (true)
     {
-        for (size_t i = 0; i < NUM_PLAYERS; i++)
+        for (size_t i = 0; i < MAX_PLAYERS; i++)
         {
             can.sendMessage(i);
             vTaskDelay(10 / portTICK_PERIOD_MS);
@@ -52,15 +47,14 @@ void TaskCanbusSend(void *pvParameters)
 void TaskEspNow(void *pvParameters){
     while (true)
     {
-        for (size_t i = 0; i < NUM_PLAYERS; i++)
+        for (size_t i = 0; i < MAX_PLAYERS; i++)
         {
-            size_t peerIndex = controllerToPeerMap[i];
+            if (NUM_PEERS <= i)
+                break;
 
-            sender.sendControllerDataToPeer(peerIndex, player[i].controllerData, i);
+            sender.sendControllerDataToPeer(i, player[i].controllerData, i);
             vTaskDelay(10 / portTICK_PERIOD_MS);  
         }
-        
-  
     }
 }
 
@@ -70,40 +64,36 @@ void setup()
     delay(1000);
 
     playerMutex = xSemaphoreCreateMutex();
-
     if (UseCanbus == true) {
         can.init();
         xTaskCreatePinnedToCore(TaskCanbusSend, "Task Canbus Send", 4096, NULL, 5, NULL, 0);
-        // xTaskCreatePinnedToCore(TaskCanbusReceive, "Task Canbus Receive", 4096, NULL, 6, NULL, 0);
+        Serial.println("CAN bus initialized");
     }
 
-
-    Serial.println("ESP32 PS4 to ESP-NOW");
-
-    if (useReceiver == true) {
-        // This is only used for debug purposes
-        receiver.setup();
-
-    }
-
+    // DEBUG
+    if (useReceiver == true) { receiver.setup();}
     if (useSender == true) {
         sender.setup();
         ps4.setup();
 
-        xTaskCreatePinnedToCore(TaskPS4, "Task PS4", 4096, NULL, 1, NULL, 1);
-        xTaskCreatePinnedToCore(TaskEspNow, "Task ESPNow", 4096, NULL, 10, NULL, 1);
-    }
+        if (NUM_PEERS < MAX_PLAYERS) {
+            Serial.println("Warning: Not enough peers for max players");
+        }
 
+        xTaskCreatePinnedToCore(TaskPS4, "Task PS4", 4096, NULL, 1, NULL, 1);
+        Serial.println("PS4 handler initialized");
+
+        xTaskCreatePinnedToCore(TaskEspNow, "Task ESPNow", 4096, NULL, 10, NULL, 1);
+        Serial.println("ESP-NOW handler initialized");
+    }
 }
 
 void loop()
 {
-        //
-        //This loop is only used for debug purposes
-        //
-        if (receiver.hasReceived == true) {
-            receiver.hasReceived = false; 
-            receiver.printReceived();
-        }
-        delay(10);
+    // DEBUG
+    if (receiver.hasReceived == true) {
+        receiver.hasReceived = false; 
+        receiver.printReceived();
+    }
+    delay(10);
 }

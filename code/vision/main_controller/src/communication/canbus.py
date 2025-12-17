@@ -1,14 +1,17 @@
 import time
 import can
 import struct
-
+import threading
 from models.game_objects.player import Player
 from utils.types import CanBusSendMessage, CanBusRecvMessage
 from enum import IntEnum
+from queue import Queue
+
 
 ## documents used in this file: 
 ##  https://python-can.readthedocs.io/en/stable/index.html
 ##  https://docs.python.org/3/library/struct.html
+##  https://docs.python.org/3/library/threading.html#threading.Event.wait
 
 
 class MessageType(IntEnum):
@@ -17,11 +20,40 @@ class MessageType(IntEnum):
 
 
 class CanBus:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            with cls._lock:
+                if not cls._instance:
+                    cls._instance = super(CanBus, cls).__new__(cls)
+        return cls._instance
+
     def __init__(self):
-        self.bus = can.interface.Bus(interface='socketcan', channel='can0', bitrate=500000)
+        self.bus = can.ThreadSafeBus(interface='socketcan', channel='can0')
         self.send_fmt = '<i??'
         self.recv_fmt = '<i?'
         self.last_timestamp = None
+
+        self.stop_event = threading.Event()
+        self.start_event = threading.Event()
+        self.start()
+        self.last_recv_state = {}
+
+
+    def pause(self):
+        self.start_event.clear()
+
+
+    def stop(self):
+        self.stop_event.set()
+        self.bus.shutdown()
+
+
+    def start(self):
+        self.start_event.set()
+
 
 
     def connect(self) -> bool:
@@ -35,21 +67,26 @@ class CanBus:
         return True
     
 
-    def receive_message(self):
+    def receive_message(self, q: Queue):
         #TODO: This should be expanded so it can handle different message types
-        received_msg = self.bus.recv()
-        msg = CanBusRecvMessage(player_id=None, item_btn=None)
+        while not self.stop_event.is_set():
+            if not self.start_event.is_set():
+                time.sleep(0.1)
+                continue
 
-        if not received_msg:
-            return None
+            received_msg = self.bus.recv(timeout=0.1)  # set a small timeout
+            if not received_msg:
+                continue
 
-        self.recv_len = struct.calcsize(self.recv_fmt)
-        msg.player_id, msg.item_btn = struct.unpack(self.recv_fmt, received_msg.data[:self.recv_len])
+            self.recv_len = struct.calcsize(self.recv_fmt)
+            player_id, item_btn = struct.unpack(self.recv_fmt, received_msg.data[:self.recv_len])
 
-        # TODO: Add handling for when the player presses the item_button, that it triggers the item use
-
-        print(f"playerid: {msg.player_id}, ItemBtn: {msg.item_btn}")
-        return msg
+            # Only process if the state changed
+            if self.last_recv_state.get(player_id) != item_btn:
+                self.last_recv_state[player_id] = item_btn
+                # TODO: CHANGE THIS TO A DATA TYPE?
+                q.put((player_id, item_btn))
+                print(f"playerid: {player_id}, ItemBtn: {item_btn}")
 
 
     def send(self, msg_type: MessageType, *values) -> bool:
@@ -75,4 +112,4 @@ class CanBus:
         
 
     def send_controls(self, player: Player) -> bool:
-        return self.send(MessageType.CONTROLS, player.id, player.kart.is_force_stop, player.kart.is_boosting)
+        return self.send(MessageType.CONTROLS, player.id, player.kart.is_force_stop, player.kart.is_boosting, player.kart.is_slowed)

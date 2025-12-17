@@ -30,7 +30,7 @@ class CanBus {
 private:
     bool SPI_Init(void);
     bool currentBtn;
-    bool lastBtnState[NUM_PLAYERS] = {false};
+    bool lastBtnState[MAX_PLAYERS] = {false};
 
 
 public:

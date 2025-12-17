@@ -10,6 +10,7 @@ class GameState:
     track: Track | None = None
     lap_count: int | None = None
     players: List[Player] | None = None
+    
 
 @dataclass
 class GameConfig:

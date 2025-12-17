@@ -3,6 +3,16 @@ import time
 import pygame
 
 class AudioController:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            with cls._lock:
+                if not cls._instance:
+                    cls._instance = super(AudioController, cls).__new__(cls)
+        return cls._instance
+
     def __init__(self, enabled: bool):
         self.audio_available = True
         if enabled: 

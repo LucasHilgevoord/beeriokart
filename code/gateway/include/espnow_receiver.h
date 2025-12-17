@@ -12,10 +12,8 @@ public:
     void setup();
     void onDataReceived(const void* data, size_t len);
     bool hasReceived;
-    CarCommand receivedData;
+    KartCommand receivedData;
     void printReceived();
-
-
 };
 
 extern EspnowReceiver receiver;
