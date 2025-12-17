@@ -8,12 +8,14 @@ import cv2
 from models.game_objects.kart import Kart
 from communication.game_server import GameServer
 class KartDetector:
-    def __init__(self, color_ranges: List[ColorRange] = None):
+    def __init__(self, player_count: int, color_ranges: List[ColorRange] = None):
         if color_ranges is None or len(color_ranges) == 0:
             raise ValueError("color_ranges must be provided for KartDetector initialization")
-        
-        self.color_ranges = color_ranges
-        
+        print("PLAYER COUNT: ", player_count)
+        self.player_count = 1
+        self.color_ranges = color_ranges[:player_count]
+
+        print(self.color_ranges)
         self.kalman_filters: dict[int, cv2.KalmanFilter] = {}
         self.last_positions: dict[int, Vector2D] = {}
 
@@ -29,6 +31,11 @@ class KartDetector:
 
         for color_range in self.color_ranges:
             mask = self._detect_color(frame, np.array(color_range.upper), np.array(color_range.lower))
+            
+            # To see individual color masks for debugging
+            # if color_range.player_id is 0: 
+            #     self._stream.push_frame(mask)
+                
             center_point = self._detect_biggest_blob(mask)
             filtered = self._kalman_update(center_point, color_range.player_id)
 

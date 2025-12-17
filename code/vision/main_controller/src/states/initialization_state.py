@@ -5,6 +5,11 @@ from utils.constants import AudioMusic, AudioSounds, KnownClients
 from communication.game_server import GameServer
 from controllers.audio_controller import AudioController
 
+# Testing imports
+from models.game_objects.kart import Kart
+from models.game_objects.player import Player
+
+
 class InitializationState(State):
     def __init__(self, controller):
         super().__init__(controller)

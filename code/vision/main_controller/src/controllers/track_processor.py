@@ -9,6 +9,7 @@ from models.game_objects.itembox import Itembox
 from models.game_objects.player import Player
 from models.game_objects.track import Track
 from models.game_state import GameConfig
+from communication.canbus import CanBus
 from utils.types import Vector2D
 
 
@@ -23,6 +24,7 @@ class TrackProcessor:
         self.item_manager = item_manager
         self.max_items_in_inventory = max_items_in_inventory
         self.lap_count = lap_count
+        self.can_bus = CanBus()
 
         # Build checkpoint lines
         self.checkpoints: list[Checkpoint] = self.track.checkpoints
@@ -30,6 +32,7 @@ class TrackProcessor:
 
         self._scheduled_itembox_respawns: dict[int, float] = {}
         self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
+        
 
     def update(self, delta_time: float):
         self._check_itembox_respawns()
@@ -44,6 +47,7 @@ class TrackProcessor:
                 if player.kart.stun_countdown_in_ms <= 0:
                     player.kart.stun_countdown_in_ms = 0
                     player.kart.is_force_stop = False
+                    self.can_bus.send_controls(player)
                     print(f"Player {player.id} is no longer stunned.")
 
 
@@ -133,9 +137,9 @@ class TrackProcessor:
             print(f"Player {player.id} started lap {player.current_lap}")
 
 
-    def on_player_out_of_bounds(self, player: Player):
-        # TODO: Not implemented yet
-        pass
+    def on_player_out_of_bounds(self, player: Player, out_of_bounds: bool):
+        player.kart.is_slowed = out_of_bounds
+        self.can_bus.send_controls(player)
 
 
     def on_item_collision(self, player: Player, item: Item):

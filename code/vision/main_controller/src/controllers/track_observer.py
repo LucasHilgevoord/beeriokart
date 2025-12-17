@@ -43,9 +43,6 @@ class TrackObserver:
         if current != self._last_placements:
             self._last_placements = current
 
-            # for player in self.players:
-            #     print(f"Player {player.id} is now in position {player.current_placement}")
-
         for player in self.players:
             self._check_itembox_collision(player)
             self._check_item_collision(player)
@@ -144,6 +141,8 @@ class TrackObserver:
             if collides(player.kart.position, item.position, collision_radius):
                 self.track_processor.on_item_collision(player, item)
                 return
+            
+            
     def get_checkpoint_pos_by_id(self, id: int):
         return self.checkpoints[id].position
 

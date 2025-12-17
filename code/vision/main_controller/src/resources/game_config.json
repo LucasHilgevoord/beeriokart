@@ -10,32 +10,32 @@
     "play_sounds": false,
     "use_default_setup": true,
     "countdown_duration": 3,
-    "debug_mode": false,
+    "debug_mode": true,
     "use_simulator": false,
-    "default_player_count": 1,
+    "default_player_count": 2,
     "default_simulation_player_count": 4,
     "color_ranges":[
         {
             "color": "green",
-            "player_id": 1,
+            "player_id": 0,
             "lower": [40, 70, 50],
             "upper": [80, 255, 255]
         },
         {
             "color": "blue",
-            "player_id": 2,
+            "player_id": 1,
             "lower": [100, 120, 255],
             "upper": [140, 255, 255]
         },
         {
             "color": "orange",
-            "player_id": 3,
+            "player_id": 2,
             "lower": [5, 120, 100],
             "upper": [20, 255, 255]
         },
         {
             "color": "magenta",
-            "player_id": 4,
+            "player_id": 3,
             "lower": [140, 120, 100],
             "upper": [170, 255, 255]
         }
