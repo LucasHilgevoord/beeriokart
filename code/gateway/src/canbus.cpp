@@ -50,9 +50,9 @@ void CanBus::sendMessage(int i)
 
     if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
     {
-        player[i].canSender.playerId = player[i].controllerData.playerId;
-        player[i].canSender.itemBtn = player[i].controllerData.item;
-        currentBtn = player[i].canSender.itemBtn;
+        player[i].canSender.player_id = player[i].controllerData.player_id;
+        player[i].canSender.item_btn = player[i].controllerData.item;
+        currentBtn = player[i].canSender.item_btn;
 
         xSemaphoreGive(playerMutex);
     }
@@ -65,7 +65,8 @@ void CanBus::sendMessage(int i)
         if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
         {
             memcpy(tx_frame.data, &player[i].canSender, sizeof(player[i].canSender));
-            printf("itembtn:", player[i].canSender.itemBtn);
+            printf("playerId: %d\n", player[i].canSender.player_id);
+            printf("itembtn: %d\n", player[i].canSender.item_btn);
             if (MCP2515_sendMessageAfterCtrlCheck(&tx_frame) != ERROR_OK)
             {
                 ESP_LOGE("CAN", "Failed to send message!");
@@ -128,13 +129,14 @@ void CanBus::receiveMessage()
             }
 
             receiveControls controls{
-                .playerId = rx_frame.data[1],
-                .forceStop = rx_frame.data[2],
-                .boostActive = rx_frame.data[3]
+                .player_id = rx_frame.data[1],
+                .force_stop = rx_frame.data[2],
+                .boost_active = rx_frame.data[3],
+                .slow_mode = rx_frame.data[4]
             };
 
-            int idx = controls.playerId;
-            if (idx < 0 || idx >= NUM_PLAYERS)
+            int idx = controls.player_id;
+            if (idx < 0 || idx >= MAX_PLAYERS)
             {
                 printf("Invalid player id in CONTROLS: %d\n", idx);
                 break;
@@ -146,7 +148,7 @@ void CanBus::receiveMessage()
                 xSemaphoreGive(playerMutex);
             }
 
-            printf("id: %d, forceStop: %d, boostActive: %d\n", controls.playerId, controls.forceStop, controls.boostActive);
+            printf("id: %d, force_stop: %d, boost_active: %d, is_slowed: %d\n", controls.player_id, controls.force_stop, controls.boost_active, controls.slow_mode);
             break;
         }
 

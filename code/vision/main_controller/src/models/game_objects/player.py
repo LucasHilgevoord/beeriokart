@@ -12,6 +12,7 @@ class Player:
     current_checkpoint_index: int = 0
     current_placement: int | None = None
     item_inventory: List[Item] = field(default_factory=list)
+    item_button_pressed: bool = False
 
     def to_dto(self, current_checkpoint_pos: Vector2D = None) -> "PlayerDTO":
         return PlayerDTO(

@@ -6,10 +6,12 @@ class Kart:
     id: int
     position: Vector2D = field(default_factory=lambda: Vector2D(0, 0))
     is_out_of_bounds: bool = False
+    previous_out_of_bounds: bool = False
     current_checkpoint_pos: Vector2D | None = None
 
     is_force_stop: bool = False
     is_boosting: bool = False
+    is_slowed: bool = False
     stun_countdown_in_ms: int = 0
 
     # These attributes are for in the physical kart, but are used for simulation

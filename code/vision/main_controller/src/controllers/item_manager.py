@@ -16,7 +16,6 @@ class ItemManager:
         # Idk if this is the best way to track active items per player
         self.active_items: List[Item] = []
         self.item_index = 0
-
         self._last_active_items_state = []
 
 
@@ -33,10 +32,18 @@ class ItemManager:
         player.item_inventory.append(item)
 
         print(f"Player {player.id} received item: {item.name}")
+        self.use_item(player, item)
         return item
     
 
-    def use_item(self, player: Player, item: Item):
+    def use_item(self, player: Player, item: Item | None):
+        if item is None:
+            if len(player.item_inventory) > 0:
+                item = player.item_inventory[0]
+            else:
+                print(f"player {player.id} has no item")
+                return
+
         # Remove item from player's inventory
         player.item_inventory.remove(item)
         item.alive_time_in_ms = 0
@@ -122,9 +129,8 @@ class ItemManager:
         hit_player.kart.is_force_stop = True
         hit_player.kart.is_boosting = False
         self.canbus.send_controls(hit_player)
-
+        
         hit_player.kart.stun_countdown_in_ms = banana.stun_duration_in_ms
-
         self.remove_item(hit_player, banana)
     # End Banana Logic----------------------------------------------------
     

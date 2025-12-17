@@ -3,21 +3,21 @@
 #include <cstdint>
 #include "config.h"
 
-struct KartControllerData {
+struct PS4ControllerData {
     float joystick_x;
     float joystick_y;
     float throttle;
     bool horn;
-    int playerId;
+    int player_id;
     bool item;
 };
 
-struct CarCommand {
+struct KartCommand {
     float rotation;
     float throttle;
     bool boost;
     bool horn;
-    int playerId;
+    int player_id;
     bool force_stop;
     bool slow_mode;
     uint8_t led_r;
@@ -27,24 +27,25 @@ struct CarCommand {
 
 struct sendControls
 {
-    int playerId;
-    bool itemBtn;
+    int player_id;
+    bool item_btn;
 };
 
 struct receiveControls
 {
-    int playerId;
-    bool forceStop;
-    bool boostActive;
+    int player_id;
+    bool force_stop;
+    bool boost_active;
+    bool slow_mode;
 };
 
 
 struct Players
 {
-    KartControllerData controllerData;
+    PS4ControllerData controllerData;
     sendControls canSender;
     receiveControls canRecv;
-    CarCommand senderData;
+    KartCommand senderData;
 };
 
 enum MessageType {
@@ -52,8 +53,8 @@ enum MessageType {
     CONTROLS = 2,
 };
 
-extern KartControllerData controllerData;
-extern Players player[NUM_PLAYERS];
+extern PS4ControllerData controllerData;
+extern Players player[MAX_PLAYERS];
 extern receiveControls canRecv;
 extern sendControls canSender;
 

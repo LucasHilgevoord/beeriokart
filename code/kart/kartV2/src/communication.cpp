@@ -52,11 +52,10 @@ void comm_init_espnow(void) {
 
 void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *data, int len) {
     // Logging disabled for performance (uncomment for debugging)
-    /*
-    ESP_LOGI(TAG, "ESP-NOW received %d bytes from %02X:%02X:%02X:%02X:%02X:%02X", 
-             len, recv_info->src_addr[0], recv_info->src_addr[1], recv_info->src_addr[2],
-             recv_info->src_addr[3], recv_info->src_addr[4], recv_info->src_addr[5]);
-    */
+    // ESP_LOGI(TAG, "ESP-NOW received %d bytes from %02X:%02X:%02X:%02X:%02X:%02X", 
+    //          len, recv_info->src_addr[0], recv_info->src_addr[1], recv_info->src_addr[2],
+    //          recv_info->src_addr[3], recv_info->src_addr[4], recv_info->src_addr[5]);
+
     
     if (len == sizeof(CarCommand)) {
         // Handle current format
@@ -67,14 +66,14 @@ void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *data, i
         static int log_counter = 0;
         if (log_counter++ > 50) {
             ESP_LOGI(TAG, "Controller - LX:%.2f Thr:%.2f Horn:%d Boost:%d ForceStop:%d SlowMode:%d",
-                   controller_data.rotation, controller_data.throttle, (int)controller_data.horn, (int)controller_data.boost, (int)controller_data.force_stop, (int)controller_data.slow_mode);
+                    controller_data.rotation, controller_data.throttle, (int)controller_data.horn, (int)controller_data.boost, (int)controller_data.force_stop, (int)controller_data.slow_mode);
             log_counter = 0;
         }
 
         comm_process_espnow_data(&controller_data);
     } else {
         ESP_LOGW(TAG, "Received unknown ESP-NOW data size: %d bytes (expecting %d)", len, (int)sizeof(CarCommand));
-        // ESP_LOG_BUFFER_HEX(TAG, data, len);
+        ESP_LOG_BUFFER_HEX(TAG, data, len);
     }
 }
 

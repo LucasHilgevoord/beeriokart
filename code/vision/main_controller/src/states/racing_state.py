@@ -32,7 +32,10 @@ class RacingState(State):
             )
             self.controller.track_simulator.place_players_at_start()
         else:
-            self._kartDetector = KartDetector(self.controller.default_game_config.color_ranges)
+            self._kartDetector = KartDetector(
+                player_count=len(self.controller.game.players), 
+                color_ranges=self.controller.default_game_config.color_ranges
+                )
 
 
         svg_folder = os.path.join(self.controller.base_dir, "assets/tracks")
@@ -77,6 +80,7 @@ class RacingState(State):
         await asyncio.sleep(0.1) 
 
         while self._playing:
+            self.controller.compute_canbus_received()
             target_frame_time = 1 / 30.0
             next_frame_time = time.perf_counter()
 
@@ -108,15 +112,22 @@ class RacingState(State):
                 for kart in karts:
                     if kart.position is None:
                         continue
-                    kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
-                        kart.position
-                    )
-                
+                    
                     for player in self.controller.game.players:
                         if player.kart.id == kart.id:
-                            player.kart = kart
+                            previous_out_of_bound = bool(player.kart.is_out_of_bounds)
+                            player.kart.position = kart.position
+                            kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
+                                kart.position
+                            )
+
+                            if kart.is_out_of_bounds != previous_out_of_bound:
+                                self.controller.track_processor.on_player_out_of_bounds(player, kart.is_out_of_bounds)
+                    
+                            if player.item_button_pressed:
+                                self.controller.item_manager.use_item(player, None)
+                            player.kart.previous_out_of_bound = kart.is_out_of_bounds
                             break
-                        
 
                 await self.controller.server.send_message_to_client(
                     KnownClients.Frontend,

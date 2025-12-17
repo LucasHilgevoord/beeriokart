@@ -121,11 +121,10 @@ class SetupState(State):
 
     def create_players(self, count):
         players = []
-        for _id in range(1, count + 1):
+        for _id in range(count):
             kart = Kart(id=_id)
             player = Player(id=_id, kart=kart)
             players.append(player)
-
         return players
 
     def request_map_selection(self):

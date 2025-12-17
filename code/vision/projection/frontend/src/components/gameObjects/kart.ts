@@ -65,13 +65,13 @@ export class Kart extends GameObject {
     private getPlayerColor(playerId: number)
     {
         switch(playerId){
-            case 1:
+            case 0:
                 return 0x00FF00 // Green
-            case 2:
+            case 1:
                 return 0x6666FF // Blue
-            case 3:
+            case 2:
                 return 0xFFFF00 // Yellow
-            case 4: 
+            case 3: 
                 return 0xFF00FF // Magenta
             default:
                 return 0xFFFFFF

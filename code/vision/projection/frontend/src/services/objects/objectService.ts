@@ -27,7 +27,7 @@ export class ObjectService {
 
     public playerCardFactory = new GameObjectCollection<PlayerCard, PlayerData>(
         d => d.id,
-        d => new PlayerCard(d, this.playerCardPositions[d.id - 1], this.lapCount)
+        d => new PlayerCard(d, this.playerCardPositions[d.id], this.lapCount)
     );
 
     public itemFactory = new GameObjectCollection<Item, ItemData>(
