@@ -26,6 +26,8 @@ export class Game {
     private onGameStart?: any;
     private onGameDataUpdated?: any;
     private onGameCountdown?: any;
+    private onPlayerFinished?: any;
+    private onAllPlayersFinished?: any;
 
     constructor() {
         this.app = new Application();
@@ -45,7 +47,12 @@ export class Game {
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
 
+            // If we were already in a game, stop it first and reset listeners
             // this.onGameSetupFetched.unsubscribe();
+            if (this.onGameSetupFetched) {
+                this.stopGame();
+            }
+
             console.log("Game: onGameSetupFetched");
             this.setupGame(state)
         });
@@ -85,6 +92,16 @@ export class Game {
         console.log("Game: State - Start");
         this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdate) => {
             this.objectService.updateObjects(update)
+        });
+
+        this.onPlayerFinished = Bus.addListener(Events.onPlayerFinished, (playerId: number) => {
+            this.SetPlayerFinished(playerId);
+        });
+
+        this.onAllPlayersFinished = Bus.addListener(Events.onAllPlayersFinished, () => {
+            console.log("All players finished the race!");
+            this.onPlayerFinished?.unsubscribe();
+            this.onAllPlayersFinished?.unsubscribe();
         });
     }
 
@@ -142,9 +159,12 @@ export class Game {
         }
     }
 
-
     private stopGame() {
         this.onGameDataUpdated?.unsubscribe();
+        this.onGameStart?.unsubscribe();
+        this.onGameCountdown?.unsubscribe();
+        this.onPlayerFinished?.unsubscribe();
+        this.onAllPlayersFinished?.unsubscribe();
     }
     //#endregion
 
@@ -187,6 +207,8 @@ export class Game {
             "/assets/objects/placements/2.png",
             "/assets/objects/placements/3.png",
             "/assets/objects/placements/4.png",
+            "/assets/objects/placements/finish-small.png",
+            "/assets/objects/placements/finish.png",
         ]);
     }
     
@@ -235,5 +257,16 @@ export class Game {
             height: '100vh',
             display: 'block',
         });
+    }
+    public SetPlayerFinished(playerId: number) {
+        console.log(`Player ${playerId} has finished the race!`);
+
+        // Update the player card to show finished status
+        const playerCard = this.objectService.playerCardFactory.get(playerId);
+        if (playerCard) {
+            playerCard.resetCard();
+            playerCard.isFinished = true;
+            playerCard.drawFinishedIcon();
+        }
     }
 }

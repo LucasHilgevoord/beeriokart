@@ -149,6 +149,7 @@ export class DebugHelper {
     private fpsText?: PIXI.Text;
     private fpsBg?: PIXI.Graphics;
     private fpsVisible = false;
+    private finishedPlayers: boolean = false;
 
     private currentTrackId = this.debugState.track.id;
     private tracks = ["beeriokart-stadium.svg", "circuit-0.svg"]
@@ -201,7 +202,25 @@ export class DebugHelper {
                 case config.controlsKeys.debugUpdateGameState:
                     Bus.fire(Events.onGameDataUpdated, this.generateRandomUpdate());
                     break;
+                case config.controlsKeys.finishPlayer:
+                    this.finishedPlayers = !this.finishedPlayers;
 
+                    if (this.finishedPlayers) {
+                        for (const player of Object.values(this.debugState.players)) {
+                            // Reset card
+                            player.currentLap = 0;
+                            this.game.objectService.playerCardFactory.get(player.id)?.resetCard();
+                        }
+                    } else {
+                        for (const player of Object.values(this.debugState.players)) {
+                            player.currentLap = this.debugState.lapCount;
+                            this.game.SetPlayerFinished(player.id);
+                            Bus.fire(Events.onPlayerFinished, player.id);
+                        }
+
+                        Bus.fire(Events.onAllPlayersFinished);
+                    }
+                    break;
             }
         });
     }

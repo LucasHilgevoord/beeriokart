@@ -43,6 +43,8 @@ class ItemManager:
             else:
                 print(f"player {player.id} has no item")
                 return
+            
+        ## TODO: Players are not allowed to throw items when they have finished.
 
         # Remove item from player's inventory
         player.item_inventory.remove(item)

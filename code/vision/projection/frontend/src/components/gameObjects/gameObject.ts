@@ -6,6 +6,10 @@ export abstract class GameObject {
     constructor(public readonly id: number) { }
 
     public setPosition(p: Vec2) {
+        if (p === undefined || p.x === undefined || p.y === undefined) {
+            console.log("Invalid position provided:", p);
+            return;
+        }
         this.container.position.set(p.x, p.y);
     }
 
