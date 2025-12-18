@@ -10,8 +10,12 @@ export const debugState: GameState = {
         name: "Test",
         svg: "beeriokart-stadium.svg",
         playerStartPositions: [
-            { x: 100, y: 100 },
-            { x: 200, y: 200 }
+            { x: 950, y: 840 },
+            { x: 875, y: 960 },
+            { x: 800, y: 840 },
+            { x: 725, y: 960 },
+            { x: 650, y: 840 },
+            { x: 575, y: 960 }
         ],
         playerCardPositions: [
             { x: 650, y: 650 },
@@ -31,9 +35,9 @@ export const debugState: GameState = {
     },
     players: [
         {
-            id: 1,
+            id: 0,
             kart: {
-                id: 1,
+                id: 0,
                 position: { x: 300, y: 200 },
                 isOutOfBounds: false,
                 currentCheckpointPos: { x: 400, y: 400 }
@@ -44,9 +48,9 @@ export const debugState: GameState = {
             itemInventory: [1]
         },
         {
-            id: 2,
+            id: 1,
             kart: {
-                id: 2,
+                id: 1,
                 position: { x: 200, y: 300 },
                 isOutOfBounds: false,
                 currentCheckpointPos: { x: 300, y: 300 }
@@ -57,9 +61,9 @@ export const debugState: GameState = {
             itemInventory: [2]
         },
         {
-            id: 3,
+            id: 2,
             kart: {
-                id: 3,
+                id: 2,
                 position: { x: 150, y: 400 },
                 isOutOfBounds: false,
                 currentCheckpointPos: { x: 200, y: 200 }
@@ -70,9 +74,9 @@ export const debugState: GameState = {
             itemInventory: [1]
         },
         {
-            id: 4,
+            id: 3,
             kart: {
-                id: 4,
+                id: 3,
                 position: { x: 200, y: 600 },
                 isOutOfBounds: false,
                 currentCheckpointPos: { x: 100, y: 100 }

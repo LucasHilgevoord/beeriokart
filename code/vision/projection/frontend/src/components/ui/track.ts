@@ -1,4 +1,4 @@
-import { Graphics, Sprite, Assets, Texture } from 'pixi.js';
+import { Graphics, Sprite, Assets, Texture, Container } from 'pixi.js';
 
 export type TrackOptions = {
     x?: number;
@@ -18,6 +18,8 @@ export class Track {
     private svgSprite?: Sprite;
     private trackId?: number;
     private trackDirectory: string;
+    private startGridContainer?: Container;
+    private startTexture?: Texture;
 
     public get width() { return this._w; }
     public get height() { return this._h; }
@@ -56,12 +58,35 @@ export class Track {
             this.svgSprite = new Sprite(texture);
             this.svgSprite.anchor.set(0.5);
             this.view.addChild(this.svgSprite);
+            this.startGridContainer ??= new Container();
+            this.view.addChild(this.startGridContainer);
         } else {
             this.svgSprite.texture = texture;
         }
 
         this.layoutSvg();
     }
+
+    public async drawStartGrid(positions: { x: number; y: number }[] = []) {
+        if (!positions.length) return;
+
+        this.startGridContainer ??= new Container();
+        this.view.addChild(this.startGridContainer);
+        this.startGridContainer.removeChildren();
+        this.startTexture ??= await Assets.load('/assets/tracks/starting_grid.svg') as Texture;
+
+        const size = 148;
+        const scale = size / (this.startTexture.width || size);
+
+        for (const { x, y } of positions) {
+            const sprite = new Sprite(this.startTexture);
+            sprite.anchor.set(0.4);
+            sprite.position.set(x, y);
+            sprite.scale.set(scale);
+            this.startGridContainer.addChild(sprite);
+        }
+    }
+
 
     private layoutSvg() {
         if (!this.svgSprite)
