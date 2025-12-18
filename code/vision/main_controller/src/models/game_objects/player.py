@@ -24,6 +24,16 @@ class Player:
             current_placement=self.current_placement if self.current_placement is not None else -1,
             item_inventory=[item.type_id for item in self.item_inventory] if self.item_inventory else [],
         )
+    
+    def reset(self):
+        self.current_lap = 1
+        self.current_checkpoint_index = 0
+        self.current_placement = None
+        self.item_inventory.clear()
+        self.item_button_pressed = False
+        self.is_finished = False
+        if self.kart:
+            self.kart.reset()
 
 @dataclass
 class PlayerDTO:

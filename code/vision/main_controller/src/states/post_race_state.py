@@ -31,6 +31,11 @@ class PostRaceState(State):
                 match user_input:
                     case "r":
                         self._setup_done = True
+
+                        # Reset players
+                        for player in self.controller.game.players:
+                            player.reset()
+                        
                         self.controller.switch_state(self.controller.pre_race_state)
                         return
 
