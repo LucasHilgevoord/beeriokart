@@ -2,6 +2,7 @@ from copy import deepcopy
 import math
 import time
 from typing import List
+from communication.game_server import GameServer
 from controllers.item_manager import ItemManager
 from models.game_objects.checkpoint import Checkpoint
 from models.game_objects.item import Item
@@ -10,6 +11,7 @@ from models.game_objects.player import Player
 from models.game_objects.track import Track
 from models.game_state import GameConfig
 from communication.canbus import CanBus
+from utils.constants import KnownClients, ServerMessages
 from utils.types import Vector2D
 
 
@@ -32,6 +34,7 @@ class TrackProcessor:
 
         self._scheduled_itembox_respawns: dict[int, float] = {}
         self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
+        self.game_server = GameServer()
         
 
     def update(self, delta_time: float):
@@ -105,11 +108,11 @@ class TrackProcessor:
         print(f"Itembox collected player: {player.id}, itembox: {itembox.id}")
 
 
-    def on_checkpoint_crossed(self, player: Player, checkpoint_id: int):
+    async def on_checkpoint_crossed(self, player: Player, checkpoint_id: int):
         """ Handle player crossing a checkpoint """
         player.current_checkpoint_index = checkpoint_id
         if checkpoint_id == 0:
-            self._on_player_crossed_finish_line(player)
+            await self._on_player_crossed_finish_line(player)
         # print(f"Player {player.id} crossed checkpoint {checkpoint_id}, lap {player.current_lap}")
 
 
@@ -129,9 +132,27 @@ class TrackProcessor:
                 del self._scheduled_itembox_respawns[box_id]
         
 
-    def _on_player_crossed_finish_line(self, player: Player):
+    async def _on_player_crossed_finish_line(self, player: Player):
         if (player.current_lap + 1) >= self.lap_count:
             print(f"Player {player.id } finished the race!")
+            await self.game_server.send_message_to_client(
+                KnownClients.Frontend,
+                {
+                    "event": ServerMessages.playerFinished,
+                    "payload": {"playerId": player.id},
+                },
+            )
+
+            all_finished = all(p.current_lap >= self.lap_count for p in self.players)
+            if all_finished:
+                print("All players have finished the race!")
+                await self.game_server.send_message_to_client(
+                    KnownClients.Frontend,
+                    {
+                        "event": ServerMessages.allPlayersFinished,
+                        "payload": {},
+                    },
+                )
         else:
             player.current_lap += 1
             print(f"Player {player.id} started lap {player.current_lap}")

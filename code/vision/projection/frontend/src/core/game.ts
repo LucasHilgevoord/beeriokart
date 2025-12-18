@@ -80,7 +80,6 @@ export class Game {
         this.setCornerMarkersVisibility(false);
 
         this.onGameCountdown = Bus.addListener(Events.onGameCountdown, () => {
-            this.onGameCountdown.unsubscribe();
             this.startCountdown(state.countdownDuration);
         });
 

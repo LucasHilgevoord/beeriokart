@@ -11,6 +11,8 @@ class ServerMessages:
     socketStatus = 'socket:status'
     socketHeartbeat = 'socket:heartbeat'
     startCountdown = 'game:startCountdown'
+    playerFinished = 'game:playerFinished'
+    allPlayersFinished = 'game:allPlayersFinished'
 
 class AudioSounds:
     countdown = 'countdown'

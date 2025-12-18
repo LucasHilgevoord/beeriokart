@@ -103,7 +103,7 @@ class RacingState(State):
                     _, karts = self._kartDetector.detect_karts(formatted_frame)
 
             # Update all the managers
-            self.controller.track_observer.update()
+            await self.controller.track_observer.update()
             self.controller.track_processor.update(target_frame_time)
             self.controller.item_manager.update(target_frame_time)
 

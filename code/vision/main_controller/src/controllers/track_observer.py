@@ -33,8 +33,8 @@ class TrackObserver:
             p.id: 1 for p in self.players
         }
 
-    def update(self):
-        self._check_players_node_crossing()
+    async def update(self):
+        await self._check_players_node_crossing()
 
         for player in self.players:
             player.current_placement = self._get_player_lap_placement(player)
@@ -48,7 +48,7 @@ class TrackObserver:
             self._check_item_collision(player)
 
 
-    def _check_players_node_crossing(self):
+    async def _check_players_node_crossing(self):
         """Check if any player has crossed the checkpoint line for their next node."""
         if not self.checkpoints or len(self.checkpoints) < 2:
             return
@@ -63,7 +63,7 @@ class TrackObserver:
 
             # TODO: You can also drive backward over the line, this might need to be fixed later!
             if do_segments_intersect(old_pos, new_pos, checkpoint.line_start, checkpoint.line_end):
-                self.track_processor.on_checkpoint_crossed(player, next_checkpoint_id)
+                await self.track_processor.on_checkpoint_crossed(player, next_checkpoint_id)
 
             # Store new position for next frame
             self._last_positions[player.id] = new_pos
