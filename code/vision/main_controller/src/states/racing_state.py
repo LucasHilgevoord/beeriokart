@@ -117,7 +117,7 @@ class RacingState(State):
                         if player.kart.id == kart.id:
                             previous_out_of_bound = bool(player.kart.is_out_of_bounds)
                             player.kart.position = kart.position
-                            kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
+                            player.kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
                                 kart.position
                             )
 
@@ -126,7 +126,7 @@ class RacingState(State):
                     
                             if player.item_button_pressed:
                                 self.controller.item_manager.use_item(player, None)
-                            player.kart.previous_out_of_bound = kart.is_out_of_bounds
+                            player.kart.previous_out_of_bounds = kart.is_out_of_bounds
                             break
 
                 await self.controller.server.send_message_to_client(

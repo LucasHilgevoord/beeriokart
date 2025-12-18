@@ -26,7 +26,7 @@ class TrackSimulator:
         """ Place all players at their starting positions """
         for i, player in enumerate(self.players):
             start_position = self.track.player_start_positions[i % len(self.track.player_start_positions)]
-            player.kart.position = start_position.position
+            player.kart.position = start_position
 
             player.current_checkpoint_index = 0
             self.target_positions.pop(player.id, None)

@@ -84,9 +84,9 @@ class GameController:
                 if checkpoint.position is not None:
                     checkpoint.position = unnormalize_position(checkpoint.position, resolution)
             
-            for start_position in track.player_start_positions:
-                if start_position.position is not None:
-                    start_position.position = unnormalize_position(start_position.position, resolution)
+            for i, start_position in enumerate(track.player_start_positions or []):
+                if start_position is not None:
+                    track.player_start_positions[i] = unnormalize_position(start_position, resolution)
             
             for box in track.itemboxes:
                 if box.position is not None:
@@ -96,6 +96,7 @@ class GameController:
                 unnormalize_position(card_pos, resolution) if card_pos is not None else None
                 for card_pos in (track.player_card_positions or [])
             ]
+
         return tracks
     
     def fetch_game_config(self) -> GameConfig:
