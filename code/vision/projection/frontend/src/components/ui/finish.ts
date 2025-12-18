@@ -4,6 +4,9 @@ export class Finish {
     public readonly gfx: Graphics;
     private sprite!: Sprite;
 
+    private rafId: number | null = null;
+    private animToken = 0;
+
     constructor(position: { x: number; y: number }) {
         this.gfx = new Graphics();
         this.gfx.position.set(position.x, position.y);
@@ -12,55 +15,63 @@ export class Finish {
         this.sprite.visible = false;
         this.sprite.anchor.set(0.5);
 
-        const finishedTexture = Assets.get(
-            "/assets/objects/placements/finish.png"
-        ) as Texture;
-
+        const finishedTexture = Assets.get("/assets/objects/placements/finish.png") as Texture;
         this.sprite.texture = finishedTexture;
         this.gfx.addChild(this.sprite);
     }
 
+    private easeOutElastic(t: number): number {
+        const c4 = (2 * Math.PI) / 3;
+        if (t === 0) return 0;
+        if (t === 1) return 1;
+        return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+    }
+
+    private easeInOutCubic(t: number): number {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
     public async showFinish() {
-        console.log("Showing finish...");
+        if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+        const token = ++this.animToken;
 
         this.sprite.visible = true;
         this.sprite.scale.set(0);
 
         const duration = 3000;
-        const startTime = Date.now();
+        const startTime = performance.now();
 
-        const zoomInEnd = 0.25;
-        const pulseEnd = 0.85;
+        const zoomInEnd = 0.35;
+        const holdEnd = 0.80;
         const maxScale = 1.1;
-        const pulseAmplitude = 0.08;
-        const pulseCount = 2;
 
         const animate = () => {
-            const elapsed = Date.now() - startTime;
+            if (token !== this.animToken) return;
+
+            const elapsed = performance.now() - startTime;
             const progress = Math.min(elapsed / duration, 1);
 
             if (progress < zoomInEnd) {
                 const t = progress / zoomInEnd;
-                this.sprite.scale.set(maxScale * t);
-            }
-            else if (progress < pulseEnd) {
-                const t = (progress - zoomInEnd) / (pulseEnd - zoomInEnd);
-                const pulse =
-                    Math.sin(t * Math.PI * 2 * pulseCount) * pulseAmplitude;
-                this.sprite.scale.set(maxScale + pulse);
-            }
-            else {
-                const t = (progress - pulseEnd) / (1 - pulseEnd);
-                this.sprite.scale.set(maxScale * (1 - t));
+                const eased = this.easeOutElastic(t);
+                const scale = Math.min(maxScale * eased, maxScale * 1.25);
+                this.sprite.scale.set(scale);
+            } else if (progress < holdEnd) {
+                this.sprite.scale.set(maxScale);
+            } else {
+                const t = (progress - holdEnd) / (1 - holdEnd);
+                const eased = this.easeInOutCubic(t);
+                this.sprite.scale.set(maxScale * (1 - eased));
             }
 
             if (progress < 1) {
-                requestAnimationFrame(animate);
+                this.rafId = requestAnimationFrame(animate);
             } else {
+                this.rafId = null;
                 this.sprite.visible = false;
             }
         };
 
-        requestAnimationFrame(animate);
+        this.rafId = requestAnimationFrame(animate);
     }
 }
