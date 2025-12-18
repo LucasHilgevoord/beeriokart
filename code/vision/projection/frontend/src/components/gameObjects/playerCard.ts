@@ -53,7 +53,7 @@ export class PlayerCard extends GameObject {
         this.gfx.addChild(this.placementSprite);
 
         this.playerText = new Text({
-            text: `Player #${data.id}`,
+            text: `Player #${data.id + 1}`,
             style: {
                 fontSize: this.fontSize,
                 fill: this.textColor,
