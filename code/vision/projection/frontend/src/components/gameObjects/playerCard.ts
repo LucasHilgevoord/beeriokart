@@ -85,7 +85,7 @@ export class PlayerCard extends GameObject {
         this.maxLap = maxLap;
 
         this.drawCardBorder();
-        if (data.id >= 3) {
+        if (data.id >= 2) {
             this.flipCard();
         }
 

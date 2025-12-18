@@ -14,6 +14,8 @@ class Player:
     item_inventory: List[Item] = field(default_factory=list)
     item_button_pressed: bool = False
 
+    is_finished: bool = False
+
     def to_dto(self, current_checkpoint_pos: Vector2D = None) -> "PlayerDTO":
         return PlayerDTO(
             id=self.id,

@@ -126,7 +126,7 @@ class RacingState(State):
                     
                             if player.item_button_pressed:
                                 self.controller.item_manager.use_item(player, None)
-                            player.kart.previous_out_of_bound = kart.is_out_of_bounds
+                            player.kart.previous_out_of_bounds = kart.is_out_of_bounds
                             break
 
                 await self.controller.server.send_message_to_client(
@@ -146,7 +146,12 @@ class RacingState(State):
             else:
                 next_frame_time = now
 
-        self.controller.switch_state(self.controller.post_race_state)
+
+            # When all players finish, switch to post race
+            if (self.controller.track_processor.allPlayersFinished):
+                self._playing = False
+                self.controller.switch_state(self.controller.post_race_state)
+                break
         return    
 
     def create_update_payload(self):

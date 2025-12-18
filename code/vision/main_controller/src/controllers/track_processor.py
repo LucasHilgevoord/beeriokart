@@ -16,6 +16,7 @@ from utils.types import Vector2D
 
 
 class TrackProcessor:
+
     def setup(self, players: list[Player], 
               track: Track, 
               item_manager: ItemManager, 
@@ -34,6 +35,7 @@ class TrackProcessor:
 
         self._scheduled_itembox_respawns: dict[int, float] = {}
         self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
+        self.allPlayersFinished: bool = False
         self.game_server = GameServer()
         
 
@@ -142,8 +144,10 @@ class TrackProcessor:
                     "payload": {"playerId": player.id},
                 },
             )
+            player.is_finished = True
 
-            all_finished = all(p.current_lap >= self.lap_count for p in self.players)
+            # Check if all players have finished
+            all_finished = all(p.is_finished for p in self.players)
             if all_finished:
                 print("All players have finished the race!")
                 await self.game_server.send_message_to_client(
@@ -153,6 +157,7 @@ class TrackProcessor:
                         "payload": {},
                     },
                 )
+                self.allPlayersFinished = True
         else:
             player.current_lap += 1
             print(f"Player {player.id} started lap {player.current_lap}")
