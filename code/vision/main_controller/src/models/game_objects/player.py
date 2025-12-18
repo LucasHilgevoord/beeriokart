@@ -8,7 +8,7 @@ from models.game_objects.kart import Kart
 class Player:
     id: int
     kart: Kart | None = None
-    current_lap: int = 0
+    current_lap: int = 1
     current_checkpoint_index: int = 0
     current_placement: int | None = None
     item_inventory: List[Item] = field(default_factory=list)

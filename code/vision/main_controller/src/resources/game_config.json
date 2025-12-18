@@ -7,8 +7,8 @@
         "height": 1080
     },
     "max_items_in_inventory": 1,
-    "play_sounds": false,
-    "use_default_setup": true,
+    "play_sounds": true,
+    "use_default_setup": false,
     "countdown_duration": 3,
     "debug_mode": true,
     "use_simulator": false,
@@ -16,10 +16,10 @@
     "default_simulation_player_count": 4,
     "color_ranges":[
         {
-            "color": "green",
+            "color": "orange",
             "player_id": 0,
-            "lower": [40, 70, 50],
-            "upper": [80, 255, 255]
+            "lower": [5, 120, 100],
+            "upper": [20, 255, 255]
         },
         {
             "color": "blue",
@@ -28,10 +28,10 @@
             "upper": [140, 255, 255]
         },
         {
-            "color": "orange",
+            "color": "green",
             "player_id": 2,
-            "lower": [5, 120, 100],
-            "upper": [20, 255, 255]
+            "lower": [40, 70, 50],
+            "upper": [80, 255, 255]
         },
         {
             "color": "magenta",

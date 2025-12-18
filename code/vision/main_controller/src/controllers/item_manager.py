@@ -32,7 +32,6 @@ class ItemManager:
         player.item_inventory.append(item)
 
         print(f"Player {player.id} received item: {item.name}")
-        self.use_item(player, item)
         return item
     
 

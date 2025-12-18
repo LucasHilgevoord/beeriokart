@@ -72,6 +72,7 @@ export class Game {
             onSetupComplete.unsubscribe();
             this.completeSetup(state)
             this.layers.circuit.drawFinish(state.track)
+            this.layers.circuit.drawCheckpoints(state.track.checkpoints)
         });
     }
 
@@ -163,11 +164,21 @@ export class Game {
     }
 
     private stopGame() {
-        this.onGameDataUpdated?.unsubscribe();
-        this.onGameStart?.unsubscribe();
+        this.resetGameListeners();
+    }
+
+    private resetGameListeners() {
         this.onGameCountdown?.unsubscribe();
+        this.onGameStart?.unsubscribe();
+        this.onGameDataUpdated?.unsubscribe();
         this.onPlayerFinished?.unsubscribe();
         this.onAllPlayersFinished?.unsubscribe();
+
+        this.onGameCountdown = undefined;
+        this.onGameStart = undefined;
+        this.onGameDataUpdated = undefined;
+        this.onPlayerFinished = undefined;
+        this.onAllPlayersFinished = undefined;
     }
     //#endregion
 

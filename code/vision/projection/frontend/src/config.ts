@@ -11,6 +11,7 @@ export const config = {
         toggleCountdown: 'c',
         debugUpdateGameState: 'u',
         startGame: 'q',
+        toggleCheckpoints: 'h',
         finishPlayer: 'o'
     },
 };

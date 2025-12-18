@@ -3,9 +3,11 @@ import { Track } from "../components/ui/track";
 import { FinishLine } from "../components/ui/finishLine";
 import { Track as TrackData } from "../models/game_objects/track";
 import { Checkpoint } from "../models/game_objects/checkpoint";
+import { Checkpoints } from "../components/ui/checkpoints";
 export class CircuitLayer extends BaseLayer {
     private track?: Track;
     private finishLine?: FinishLine;
+    private checkpoints?: Checkpoints;
     public get Track () { return this.track; }
 
     constructor() {
@@ -50,4 +52,11 @@ export class CircuitLayer extends BaseLayer {
         }
         this.finishLine.drawFinishLine();
     }
+
+    public drawCheckpoints(checkpoints: Checkpoint[]) { 
+        this.checkpoints = new Checkpoints(checkpoints) 
+        this.container.addChildAt(this.checkpoints.view, 1);
+    }
+
+    public toggleCheckpoints() { this.checkpoints?.toggle() };
 }

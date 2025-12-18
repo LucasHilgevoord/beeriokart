@@ -11,17 +11,21 @@ from utils.constants import KnownClients, ServerMessages
 class SetupState(State):
     def __init__(self, controller):
         super().__init__(controller)
-        self._setup_done = False
         self._cornerDetector = CornerDetector()
 
     async def _setup(self):
         print("[SETUP] - Starting input requests..")
         config = self.controller.default_game_config
         use_default = config.use_default_setup
+
         player_count = (
-            config.default_simulation_player_count
-            if config.use_simulator
-            else config.default_player_count
+            self.request_player_count()
+            if not config.use_default_setup
+            else (
+                config.default_simulation_player_count
+                if config.use_simulator
+                else config.default_player_count
+            )
         )
         self.controller.game.players = self.create_players(player_count)
 
@@ -170,6 +174,7 @@ class SetupState(State):
 
     def on_enter(self):
         print("[State] - Entering Setup State")
+        self._setup_done = False
         loop = asyncio.get_running_loop()
         self._setup_task = loop.create_task(self._setup())
 

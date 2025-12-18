@@ -14,7 +14,6 @@ class RacingState(State):
         self._use_simulator = controller.default_game_config.use_simulator
 
         self._kartDetector = None
-        self._playing = False
         self._formatter = ImageFormatter()
         self.sequence = 0
 
@@ -64,6 +63,7 @@ class RacingState(State):
 
     def on_enter(self):
         print("[State] - Entering Playing State")
+        self._playing = False
         loop = asyncio.get_running_loop()
         print("Created Loop:", loop)
         self._setup_task = loop.create_task(self._setup())
@@ -145,7 +145,10 @@ class RacingState(State):
                 await asyncio.sleep(sleep_time)
             else:
                 next_frame_time = now
-    
+
+        self.controller.switch_state(self.controller.post_race_state)
+        return    
+
     def create_update_payload(self):
         self.sequence += 1
 
