@@ -61,4 +61,5 @@ class InitializationState(State):
         self.controller.audio.load_sound(AudioSounds.boost, self.controller.base_dir + "/assets/sounds/boost.mp3")
         self.controller.audio.load_sound(AudioSounds.banana_throw , self.controller.base_dir + "/assets/sounds/banana_throw.mp3")
         self.controller.audio.load_sound(AudioSounds.itembox_raffle , self.controller.base_dir + "/assets/sounds/itembox_raffle.mp3")
+        self.controller.audio.load_sound(AudioSounds.final_lap , self.controller.base_dir + "/assets/sounds/final_lap.mp3")
         self.controller.audio.load_music(AudioMusic.goldmine, self.controller.base_dir + "/assets/music/goldmine.mp3")
