@@ -25,9 +25,7 @@ class InitializationState(State):
 
         # Initialize audio manager
         self.controller.audio = AudioController(enabled=self.controller.default_game_config.play_sounds)
-        self.controller.audio.load_sound(AudioSounds.race_start, self.controller.base_dir + "/assets/sounds/racestart.wav")
-        self.controller.audio.load_sound(AudioSounds.countdown, self.controller.base_dir + "/assets/sounds/countdown.wav")
-        self.controller.audio.load_music(AudioMusic.goldmine, self.controller.base_dir + "/assets/music/goldmine.mp3")
+        self.load_audio_assets()
         print("[Initialization] - Audio system initialized.")
 
         # Initialize Game Server
@@ -54,3 +52,13 @@ class InitializationState(State):
 
     async def update(self):
         pass
+
+    def load_audio_assets(self):
+        self.controller.audio.load_sound(AudioSounds.race_start, self.controller.base_dir + "/assets/sounds/racestart.wav")
+        self.controller.audio.load_sound(AudioSounds.countdown, self.controller.base_dir + "/assets/sounds/countdown.wav")
+        self.controller.audio.load_sound(AudioSounds.finish, self.controller.base_dir + "/assets/sounds/finish.mp3")
+        self.controller.audio.load_sound(AudioSounds.itembox_hit, self.controller.base_dir + "/assets/sounds/itembox_hit.mp3")
+        self.controller.audio.load_sound(AudioSounds.boost, self.controller.base_dir + "/assets/sounds/boost.mp3")
+        self.controller.audio.load_sound(AudioSounds.banana_throw , self.controller.base_dir + "/assets/sounds/banana_throw.mp3")
+        self.controller.audio.load_sound(AudioSounds.itembox_raffle , self.controller.base_dir + "/assets/sounds/itembox_raffle.mp3")
+        self.controller.audio.load_music(AudioMusic.goldmine, self.controller.base_dir + "/assets/music/goldmine.mp3")
