@@ -22,16 +22,17 @@
             "upper": [20, 255, 255]
         },
         {
-            "color": "blue",
-            "player_id": 1,
-            "lower": [100, 120, 255],
-            "upper": [140, 255, 255]
-        },
-        {
+
             "color": "green",
-            "player_id": 2,
+            "player_id": 1,
             "lower": [40, 70, 50],
             "upper": [80, 255, 255]
+        },
+        {
+            "color": "blue",
+            "player_id": 2,
+            "lower": [100, 120, 255],
+            "upper": [140, 255, 255]
         },
         {
             "color": "magenta",
