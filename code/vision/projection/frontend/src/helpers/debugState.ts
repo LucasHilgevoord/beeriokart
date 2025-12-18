@@ -10,8 +10,12 @@ export const debugState: GameState = {
         name: "Test",
         svg: "beeriokart-stadium.svg",
         playerStartPositions: [
-            { x: 100, y: 100 },
-            { x: 200, y: 200 }
+            { x: 950, y: 840 },
+            { x: 875, y: 960 },
+            { x: 800, y: 840 },
+            { x: 725, y: 960 },
+            { x: 650, y: 840 },
+            { x: 575, y: 960 }
         ],
         playerCardPositions: [
             { x: 650, y: 650 },

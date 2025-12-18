@@ -63,7 +63,7 @@ export class FinishLine {
                     offsetY + row * squareSize,
                     squareSize,
                     squareSize
-                ).fill(isBlack ? 0x000000 : 0xffffff);
+                ).fill(isBlack ? 0x000000 : 0x949494);
             }
         }
     }

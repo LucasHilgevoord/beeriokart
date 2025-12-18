@@ -238,6 +238,8 @@ export class Game {
 
         this.layers.circuit.Track?.setSize(trackW, trackH);
         await this.layers.circuit.Track?.setTrack(state.track.id, state.track.svg);
+        await this.layers.circuit.Track?.drawStartGrid(state.track.playerStartPositions ?? []);
+
         this.objectService.setupObjects(state);
     }
 

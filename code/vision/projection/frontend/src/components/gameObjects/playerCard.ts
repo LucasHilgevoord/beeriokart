@@ -145,14 +145,14 @@ export class PlayerCard extends GameObject {
     }
 
     private drawPlacement(placement: number) {
-        if (placement === this.currentPlacement) return;
+        if (placement === this.currentPlacement || placement == null) return;
         this.currentPlacement = placement;
 
-        if (placement < 1 || placement > 4) {
-            this.placementSprite.visible = false;
-            console.error(`Player placement is invalid: ${placement}`)
-            return;
-        }
+        // if (placement < 0 || placement > 3) {
+        //     this.placementSprite.visible = false;
+        //     console.error(`Player placement is invalid: ${placement}`)
+        //     return;
+        // }
 
         const texturePath = `/assets/objects/placements/${placement}.png`
         const texture = Assets.get(texturePath) as Texture;

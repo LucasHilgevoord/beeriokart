@@ -117,7 +117,7 @@ class RacingState(State):
                         if player.kart.id == kart.id:
                             previous_out_of_bound = bool(player.kart.is_out_of_bounds)
                             player.kart.position = kart.position
-                            kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
+                            player.kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
                                 kart.position
                             )
 
