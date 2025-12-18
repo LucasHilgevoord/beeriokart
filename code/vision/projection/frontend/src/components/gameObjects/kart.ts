@@ -66,11 +66,11 @@ export class Kart extends GameObject {
     {
         switch(playerId){
             case 0:
-                return 0x00FF00 // Green
-            case 1:
-                return 0x6666FF // Blue
-            case 2:
                 return 0xFFFF00 // Yellow
+            case 1:
+                return 0x00FF00 // Green
+            case 2:
+                return 0x6666FF // Blue
             case 3: 
                 return 0xFF00FF // Magenta
             default:
