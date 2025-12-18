@@ -39,7 +39,7 @@ export function onGameCountdown() {
 }
 
 export function onGamePlayerFinished(payload: {playerId: number;}) {
-    Bus.fire(Events.onPlayerFinished, payload);
+    Bus.fire(Events.onPlayerFinished, payload.playerId);
 }
 
 export function onGameAllPlayersFinished() {
