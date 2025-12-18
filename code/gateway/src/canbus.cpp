@@ -64,16 +64,18 @@ void CanBus::sendMessage(int i)
 
         if (xSemaphoreTake(playerMutex, portMAX_DELAY) == pdTRUE)
         {
-            memcpy(tx_frame.data, &player[i].canSender, sizeof(player[i].canSender));
-            printf("playerId: %d\n", player[i].canSender.player_id);
-            printf("itembtn: %d\n", player[i].canSender.item_btn);
-            if (MCP2515_sendMessageAfterCtrlCheck(&tx_frame) != ERROR_OK)
-            {
-                ESP_LOGE("CAN", "Failed to send message!");
-            }
-            else
-            {
-                ESP_LOGI("CAN", "Sent: message");
+            if (player[i].canSender.player_id <= MAX_PLAYERS){
+                memcpy(tx_frame.data, &player[i].canSender, sizeof(player[i].canSender));
+                printf("playerId: %d\n", player[i].canSender.player_id);
+                printf("itembtn: %d\n", player[i].canSender.item_btn);
+                if (MCP2515_sendMessageAfterCtrlCheck(&tx_frame) != ERROR_OK)
+                {
+                    ESP_LOGE("CAN", "Failed to send message!");
+                }
+                else
+                {
+                    ESP_LOGI("CAN", "Sent: message");
+                }
             }
         }
 

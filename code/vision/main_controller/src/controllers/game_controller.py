@@ -17,11 +17,14 @@ from states.pre_race_state import PreRaceState
 from states.racing_state import RacingState
 from utils.file_loader import load_json_as
 from models.game_state import GameConfig, GameState
-from states.end_state import EndState
+from states.post_race_state import PostRaceState
 from states.initialization_state import InitializationState
 from states.setup_state import SetupState
 from utils.types import CanBusRecvMessage
 from queue import Empty, Queue
+import asyncio
+
+
 
 class GameController:
     def __init__(self, base_dir):
@@ -32,6 +35,9 @@ class GameController:
         self.canbus = CanBus()
         self.canbus_thread = None
         self.q = Queue()
+
+        ## This is so I can stop the main loop
+        self.running = True
 
         self.state: State | None = None
         self.tranform_matrix = None
@@ -54,7 +60,7 @@ class GameController:
         self.setup_state = SetupState(self)
         self.pre_race_state = PreRaceState(self)
         self.racing_state = RacingState(self)
-        self.end_state = EndState(self)
+        self.post_race_state = PostRaceState(self)
 
     def reset_game(self):
         self.game = GameState()
@@ -126,17 +132,22 @@ class GameController:
 
 
     async def run(self):
-        self.switch_state(self.initialization_state)
-        self.canbus_thread = Thread(target=self.canbus.receive_message, args=(self.q,))
-        self.canbus_thread.start()
-        
-        while True:
-            if self.state is not None:
-                await self.state.update()
-            time.sleep(0.01)
+            self.switch_state(self.initialization_state)
+            self.canbus_thread = Thread(target=self.canbus.receive_message, args=(self.q,), daemon=True)
+            self.canbus_thread.start()
+            
+            while self.running:
+                if self.state is not None:
+                    await self.state.update()
+            await asyncio.sleep(0.01)  # non-blocking sleep
+
+
+
 
 
     def stop(self):
         self.canbus.stop()
+        print("Shutdown Canbus")
+
         if self.canbus_thread:
-            self.canbus_thread.join()
+            self.canbus_thread.join(timeout=2.0)

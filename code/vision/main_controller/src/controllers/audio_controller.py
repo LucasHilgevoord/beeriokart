@@ -17,7 +17,8 @@ class AudioController:
         self.audio_available = True
         if enabled: 
             try:
-                pygame.mixer.init()
+                # This is needed to work with audio of a raspberry pi
+                pygame.mixer.init(48000, -16, 1, 1024)
                 self.music_channel = pygame.mixer.Channel(0)
             except pygame.error as e:
                 print(f"[AudioController] - Audio device not found: {e}")

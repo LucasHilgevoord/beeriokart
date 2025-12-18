@@ -35,6 +35,7 @@ sudo apt-get install -y \
     openbox \
     unclutter \
     firefox-esr \
+    pulseaudio \
 
 # Configure auto-login for the user
 print_status "Configuring auto-login..."
