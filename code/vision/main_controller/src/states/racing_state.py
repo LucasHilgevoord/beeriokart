@@ -66,6 +66,7 @@ class RacingState(State):
         self._playing = False
         loop = asyncio.get_running_loop()
         print("Created Loop:", loop)
+        self.allPlayersFinished = False
         self._setup_task = loop.create_task(self._setup())
 
     def on_exit(self):
