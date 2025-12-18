@@ -72,7 +72,6 @@ export class Game {
         this.setCornerMarkersVisibility(false);
 
         this.onGameCountdown = Bus.addListener(Events.onGameCountdown, () => {
-            this.onGameCountdown.unsubscribe();
             this.startCountdown(state.countdownDuration);
         });
 
@@ -145,7 +144,17 @@ export class Game {
 
 
     private stopGame() {
+        this.resetGameListeners();
+    }
+
+    private resetGameListeners() {
+        this.onGameCountdown?.unsubscribe();
+        this.onGameStart?.unsubscribe();
         this.onGameDataUpdated?.unsubscribe();
+
+        this.onGameCountdown = undefined;
+        this.onGameStart = undefined;
+        this.onGameDataUpdated = undefined;
     }
     //#endregion
 
