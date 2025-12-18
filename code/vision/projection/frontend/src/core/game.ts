@@ -63,6 +63,7 @@ export class Game {
             onSetupComplete.unsubscribe();
             this.completeSetup(state)
             this.layers.circuit.drawFinish(state.track)
+            this.layers.circuit.drawCheckpoints(state.track.checkpoints)
         });
     }
 
