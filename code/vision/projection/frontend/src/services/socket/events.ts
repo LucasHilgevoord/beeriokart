@@ -15,6 +15,8 @@ export const ServerEvent = {
     gameStart: 'game:start',
     gameUpdate: 'game:update',
     gameCountdown: 'game:startCountdown',
+    gamePlayerFinished: 'game:playerFinished',
+    gameAllPlayersFinished: 'game:allPlayersFinished',
     socketStatus: 'socket:status',
     socketHeartbeat: 'socket:heartbeat',
 } as const;
@@ -35,6 +37,8 @@ export interface ServerEvents {
     [ServerEvent.socketStatus]: (payload: StatusMsg) => void;
     [ServerEvent.socketHeartbeat]: (serverTimeMs: number) => void;
     [ServerEvent.gameCountdown]: () => void;
+    [ServerEvent.gamePlayerFinished]: (payload: {playerId: number;}) => void;
+    [ServerEvent.gameAllPlayersFinished]: () => void;
 }
 
 export interface ClientEvents {
