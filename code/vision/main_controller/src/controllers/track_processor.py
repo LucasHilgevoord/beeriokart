@@ -18,7 +18,7 @@ from utils.constants import AudioSounds
 
 class TrackProcessor:
 	def __init__(self):
-	        self.audio = AudioController()
+        self.audio = AudioController()
 
     def setup(self, players: list[Player], 
               track: Track, 
@@ -39,8 +39,9 @@ class TrackProcessor:
         self._scheduled_itembox_respawns: dict[int, float] = {}
         self._last_active_itemboxes_state: List[Itembox] = deepcopy(track.itemboxes)
         self.allPlayersFinished: bool = False
+        self.firstPlayerOnFinalLap: bool = False
         self.game_server = GameServer()
-        
+
 
     def update(self, delta_time: float):
         self._check_itembox_respawns()
@@ -150,6 +151,10 @@ class TrackProcessor:
                 },
             )
             player.is_finished = True
+
+            if not self.firstPlayerOnFinalLap and self.lap_count > 2:
+                self.firstPlayerOnFinalLap = True
+                self.audio.play_sound(AudioSounds.final_lap)
 
             # Check if all players have finished
             all_finished = all(p.is_finished for p in self.players)

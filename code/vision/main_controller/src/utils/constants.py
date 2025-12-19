@@ -18,6 +18,7 @@ class AudioSounds:
     countdown = 'countdown'
     race_start = 'race_start'
     finish = 'finish'
+    final_lap = 'final_lap'
     itembox_hit = 'itembox_hit'
     boost = 'boost'
     banana_throw = 'banana_throw'
