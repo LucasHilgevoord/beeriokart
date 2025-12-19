@@ -9,7 +9,9 @@ export class PlayerCard extends GameObject {
 
     private itemSprite: Sprite;
     private placementSprite: Sprite;
+    private playerText: Text;
     private lapText: Text;
+    private finishedIcon: Sprite;
     
     // Card styling
     private width = 350;
@@ -37,6 +39,7 @@ export class PlayerCard extends GameObject {
     private currentLap: number = -1;
     private currentPlacement: number = -1;
     private currentItemId: number | null = null;
+    public isFinished: boolean = false;
 
     constructor(data: Player, position: Vec2, maxLap: number) {
         super(data.id);
@@ -49,6 +52,18 @@ export class PlayerCard extends GameObject {
         this.placementSprite = new Sprite();
         this.gfx.addChild(this.placementSprite);
 
+        this.playerText = new Text({
+            text: `Player #${data.id + 1}`,
+            style: {
+                fontSize: this.fontSize,
+                fill: this.textColor,
+            },
+        });
+        this.playerText.x = -this.width / 2 + this.padding;
+        this.playerText.y = -this.height / 2 + this.padding;
+        
+        this.gfx.addChild(this.playerText);
+
         this.lapText = new Text({
             text: "",
             style: {
@@ -57,6 +72,13 @@ export class PlayerCard extends GameObject {
             },
         });
         this.gfx.addChild(this.lapText);
+
+        this.finishedIcon = new Sprite();
+        const finishedTexture = Assets.get('/assets/objects/placements/finish-small.png') as Texture;
+        this.finishedIcon.texture = finishedTexture;
+        this.finishedIcon.anchor.set(0.5, 0.5);
+        this.finishedIcon.visible = false;
+        this.gfx.addChild(this.finishedIcon);
 
         this.gfx.addChild(this.itemBox);
         this.container.addChild(this.gfx);
@@ -85,13 +107,13 @@ export class PlayerCard extends GameObject {
         this.itemBox.y = this.boxY;
     }
 
-    private drawText(data: Player) {    
+    private drawLapText(data: Player) {    
         if (data.currentLap === this.currentLap) return;
         this.currentLap = data.currentLap;
 
-        this.lapText.text = `Player #${data.id}\nLap: ${data.currentLap}/${this.maxLap}`;
+        this.lapText.text = `Lap: ${data.currentLap}/${this.maxLap}`;
         this.lapText.x = -this.width / 2 + this.padding;
-        this.lapText.y = -this.height / 2 + this.padding;
+        this.lapText.y = -this.height / 2 + this.padding + 30;
     }
 
     private drawItemIcon(itemId: number | null) {
@@ -150,13 +172,28 @@ export class PlayerCard extends GameObject {
         this.placementSprite.y = this.placementY;
     }
 
+    public drawFinishedIcon() {
+        this.lapText.visible = false;
+        this.finishedIcon.visible = true;
+        this.itemBox.visible = false;
+        this.itemSprite.visible = false;
+        this.isFinished = true;
+    }   
+
     private flipCard() {
         this.container.scale.y = -1;
         this.container.scale.x = -1;
     }
 
+    public resetCard() {
+        this.isFinished = false;
+        this.lapText.visible = true;
+        this.finishedIcon.visible = false;
+        this.itemBox.visible = true;
+    }
+
     public update(data: Player) {
-        this.drawText(data);
+        this.drawLapText(data);
         this.drawItemIcon(data.itemInventory[0]);
         this.drawPlacement(data.currentPlacement);
     }

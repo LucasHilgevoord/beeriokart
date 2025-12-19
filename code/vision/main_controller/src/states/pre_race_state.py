@@ -11,14 +11,18 @@ class PreRaceState(State):
             player.kart.is_force_stop = True
             self.controller.canbus.send_controls(player)
 
+        print("[PRE-RACING] - Resetting UI...")
+        await self.controller.server.send_message_to_client(
+            KnownClients.Frontend, { "event": ServerMessages.gameResetUI }
+        )
         self.controller.audio.play_sound(AudioSounds.race_start, blocking=True)
-        self.request_start_signal()
 
+        self.request_start_signal()
         print("[PRE-RACING] - Sending countdown start signal to frontend...")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend, { "event": ServerMessages.startCountdown }
         )
-        
+
         print("[PRE-RACING] - Playing countdown sound...")
         self.controller.audio.play_sound(AudioSounds.countdown, blocking=True)
 

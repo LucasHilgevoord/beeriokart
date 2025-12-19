@@ -61,7 +61,7 @@ export class CornerMarkers {
         // Draw inner black border (around marker)
         const innerBorderStart = outerBorderCells * cellSize;
         const innerBorderSize = (matrixSize + 2 * innerBorderCells) * cellSize;
-        gfx.rect(innerBorderStart, innerBorderStart, innerBorderSize, innerBorderSize).fill(0x949494);
+        gfx.rect(innerBorderStart, innerBorderStart, innerBorderSize, innerBorderSize).fill(0xFFFFFF);
 
         // Draw the 5x5 marker
         const markerStart = (outerBorderCells + innerBorderCells) * cellSize;
@@ -69,7 +69,7 @@ export class CornerMarkers {
             for (let col = 0; col < matrixSize; col++) {
                 const x = markerStart + col * cellSize;
                 const y = markerStart + row * cellSize;
-                gfx.rect(x, y, cellSize, cellSize).fill(matrix[col][row] ? 0x000000 : 0x949494);
+                gfx.rect(x, y, cellSize, cellSize).fill(matrix[col][row] ? 0x000000 : 0xFFFFFF);
             }
         }
 
