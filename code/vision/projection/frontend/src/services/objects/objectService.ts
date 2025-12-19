@@ -89,10 +89,14 @@ export class ObjectService {
     }
 
     public clear() {
+        this.clearEntities();
+        this.container.removeChildren(); // Breaks Debug Mode
+    }
+    
+    public clearEntities() {
         this.playerCardFactory.clear();
         this.kartFactory.clear();
         this.itemboxFactory.clear();
         this.itemFactory.clear();
-        this.container.removeChildren(); // Breaks Debug Mode
     }
 }

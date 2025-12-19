@@ -47,10 +47,6 @@ export class Game {
             this.debugHelper.createInputHandlers();
         }
         
-        this.onResetUI = Bus.addListener(Events.onResetUI, () => {
-            this.resetUI();
-        })
-
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
 
@@ -89,6 +85,10 @@ export class Game {
             this.startCountdown(state.countdownDuration);
         });
 
+        this.onResetUI = Bus.addListener(Events.onResetUI, () => {
+            this.resetUI();
+        })
+
         this.onGameStart = Bus.addListener(Events.onGameStart, () => {
             this.onGameStart.unsubscribe();
             this.startGame();
@@ -107,9 +107,8 @@ export class Game {
 
         this.onAllPlayersFinished = Bus.addListener(Events.onAllPlayersFinished, () => {
             console.log("All players finished the race!");
-            this.onPlayerFinished?.unsubscribe();
-            this.onAllPlayersFinished?.unsubscribe();
-            
+            // this.onPlayerFinished?.unsubscribe();
+            // this.onAllPlayersFinished?.unsubscribe();
             this.showFinishUI();
         });
     }
@@ -178,12 +177,14 @@ export class Game {
         this.onGameDataUpdated?.unsubscribe();
         this.onPlayerFinished?.unsubscribe();
         this.onAllPlayersFinished?.unsubscribe();
+        this.onResetUI?.unsubscribe();
 
         this.onGameCountdown = undefined;
         this.onGameStart = undefined;
         this.onGameDataUpdated = undefined;
         this.onPlayerFinished = undefined;
         this.onAllPlayersFinished = undefined;
+        this.onResetUI = undefined;
     }
     //#endregion
 
@@ -295,7 +296,11 @@ export class Game {
     public resetUI() {
         for (let playerId = 0; playerId < 3; playerId++) {
             const playerCard = this.objectService.playerCardFactory.get(playerId);
-            playerCard?.resetCard();
+            if(playerCard) {
+                playerCard.isFinished = false;
+                playerCard.resetCard();
+            }
+            console.log(`Resetting playercard: ${playerCard}`)
         }
     }
 
