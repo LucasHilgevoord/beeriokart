@@ -11,9 +11,13 @@ from models.game_objects.track import Track
 from models.game_state import GameConfig
 from communication.canbus import CanBus
 from utils.types import Vector2D
-
+from controllers.audio_controller import AudioController
+from utils.constants import AudioSounds
 
 class TrackProcessor:
+    def __init__(self):
+        self.audio = AudioController()
+
     def setup(self, players: list[Player], track: Track, item_manager: ItemManager, game_config: GameConfig):
         self.players = players
         self.track = track
@@ -87,6 +91,8 @@ class TrackProcessor:
 
 
     def on_itembox_collected(self, player: Player, itembox: Itembox):
+        self.audio.play_sound(AudioSounds.itembox_hit)
+        # TODO: Maybe add raffle sound with a time span until item is received
         itembox.is_active = False
 
         # Give the player a random item if they have space
