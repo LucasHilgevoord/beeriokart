@@ -17,6 +17,11 @@ class ServerMessages:
 class AudioSounds:
     countdown = 'countdown'
     race_start = 'race_start'
+    finish = 'finish'
+    itembox_hit = 'itembox_hit'
+    boost = 'boost'
+    banana_throw = 'banana_throw'
+    itembox_raffle = 'itembox_raffle'
 
 class AudioMusic:
     goldmine = 'goldmine'

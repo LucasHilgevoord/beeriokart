@@ -59,7 +59,7 @@ class AudioController:
 
     # SFX METHODS
     def load_sound(self, key: str, path: str):
-        """Load a WAV/OGG sound effect."""
+        """Load a WAV/MP3 sound effect."""
         if not self.audio_available:
             return
         with self.lock:

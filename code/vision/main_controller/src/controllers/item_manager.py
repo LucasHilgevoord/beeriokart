@@ -4,10 +4,13 @@ from typing import List
 from communication.canbus import CanBus
 from models.game_objects.item import Item, ItemType
 from models.game_objects.player import Player
+from controllers.audio_controller import AudioController
+from utils.constants import AudioSounds
 
 class ItemManager:
     def __init__(self, canbus: CanBus):
         self.canbus = canbus
+        self.audio = AudioController()
 
     def setup(self, available_items: List[Item], players: List[Player]):
         self.available_items = available_items
@@ -76,6 +79,7 @@ class ItemManager:
         match item.type_id:
             case ItemType.BANANA.value:
                 self.on_banana_hit(hit_player=player, banana=item)
+                self.audio.play_sound(AudioSounds.banana_throw)
             case _:
                 print(f"Player {player.id} hit by an unknown item!")
         
@@ -116,6 +120,8 @@ class ItemManager:
         print(f"Player {player.id} speed boosted by Red Mushroom!")
         player.kart.is_boosting = True
         self.canbus.send_controls(player)
+        self.audio.play_sound(AudioSounds.boost)
+        
 
 
     def remove_red_mushroom_boost(self, player: Player):
