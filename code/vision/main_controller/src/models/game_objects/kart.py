@@ -28,6 +28,16 @@ class Kart:
             is_out_of_bounds=self.is_out_of_bounds,
             current_checkpoint_pos=current_checkpoint_pos if current_checkpoint_pos is not None else None,
         )
+    
+    def reset(self):
+        self.position = Vector2D(0, 0)
+        self.is_out_of_bounds = False
+        self.previous_out_of_bounds = False
+        self.current_checkpoint_pos = None
+        self.is_force_stop = False
+        self.is_boosting = False
+        self.is_slowed = False
+        self.stun_countdown_in_ms = 0
 
 
 @dataclass

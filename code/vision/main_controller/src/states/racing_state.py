@@ -66,6 +66,7 @@ class RacingState(State):
         self._playing = False
         loop = asyncio.get_running_loop()
         print("Created Loop:", loop)
+        self.controller.track_processor.allPlayersFinished = False
         self._setup_task = loop.create_task(self._setup())
 
     def on_exit(self):
@@ -103,7 +104,7 @@ class RacingState(State):
                     _, karts = self._kartDetector.detect_karts(formatted_frame)
 
             # Update all the managers
-            self.controller.track_observer.update()
+            await self.controller.track_observer.update()
             self.controller.track_processor.update(target_frame_time)
             self.controller.item_manager.update(target_frame_time)
 
@@ -118,11 +119,11 @@ class RacingState(State):
                             previous_out_of_bound = bool(player.kart.is_out_of_bounds)
                             player.kart.position = kart.position
                             player.kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
-                                kart.position
+                                player.kart.position
                             )
 
-                            if kart.is_out_of_bounds != previous_out_of_bound:
-                                self.controller.track_processor.on_player_out_of_bounds(player, kart.is_out_of_bounds)
+                            if player.kart.is_out_of_bounds != previous_out_of_bound:
+                                self.controller.track_processor.on_player_out_of_bounds(player, player.kart.is_out_of_bounds)
                     
                             if player.item_button_pressed:
                                 self.controller.item_manager.use_item(player, None)
@@ -146,7 +147,12 @@ class RacingState(State):
             else:
                 next_frame_time = now
 
-        self.controller.switch_state(self.controller.post_race_state)
+
+            # When all players finish, switch to post race
+            if (self.controller.track_processor.allPlayersFinished):
+                self._playing = False
+                self.controller.switch_state(self.controller.post_race_state)
+                break
         return    
 
     def create_update_payload(self):

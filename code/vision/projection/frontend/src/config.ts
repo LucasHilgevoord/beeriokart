@@ -10,7 +10,8 @@ export const config = {
         toggleFPS: 'f',
         toggleCountdown: 'c',
         debugUpdateGameState: 'u',
-        startGame: 's',
+        startGame: 'q',
         toggleCheckpoints: 'h',
+        finishPlayer: 'o'
     },
 };

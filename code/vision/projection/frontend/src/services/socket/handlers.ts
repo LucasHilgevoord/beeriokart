@@ -15,9 +15,16 @@ export function onServerMessage(message: ServerMessage) {
     case ServerEvent.socketStatus: return onSocketStatus(message.payload);
     case ServerEvent.socketHeartbeat: return onSocketHeartbeat(message.payload);
     case ServerEvent.gameCountdown: return onGameCountdown();
+    case ServerEvent.gamePlayerFinished: return onGamePlayerFinished(message.payload);
+    case ServerEvent.gameAllPlayersFinished: return onGameAllPlayersFinished();
+    case ServerEvent.gameResetUI: return onGameResetUI();
     default:
       console.warn('[onServerMessage] Unhandled event:', message.event, message.payload);
   }
+}
+
+export function onGameResetUI() {
+    Bus.fire(Events.onResetUI);
 }
 
 export function onGameSetup(payload: GameSetup) {
@@ -34,6 +41,14 @@ export function onGameStart() {
 
 export function onGameCountdown() {
     Bus.fire(Events.onGameCountdown);
+}
+
+export function onGamePlayerFinished(payload: {playerId: number;}) {
+    Bus.fire(Events.onPlayerFinished, payload.playerId);
+}
+
+export function onGameAllPlayersFinished() {
+    Bus.fire(Events.onAllPlayersFinished);
 }
 
 export function onGameUpdate(payload: GameUpdate) {

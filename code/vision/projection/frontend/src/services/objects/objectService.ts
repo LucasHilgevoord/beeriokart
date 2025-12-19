@@ -43,6 +43,8 @@ export class ObjectService {
     }
 
     public setupObjects(state: GameState) {
+        console.log('Setting up objects in objectService: ', state)
+
         this.playerCardPositions = state.track.playerCardPositions
             ? Object.values(state.track.playerCardPositions)
             : [];
@@ -52,7 +54,6 @@ export class ObjectService {
         this.container.addChild(this.kartFactory.container);
         this.container.addChild(this.playerCardFactory.container);
         this.container.addChild(this.itemFactory.container);
-
 
         this.kartFactory.sync(this.mapPlayersToKarts(state.players));
         this.itemboxFactory.sync(Object.values(state.itemboxes));
@@ -88,10 +89,14 @@ export class ObjectService {
     }
 
     public clear() {
+        this.clearEntities();
+        this.container.removeChildren(); // Breaks Debug Mode
+    }
+    
+    public clearEntities() {
         this.playerCardFactory.clear();
         this.kartFactory.clear();
         this.itemboxFactory.clear();
         this.itemFactory.clear();
-        this.container.removeChildren(); // Breaks Debug Mode
     }
 }

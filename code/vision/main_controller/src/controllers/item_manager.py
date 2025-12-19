@@ -22,10 +22,14 @@ class ItemManager:
         self._last_active_items_state = []
 
 
-    def give_random_item(self, player: Player) -> Item:
+    def give_random_item(self, player: Player):
         """Pick a random item from the list and give it to the player."""
         if not self.available_items:
             raise ValueError("No items available to give")
+        
+        if player.is_finished:
+            print("Player has finished, cannot give item.")
+            return
 
         # Pick a random item from the available items
         self.item_index += 1
@@ -35,16 +39,21 @@ class ItemManager:
         player.item_inventory.append(item)
 
         print(f"Player {player.id} received item: {item.name}")
-        return item
     
 
     def use_item(self, player: Player, item: Item | None):
+        if player.is_finished:
+            print("Player has finished, cannot use item.")
+            return
+
         if item is None:
             if len(player.item_inventory) > 0:
                 item = player.item_inventory[0]
             else:
                 print(f"player {player.id} has no item")
                 return
+            
+        ## TODO: Players are not allowed to throw items when they have finished.
 
         # Remove item from player's inventory
         player.item_inventory.remove(item)
@@ -128,6 +137,7 @@ class ItemManager:
 
         # Place the banana at the player's current position
         banana.position = player.kart.position
+        self.audio.play_sound(AudioSounds.banana_throw)
 
     def on_banana_hit(self, hit_player: Player, banana: Item):
         print(f"Player {hit_player.id} slipped on a Banana!")

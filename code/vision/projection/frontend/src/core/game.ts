@@ -8,6 +8,7 @@ import { DebugHelper } from '../helpers/debugHelper';
 import { GameUpdate } from '../models/game_updates/gameUpdate';
 import { GameState } from '../models/gameState';
 import { Countdown } from '../components/ui/countdown';
+import { Finish } from '../components/ui/finish';
 
 export class Game {
     public readonly app: Application;
@@ -20,12 +21,16 @@ export class Game {
     private countdown?: Countdown;
     private cornerMarkers: CornerMarkers | null = null;
     private debugHelper?: DebugHelper;
+    private finishUI?: Finish;
 
     /// Listeners
     private onGameSetupFetched?: any;
     private onGameStart?: any;
     private onGameDataUpdated?: any;
     private onGameCountdown?: any;
+    private onPlayerFinished?: any;
+    private onAllPlayersFinished?: any;
+    private onResetUI?: any;
 
     constructor() {
         this.app = new Application();
@@ -41,11 +46,16 @@ export class Game {
             this.debugHelper = new DebugHelper(this);
             this.debugHelper.createInputHandlers();
         }
-
+        
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
 
+            // If we were already in a game, stop it first and reset listeners
             // this.onGameSetupFetched.unsubscribe();
+            if (this.onGameSetupFetched) {
+                this.stopGame();
+            }
+
             console.log("Game: onGameSetupFetched");
             this.setupGame(state)
         });
@@ -75,6 +85,10 @@ export class Game {
             this.startCountdown(state.countdownDuration);
         });
 
+        this.onResetUI = Bus.addListener(Events.onResetUI, () => {
+            this.resetUI();
+        })
+
         this.onGameStart = Bus.addListener(Events.onGameStart, () => {
             this.onGameStart.unsubscribe();
             this.startGame();
@@ -85,6 +99,17 @@ export class Game {
         console.log("Game: State - Start");
         this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdate) => {
             this.objectService.updateObjects(update)
+        });
+
+        this.onPlayerFinished = Bus.addListener(Events.onPlayerFinished, (playerId: number) => {
+            this.setPlayerFinished(playerId);
+        });
+
+        this.onAllPlayersFinished = Bus.addListener(Events.onAllPlayersFinished, () => {
+            console.log("All players finished the race!");
+            // this.onPlayerFinished?.unsubscribe();
+            // this.onAllPlayersFinished?.unsubscribe();
+            this.showFinishUI();
         });
     }
 
@@ -142,7 +167,6 @@ export class Game {
         }
     }
 
-
     private stopGame() {
         this.resetGameListeners();
     }
@@ -151,10 +175,16 @@ export class Game {
         this.onGameCountdown?.unsubscribe();
         this.onGameStart?.unsubscribe();
         this.onGameDataUpdated?.unsubscribe();
+        this.onPlayerFinished?.unsubscribe();
+        this.onAllPlayersFinished?.unsubscribe();
+        this.onResetUI?.unsubscribe();
 
         this.onGameCountdown = undefined;
         this.onGameStart = undefined;
         this.onGameDataUpdated = undefined;
+        this.onPlayerFinished = undefined;
+        this.onAllPlayersFinished = undefined;
+        this.onResetUI = undefined;
     }
     //#endregion
 
@@ -197,6 +227,8 @@ export class Game {
             "/assets/objects/placements/2.png",
             "/assets/objects/placements/3.png",
             "/assets/objects/placements/4.png",
+            "/assets/objects/placements/finish-small.png",
+            "/assets/objects/placements/finish.png",
         ]);
     }
     
@@ -236,6 +268,40 @@ export class Game {
     public getCornerMarkersVisibility(): boolean {
         if (!this.cornerMarkers) return false;
         return this.cornerMarkers.getVisibility();
+    }
+    
+    public setPlayerFinished(playerId: number) {
+        console.log(`Player ${playerId} has finished the race!`);
+
+        // Update the player card to show finished status
+        const playerCard = this.objectService.playerCardFactory.get(playerId);
+        if (playerCard) {
+            playerCard.resetCard();
+            playerCard.isFinished = true;
+            playerCard.drawFinishedIcon();
+        }
+    }
+
+    public showFinishUI() {
+        console.log("Showing finish UI...");
+        if (!this.finishUI) {
+            const centerX = this.app.renderer.width / 2;
+            const centerY = this.app.renderer.height / 2;
+            this.finishUI = new Finish({ x: centerX, y: centerY });
+            this.app.stage.addChild(this.finishUI.gfx);
+        }
+        this.finishUI.showFinish();
+    }
+
+    public resetUI() {
+        for (let playerId = 0; playerId < 3; playerId++) {
+            const playerCard = this.objectService.playerCardFactory.get(playerId);
+            if(playerCard) {
+                playerCard.isFinished = false;
+                playerCard.resetCard();
+            }
+            console.log(`Resetting playercard: ${playerCard}`)
+        }
     }
 
     mount(element: HTMLElement) {
