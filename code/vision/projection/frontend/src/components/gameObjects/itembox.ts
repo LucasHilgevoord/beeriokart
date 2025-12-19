@@ -1,11 +1,11 @@
 import { AnimatedSprite, Assets } from "pixi.js";
 import { GameObject } from "./gameObject";
-import type { ItemBoxData } from "./types";
+import { Itembox as ItemboxData} from "../../models/game_objects/itembox";
 
-export class ItemBox extends GameObject {
+export class Itembox extends GameObject {
     private anim?: AnimatedSprite;
 
-    constructor(data: ItemBoxData) {
+    constructor(data: ItemboxData) {
         super(data.id);
 
         this.setPosition(data.position);
@@ -22,15 +22,12 @@ export class ItemBox extends GameObject {
         this.anim.play();
     }
     
-    public update(data: ItemBoxData) {
+    public setVisibility(isVisible: boolean) {
+        this.container.visible = isVisible;
+    }
+
+    public update(data: ItemboxData) {
         this.setPosition(data.position);
-    }
-
-    public pickup() {
-        this.container.visible = false;
-    }
-
-    public revive() {
-        this.container.visible = true;
+        this.setVisibility(data.isActive)
     }
 }

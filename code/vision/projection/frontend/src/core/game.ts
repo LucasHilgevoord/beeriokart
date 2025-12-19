@@ -2,11 +2,13 @@ import { Application, Assets } from 'pixi.js';
 import { LayerManager } from '../layers/layoutManager';
 import { CornerMarkers } from '../helpers/cornerMarkers';
 import { Bus, Events } from '../services/eventbus/bus';
-import { GameState } from './store';
 import { ObjectService } from '../services/objects/objectService'
-import { GameTriggerDTO, GameUpdateDTO } from '../services/socket/dtos';
 import { SplashScreen } from '../components/ui/splashscreen';
 import { DebugHelper } from '../helpers/debugHelper';
+import { GameUpdate } from '../models/game_updates/gameUpdate';
+import { GameState } from '../models/gameState';
+import { Countdown } from '../components/ui/countdown';
+import { Finish } from '../components/ui/finish';
 
 export class Game {
     public readonly app: Application;
@@ -16,20 +18,24 @@ export class Game {
     private readonly enableDebug: boolean = true;
 
     private splashScreen?: SplashScreen;
+    private countdown?: Countdown;
     private cornerMarkers: CornerMarkers | null = null;
     private debugHelper?: DebugHelper;
-
+    private finishUI?: Finish;
 
     /// Listeners
     private onGameSetupFetched?: any;
     private onGameStart?: any;
     private onGameDataUpdated?: any;
-    private onGameTrigger?: any;
+    private onGameCountdown?: any;
+    private onPlayerFinished?: any;
+    private onAllPlayersFinished?: any;
+    private onResetUI?: any;
 
     constructor() {
         this.app = new Application();
         this.layers = new LayerManager();
-        this.objectService = new  ObjectService();
+        this.objectService = new ObjectService();
     }
 
     async init() {
@@ -40,11 +46,16 @@ export class Game {
             this.debugHelper = new DebugHelper(this);
             this.debugHelper.createInputHandlers();
         }
-
+        
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
 
+            // If we were already in a game, stop it first and reset listeners
             // this.onGameSetupFetched.unsubscribe();
+            if (this.onGameSetupFetched) {
+                this.stopGame();
+            }
+
             console.log("Game: onGameSetupFetched");
             this.setupGame(state)
         });
@@ -53,22 +64,30 @@ export class Game {
     //#region Game States
     private async setupGame(state: GameState) {
         this.stopGame();
-
         console.log("Game: State - Setup", state);
-        await this.loadAssets();
         await this.setupScene(state);
 
         this.setCornerMarkersVisibility(true);
 
         let onSetupComplete = Bus.addListener(Events.onGameSetupComplete, () => {
             onSetupComplete.unsubscribe();
-            this.completeSetup()
+            this.completeSetup(state)
+            this.layers.circuit.drawFinish(state.track)
+            this.layers.circuit.drawCheckpoints(state.track.checkpoints)
         });
     }
 
-    private completeSetup() {
+    private completeSetup(state: GameState) {
         console.log("Game: State - Setup Completed");
         this.setCornerMarkersVisibility(false);
+
+        this.onGameCountdown = Bus.addListener(Events.onGameCountdown, () => {
+            this.startCountdown(state.countdownDuration);
+        });
+
+        this.onResetUI = Bus.addListener(Events.onResetUI, () => {
+            this.resetUI();
+        })
 
         this.onGameStart = Bus.addListener(Events.onGameStart, () => {
             this.onGameStart.unsubscribe();
@@ -78,14 +97,33 @@ export class Game {
 
     private async startGame() {
         console.log("Game: State - Start");
-        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdateDTO) => {
+        this.onGameDataUpdated = Bus.addListener(Events.onGameDataUpdated, (update: GameUpdate) => {
             this.objectService.updateObjects(update)
         });
 
-        this.onGameTrigger = Bus.addListener(Events.onGameTrigger, (event: GameTriggerDTO) => {
-            console.log("OnTrigger");
-            this.onTrigger(event);
+        this.onPlayerFinished = Bus.addListener(Events.onPlayerFinished, (playerId: number) => {
+            this.setPlayerFinished(playerId);
         });
+
+        this.onAllPlayersFinished = Bus.addListener(Events.onAllPlayersFinished, () => {
+            console.log("All players finished the race!");
+            // this.onPlayerFinished?.unsubscribe();
+            // this.onAllPlayersFinished?.unsubscribe();
+            this.showFinishUI();
+        });
+    }
+
+    private async createCountdown(countdownDuration: number) {
+        const centerX = this.app.renderer.width / 2;
+        const centerY = this.app.renderer.height / 2;
+        this.countdown = new Countdown({
+            x: centerX,
+            y: centerY,
+            size: 150,
+            timerDuration: countdownDuration,
+        });
+        this.app.stage.addChild(this.countdown.gfx);
+        await this.countdown.startCountdown();
     }
 
     private createSplashScreen() {
@@ -113,6 +151,14 @@ export class Game {
         }
     }
 
+    public async startCountdown(countdownDuration: number) {
+        if(this.countdown) {
+            await this.countdown.startCountdown();
+        } else {
+            await this.createCountdown(countdownDuration);
+        }
+    }
+
     public toggleSplashScreen() {
         if (this.splashScreen) {
             this.removeSplashScreen();
@@ -121,25 +167,24 @@ export class Game {
         }
     }
 
-
-    private onTrigger(event: GameTriggerDTO) {
-        // TODO: Should probably not be a string but fine for now.
-        switch (event.name) {
-            case 'itemBoxPicked':
-                const itembox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
-                if(itembox) {itembox.pickup();}
-                break;
-            case 'reviveItemBox':
-                const reviveItemBox = this.objectService.itemBoxFactory.get(event.args.itemBoxId);
-                if(reviveItemBox) {reviveItemBox.revive();}
-            default:
-                break;
-        }
+    private stopGame() {
+        this.resetGameListeners();
     }
 
-    private stopGame() {
+    private resetGameListeners() {
+        this.onGameCountdown?.unsubscribe();
+        this.onGameStart?.unsubscribe();
         this.onGameDataUpdated?.unsubscribe();
-        this.onGameTrigger?.unsubscribe();
+        this.onPlayerFinished?.unsubscribe();
+        this.onAllPlayersFinished?.unsubscribe();
+        this.onResetUI?.unsubscribe();
+
+        this.onGameCountdown = undefined;
+        this.onGameStart = undefined;
+        this.onGameDataUpdated = undefined;
+        this.onPlayerFinished = undefined;
+        this.onAllPlayersFinished = undefined;
+        this.onResetUI = undefined;
     }
     //#endregion
 
@@ -148,11 +193,13 @@ export class Game {
 
         await this.app.init({
             background: 0x000000,
+            powerPreference: 'high-performance',
+            preserveDrawingBuffer: false,
             resizeTo: window,
-            // antialias: true,
+            antialias: false,
         });
-
-
+        
+        await this.loadAssets();
         this.createSplashScreen();
         
         // Setup layers and handle resizing
@@ -169,26 +216,35 @@ export class Game {
         // TODO: this should probably be converted to a AssetManager?
         await Assets.load([
             "/assets/objects/itembox/itembox-spritesheet.json",
+            "/assets/logo/beeriokart-logo.png",
+            "/assets/objects/items/0.png",
+            "/assets/objects/items/1.png",
+            "/assets/objects/items/2.png",
+            "/assets/objects/items/3.png",
+            "/assets/objects/items/4.png",
+            "/assets/objects/items/5.png",
+            "/assets/objects/placements/1.png",
+            "/assets/objects/placements/2.png",
+            "/assets/objects/placements/3.png",
+            "/assets/objects/placements/4.png",
+            "/assets/objects/placements/finish-small.png",
+            "/assets/objects/placements/finish.png",
         ]);
     }
     
     private async setupScene(state: GameState) {
-        const trackW = state.track.dimensions?.width ?? 1900;
-        const trackH = state.track.dimensions?.height ?? 900;
+        const trackW = state.projectorResolution.width ?? 800;
+        const trackH = state.projectorResolution.height ?? 500;
         this.layers.circuit.setSize(trackW, trackH);
 
-        // TODO: For testing we just center the track
         this.layers.circuit.setPosition(
             (this.app.renderer.width - trackW) / 2,
             (this.app.renderer.height - trackH) / 2,
         );
-        // this.layers.circuit.setPosition(
-        //     state.track.dimensions?.centerPos.x ?? (this.app.renderer.width - trackW) / 2,
-        //     state.track.dimensions?.centerPos.y ?? (this.app.renderer.height - trackH) / 2,
-        // );
 
         this.layers.circuit.Track?.setSize(trackW, trackH);
-        await this.layers.circuit.Track?.setTrack(state.track.id);
+        await this.layers.circuit.Track?.setTrack(state.track.id, state.track.svg);
+        await this.layers.circuit.Track?.drawStartGrid(state.track.playerStartPositions ?? []);
 
         this.objectService.setupObjects(state);
     }
@@ -212,6 +268,40 @@ export class Game {
     public getCornerMarkersVisibility(): boolean {
         if (!this.cornerMarkers) return false;
         return this.cornerMarkers.getVisibility();
+    }
+    
+    public setPlayerFinished(playerId: number) {
+        console.log(`Player ${playerId} has finished the race!`);
+
+        // Update the player card to show finished status
+        const playerCard = this.objectService.playerCardFactory.get(playerId);
+        if (playerCard) {
+            playerCard.resetCard();
+            playerCard.isFinished = true;
+            playerCard.drawFinishedIcon();
+        }
+    }
+
+    public showFinishUI() {
+        console.log("Showing finish UI...");
+        if (!this.finishUI) {
+            const centerX = this.app.renderer.width / 2;
+            const centerY = this.app.renderer.height / 2;
+            this.finishUI = new Finish({ x: centerX, y: centerY });
+            this.app.stage.addChild(this.finishUI.gfx);
+        }
+        this.finishUI.showFinish();
+    }
+
+    public resetUI() {
+        for (let playerId = 0; playerId < 3; playerId++) {
+            const playerCard = this.objectService.playerCardFactory.get(playerId);
+            if(playerCard) {
+                playerCard.isFinished = false;
+                playerCard.resetCard();
+            }
+            console.log(`Resetting playercard: ${playerCard}`)
+        }
     }
 
     mount(element: HTMLElement) {

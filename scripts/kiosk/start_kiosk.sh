@@ -24,8 +24,15 @@ print_error() { echo -e "${RED}[KIOSK]${NC} $1"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/config.sh"
 
-# Start npm server
-"$SCRIPT_DIR/start_frontend.sh" &
+if [ "$USE_DEV_SERVER" = true ]; then
+    print_status "Starting development server..."
+    KIOSK_URL="$DEV_SERVER_URL"
+    "$SCRIPT_DIR/start_frontend.sh" &
+else
+    print_status "Using production NGINX server at $NGINX_SERVER_URL"
+    KIOSK_URL="$NGINX_SERVER_URL"
+fi
+
 
 
 print_status "Starting single display kiosk..."
@@ -85,44 +92,47 @@ fi
 print_status "Using display: $DISPLAY1"
 xrandr --output "$DISPLAY1" --auto --primary
 
-# Start Chromium
-print_status "Starting Chromium in fullscreen mode..."
-chromium-browser \
-    --app="$KIOSK_URL" \
-    --start-fullscreen \
-    --auto-open-devtools-for-tabs \
-    --noerrdialogs \
-    --disable-infobars \
-    --disable-session-crashed-bubble \
-    --disable-restore-session-state \
-    --disable-background-timer-throttling \
-    --disable-renderer-backgrounding \
-    --disable-backgrounding-occluded-windows \
-    --disable-features=TranslateUI \
-    --disable-component-extensions-with-background-pages \
-    --disable-features=VizDisplayCompositor \
-    --force-device-scale-factor="$KIOSK_ZOOM" \
-    --user-data-dir="/tmp/chromium-kiosk" &
+print_status "Waiting for frontend to be ready at $KIOSK_URL..."
+for i in {1..120}; do
+  if curl -s -o /dev/null -L "$KIOSK_URL"; then
+    print_success "Frontend is up"
+    break
+  fi
+  sleep 1
+done
 
-# print_status "Starting Chromium in kiosk mode..."
-# chromium-browser \
-#     --kiosk \
-#     --noerrdialogs \
-#     --disable-infobars \
-#     --disable-session-crashed-bubble \
-#     --disable-restore-session-state \
-#     --disable-background-timer-throttling \
-#     --disable-renderer-backgrounding \
-#     --disable-backgrounding-occluded-windows \
-#     --disable-features=TranslateUI \
-#     --disable-component-extensions-with-background-pages \
-#     --disable-web-security \
-#     --disable-features=VizDisplayCompositor \
-#     --force-device-scale-factor="$KIOSK_ZOOM" \
-#     --user-data-dir="/tmp/chromium-kiosk" \
-#     --no-sandbox \
-#     "$KIOSK_URL" & \
-# TODO: Remove devtools on publish
+# Start Firefox ESR
+print_status "Starting Firefox ESR in kiosk mode..."
+
+# Clean, throwaway profile
+FIREFOX_PROFILE=/tmp/firefox-kiosk
+mkdir -p "$FIREFOX_PROFILE"
+
+# Persist prefs
+cat > "$FIREFOX_PROFILE/user.js" <<EOF
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.page", 1);
+user_pref("browser.startup.homepage", "$KIOSK_URL");
+user_pref("browser.sessionstore.resume_session_once", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+user_pref("toolkit.winRegisterApplicationRestart", false);
+user_pref("browser.tabs.warnOnOpen", false);
+user_pref("layout.css.devPixelsPerPx", "${KIOSK_ZOOM:-1.0}");
+EOF
+
+# Launch Firefox
+export MOZ_USE_XINPUT2=1
+export MOZ_DISABLE_RDD_SANDBOX=1
+export MOZ_X11_EGL=1
+
+firefox-esr \
+  --kiosk "$KIOSK_URL" \
+  --private-window \
+  --new-instance \
+  --no-remote \
+  --profile "$FIREFOX_PROFILE" &
+
 
 print_success "Single display kiosk started!"
 

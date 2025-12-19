@@ -50,7 +50,7 @@ export class SplashScreen {
     }
 
     public async setSplashImage(src: string) {
-        const texture = (await Assets.load(src)) as Texture;
+        const texture = (await Assets.get(src)) as Texture;
         const sprite = new Sprite(texture);
         sprite.anchor.set(0.5);
         this.imageSprite?.destroy();

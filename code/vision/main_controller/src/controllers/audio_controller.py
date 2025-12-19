@@ -1,0 +1,82 @@
+import threading
+import time
+import pygame
+
+class AudioController:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            with cls._lock:
+                if not cls._instance:
+                    cls._instance = super(AudioController, cls).__new__(cls)
+        return cls._instance
+
+    def __init__(self, enabled: bool = True):
+        self.audio_available = True
+        if enabled: 
+            try:
+                # This is needed to work with audio of a raspberry pi
+                pygame.mixer.init(48000, -16, 1, 1024)
+                self.music_channel = pygame.mixer.Channel(0)
+            except pygame.error as e:
+                print(f"[AudioController] - Audio device not found: {e}")
+                self.audio_available = False
+        else:
+            self.audio_available = False
+
+        self.sfx = {}
+        self.music = {}
+        self.lock = threading.RLock()
+
+    
+    # MUSIC METHODS
+    def load_music(self, key: str, path: str):
+        """Register a music file path (MP3/WAV)."""
+        if not self.audio_available:
+            return
+        with self.lock:
+            self.music[key] = path
+
+    def start_music(self, key: str, loop: bool = False):
+        """Play background music. Can be stopped or looped."""
+        if not self.audio_available:
+            return
+        with self.lock:
+            if key not in self.music:
+                raise KeyError(f"Music '{key}' not loaded")
+            path = self.music[key]
+
+        pygame.mixer.music.load(path)
+        pygame.mixer.music.play(-1 if loop else 0)
+
+    def stop_music(self):
+        """Stop background music immediately."""
+        if not self.audio_available:
+            return
+        pygame.mixer.music.stop()
+
+    # SFX METHODS
+    def load_sound(self, key: str, path: str):
+        """Load a WAV/MP3 sound effect."""
+        if not self.audio_available:
+            return
+        with self.lock:
+            self.sfx[key] = pygame.mixer.Sound(path)
+
+    def play_sound(self, key: str, blocking: bool = False):
+        """Play a sound either blocking or non-blocking."""
+        if not self.audio_available:
+            return
+        with self.lock:
+            if key not in self.sfx:
+                raise KeyError(f"SFX '{key}' not loaded")
+            sound = self.sfx[key]
+
+        if blocking:
+            channel = sound.play()
+            while channel.get_busy():
+                time.sleep(0.01)
+        else:
+            sound.play()

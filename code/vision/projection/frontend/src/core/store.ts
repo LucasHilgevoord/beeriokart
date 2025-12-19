@@ -1,22 +1,20 @@
+import { ProjectorResolution } from '../models/game_objects/projector';
+import { Track } from '../models/game_objects/track';
+import { GameSetup } from '../models/game_updates/gameSetup';
+import { GameUpdate } from '../models/game_updates/gameUpdate';
+import { GameState } from '../models/gameState';
 import { Bus, Events } from '../services/eventbus/bus';
-import type { KartDTO, ItemBoxDTO, GameUpdateDTO, GameSetupDTO, TrackDTO } from '../services/socket/dtos';
-
-export type GameState = {
-    track: TrackDTO;
-    karts: Record<number, KartDTO>;
-    itemBoxes: Record<number, ItemBoxDTO>;
-    state: null; // TODO (Setup, Ingame, Paused, etc.)
-    sequence: number;
-    timestamp: number;
-};
 
 /** Create an initial empty game state */
 function createGameState(): GameState {
     return {
-        track: {} as TrackDTO,
-        karts: {},
-        itemBoxes: {},
-        state: null, // TODO
+        countdownDuration: 0,
+        projectorResolution: {} as ProjectorResolution,
+        lapCount: 0,
+        track: {} as Track,
+        players: {},
+        itemboxes: {},
+        items: {},
         sequence: 0,
         timestamp: 0,
     };
@@ -33,18 +31,24 @@ export const gameState = {
     }
 }
 
-export function setupGameState(setupData: GameSetupDTO) {
-    console.log("Setting up game state...");
+export function setupGameState(setupData: GameSetup) {
+    console.log("Setting up game state...", setupData);
     let newState = gameState.set(state => {
+        state.projectorResolution = setupData.projectorResolution;
         state.track = setupData.track;
+        state.lapCount = setupData.lapCount;
+        state.countdownDuration = setupData.countdownDuration;
 
-        state.karts = Object.fromEntries(
-            (setupData.objects.karts ?? []).map(kart => [kart.id, kart])
+        // Put the kart data into the records
+        state.players = Object.fromEntries(
+            (setupData.objects.players ?? []).map(player => [player.id, player])
         );
 
-        state.itemBoxes = Object.fromEntries(
-            (setupData.objects.itemBoxes ?? []).map(b => [b.id, b])
+        // Put the itemboxes into the records
+        state.itemboxes = Object.fromEntries(
+            (setupData.objects.itemboxes ?? []).map(b => [b.id, b])
         );
+
         state.sequence = 0;
         state.timestamp = setupData.timestamp;
         return state;
@@ -53,15 +57,15 @@ export function setupGameState(setupData: GameSetupDTO) {
     Bus.fire(Events.onGameSetupDataFetched, newState);
 }
 
-export function updateGameState(data: GameUpdateDTO) {
+export function updateGameState(data: GameUpdate) {
     gameState.set(state => {
-        data.updates?.karts?.forEach(kart => { state.karts[kart.id] = kart; });
-        data.updates?.itemBoxes?.forEach(itembox => { state.itemBoxes[itembox.id] = itembox; });
+        data.updates?.players?.forEach(player => { state.players[player.id] = player; });
+        data.updates?.itemboxes?.forEach(itembox => { state.itemboxes[itembox.id] = itembox; });
+        data.updates?.items?.forEach(item => { state.items[item.id] = item; });
 
         state.sequence = data.sequence;
         state.timestamp = data.timestamp;
         return state;
     });
-
     Bus.fire(Events.onGameDataUpdated, data);
 }

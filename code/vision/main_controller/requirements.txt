@@ -1,3 +1,8 @@
 python-socketio
 fastapi
 uvicorn
+cairosvg
+opencv-contrib-python==4.10.0.84
+dacite
+python-can
+pygame

@@ -6,3 +6,9 @@ __pycache__/
 node_modules/
 package-lock.json
 **/dist/
+**/.idea/
+code/kart/kartV2/sdkconfig.dfrobot_firebeetle2_esp32s3
+*.dfrobot_firebeetle2_esp32s3
+code/gateway/build/CMakeFiles
+code/gateway/build/CMakeCache.txt
+code/gateway/build/.cmake

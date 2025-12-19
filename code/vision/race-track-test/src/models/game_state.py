@@ -1,0 +1,19 @@
+from dataclasses import dataclass
+from typing import List
+from utils.types import ProjectorResolution
+from models.game_objects.player import Player
+from models.game_objects.track import Track
+
+@dataclass
+class GameState:
+    projector_resolution: ProjectorResolution | None = None
+    track: Track | None = None
+    lap_count: int | None = None
+    players: List[Player] | None = None
+
+@dataclass
+class GameConfig:
+    max_players: int
+    lap_count: int
+    projector_resolution: ProjectorResolution
+    max_items_in_inventory: int

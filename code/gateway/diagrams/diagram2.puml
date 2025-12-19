@@ -1,0 +1,120 @@
+@startuml
+
+' =========================
+' CAN bus package
+' =========================
+package Canbus {
+    class CanBus {
+        +ret: esp_err_t
+        +total: float
+        *SPI_Init(): bool
+        *init(): void
+        *sendMessage(int i): void
+        *receiveMessage(): void
+        *interrupt_receiveMessage(): void
+    }
+
+
+
+}
+
+' =========================
+' ESP-NOW Sender package
+' =========================
+package EspNowSender {
+    class EspnowSender {
+        +addEspNowPeer(const uint8_t address[6]): bool
+        +setup(): void
+        +sendControllerDataToPeer(size_t peerIndex, const KartControllerData& data): void
+        +sendControllerDataToAll(const KartControllerData& data): void
+    }
+
+}
+
+' =========================
+' ESP-NOW Receiver package
+' =========================
+' package EspNowReceiver {
+'     class EspnowReceiver {
+'         +setup(): void
+'         +onDataReceived(const void* data, size_t len): void
+'     }
+
+' }
+
+' =========================
+' PS4 Handler package
+' =========================
+package PS4 {
+    class PS4Handler {
+        +setup(): void
+        +update(): void
+    }
+}
+
+
+
+struct KartControllerData {
+    +joystick_x: float
+    +joystick_y: float
+    +throttle: float
+    +horn: bool
+    +player_id: int
+    +item: bool
+}
+
+struct CarCommand {
+    +rotation: float
+    +throttle: float
+    +boost: bool
+    +horn: bool
+    +player_id: int
+    +force_stop: bool
+}
+
+struct sendControls {
+    +player_id: int
+    +itemBtn: bool
+}
+
+struct receiveControls {
+    +player_id: int
+    +force_stop: bool
+    +boost_active: bool
+}
+
+struct Players
+{
+    +KartControllerData controllerData;
+    +sendControls canSender;
+    +receiveControls canRecv;
+}
+
+class NetworkConfig {
+    +PEER_ADDRESSES[][6]: uint8_t
+    +PEER_COUNT: size_t
+    +CHANNEL: uint8_t
+    +ENCRYPT: bool
+}
+
+
+
+PS4Handler --> KartControllerData : creates
+
+TaskPS4 --> PS4Handler : calls updatePs4Handler()
+TaskCanbus --> CanBus : calls sendMessage()/receiveMessage()
+Canbus --> canSender : data to send to canbus
+TaskEspNow --> EspnowSender : calls sendControllerDataToPeer()
+EspnowSender <-- KartControllerData : Reads KartControllerData
+receiveControls --> EspNowSender : Convert the received data to send to kart
+
+
+EspNowSender --> CarCommand : sends CarCommand Data to Kart
+CarCommand --> "Remote Car" : KartControllerData
+
+
+KartControllerData --> canSender : data from controller to canSender
+
+canSender --> sendControls
+
+@enduml

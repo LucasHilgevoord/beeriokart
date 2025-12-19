@@ -1,11 +1,15 @@
 import { Container } from "pixi.js";
-import type { Vec2 } from "./types";
+import { Vec2 } from "../../models/utils";
 
 export abstract class GameObject {
     public readonly container = new Container();
     constructor(public readonly id: number) { }
 
     public setPosition(p: Vec2) {
+        if (p === undefined || p.x === undefined || p.y === undefined) {
+            console.log("Invalid position provided:", p);
+            return;
+        }
         this.container.position.set(p.x, p.y);
     }
 

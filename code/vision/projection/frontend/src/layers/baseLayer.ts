@@ -1,5 +1,4 @@
 import { Container, Graphics } from "pixi.js";
-import { SplashScreen } from "../components/ui/splashscreen";
 
 export class BaseLayer {
     protected _w = 0; 
@@ -15,7 +14,6 @@ export class BaseLayer {
     protected debugGfx = new Graphics();
     protected debugBorderColor = 0x2ee6a6;
     private border = { width: 2, color: this.debugBorderColor, alpha: 0.8 };
-    private splashScreen?: SplashScreen;
 
     constructor() {
         if (this.showDebug)

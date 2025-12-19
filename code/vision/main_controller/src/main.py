@@ -1,25 +1,18 @@
-import threading
+import os
 import asyncio
 from controllers.game_controller import GameController
 
-game = GameController()
-def run_game():
-    asyncio.run(game.run())
-threading.Thread(target=run_game).start()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+game = GameController(BASE_DIR)
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(game.run())
+    except KeyboardInterrupt:
+        print("KeyboardInterrupt caught")
+    finally:
+        game.stop()
+        print("Game exited cleanly.")
 
 
-# from communication.canbus import CanBus
-# import time
 
-
-# can_bus = CanBus()
-
-# try:
-#     while True:
-#         can_bus.sendMessage()
-#         can_bus.receiveMessage()
-#         time.sleep(1)  # adjust your loop delay as needed
-# except KeyboardInterrupt:
-#     print("\nCtrl+C detected, shutting down CAN bus...")
-#     can_bus.bus.shutdown()
-#     print("CAN bus shutdown complete.")

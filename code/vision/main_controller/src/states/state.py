@@ -1,23 +1,23 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from controllers.game_controller import GameController
 
 class State(ABC):
+    controller: Optional["GameController"] = None
+
+    def __init__(self, controller: "GameController"):
+        self.controller = controller
+
     @abstractmethod
-    def on_enter(self, controller: "GameController"):
+    def on_enter(self):
         pass
 
     @abstractmethod
-    def on_exit(self, controller: "GameController"):
+    def on_exit(self):
         pass
 
     @abstractmethod
-    def handle(self, message, data):
-        print("Handle not implemented in state")
-        pass
-
-    @abstractmethod
-    async def update(self, controller: "GameController"):
+    async def update(self):
         pass

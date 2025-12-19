@@ -1,17 +1,18 @@
 import { BaseLayer } from "./baseLayer";
 import { Track } from "../components/ui/track";
-import { ObjectService } from "../services/objects/objectService";
-
+import { FinishLine } from "../components/ui/finishLine";
+import { Track as TrackData } from "../models/game_objects/track";
+import { Checkpoint } from "../models/game_objects/checkpoint";
+import { Checkpoints } from "../components/ui/checkpoints";
 export class CircuitLayer extends BaseLayer {
     private track?: Track;
+    private finishLine?: FinishLine;
+    private checkpoints?: Checkpoints;
     public get Track () { return this.track; }
-
-    public readonly objects = new ObjectService();
 
     constructor() {
         super();
         this.createTrack();
-        this.container.addChild(this.objects.container);
     }
 
     public createTrack() {
@@ -38,7 +39,24 @@ export class CircuitLayer extends BaseLayer {
        return this.track?.getCorners().map(({ x, y }) => this.circuitToScreen(x, y)) ?? [];
     }
 
-    public nextTrack() {
-        this.track?.nextTrack();
+    public changeTrack(id: number, svg: string) {
+        this.track?.changeTrack(id, svg);
     }
+    
+    public drawFinish(trackData: TrackData)
+    {
+        if(!this.finishLine) {
+            const finishLine: Checkpoint = trackData.checkpoints[0];
+            this.finishLine = new FinishLine(finishLine);
+            this.container.addChildAt(this.finishLine.view, 0);
+        }
+        this.finishLine.drawFinishLine();
+    }
+
+    public drawCheckpoints(checkpoints: Checkpoint[]) { 
+        this.checkpoints = new Checkpoints(checkpoints) 
+        this.container.addChildAt(this.checkpoints.view, 1);
+    }
+
+    public toggleCheckpoints() { this.checkpoints?.toggle() };
 }

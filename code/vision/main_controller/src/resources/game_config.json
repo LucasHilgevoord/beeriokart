@@ -1,0 +1,44 @@
+{
+    "max_players": 4,
+    "lap_count": 3,
+    "selected_map": 1,
+    "projector_resolution": {
+        "width": 1920,
+        "height": 1080
+    },
+    "max_items_in_inventory": 1,
+    "play_sounds": true,
+    "use_default_setup": false,
+    "countdown_duration": 3,
+    "debug_mode": true,
+    "use_simulator": false,
+    "default_player_count": 2,
+    "default_simulation_player_count": 4,
+    "color_ranges":[
+        {
+            "color": "orange",
+            "player_id": 0,
+            "lower": [5, 120, 100],
+            "upper": [20, 255, 255]
+        },
+        {
+
+            "color": "green",
+            "player_id": 1,
+            "lower": [40, 70, 50],
+            "upper": [80, 255, 255]
+        },
+        {
+            "color": "blue",
+            "player_id": 2,
+            "lower": [100, 120, 255],
+            "upper": [140, 255, 255]
+        },
+        {
+            "color": "magenta",
+            "player_id": 3,
+            "lower": [140, 120, 100],
+            "upper": [170, 255, 255]
+        }
+    ]
+}
