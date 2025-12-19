@@ -9,6 +9,7 @@ export const Events = {
     onGameCountdown: 'onGameCountdown',
     onPlayerFinished: 'onPlayerFinished',
     onAllPlayersFinished: 'onAllPlayersFinished',
+    onResetUI: 'onResetUI'
 } as const;
 
 export type GameEvents = typeof Events[keyof typeof Events];

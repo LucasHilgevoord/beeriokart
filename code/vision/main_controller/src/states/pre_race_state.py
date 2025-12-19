@@ -12,13 +12,19 @@ class PreRaceState(State):
             self.controller.canbus.send_controls(player)
 
         self.controller.audio.play_sound(AudioSounds.race_start, blocking=True)
-        self.request_start_signal()
-
+        
         print("[PRE-RACING] - Sending countdown start signal to frontend...")
         await self.controller.server.send_message_to_client(
             KnownClients.Frontend, { "event": ServerMessages.startCountdown }
         )
         
+        self.request_start_signal()
+
+        print("[PRE-RACING] - Resetting UI...")
+        await self.controller.server.send_message_to_client(
+            KnownClients.Frontend, { "event": ServerMessages.game }
+        )
+
         print("[PRE-RACING] - Playing countdown sound...")
         self.controller.audio.play_sound(AudioSounds.countdown, blocking=True)
 

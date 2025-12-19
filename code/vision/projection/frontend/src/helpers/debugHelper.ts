@@ -79,11 +79,11 @@ export class DebugHelper {
                     } else {
                         for (const player of Object.values(this.debugState.players)) {
                             player.currentLap = this.debugState.lapCount;
-                            this.game.SetPlayerFinished(player.id);
+                            this.game.setPlayerFinished(player.id);
                         }
                         
                         console.log("sending all players finished");
-                        this.game.ShowFinishUI();
+                        this.game.showFinishUI();
                     }
                     this.finishedPlayers = !this.finishedPlayers;
                     break;

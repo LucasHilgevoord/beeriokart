@@ -146,10 +146,6 @@ class TrackProcessor:
                 },
             )
             player.is_finished = True
-
-            if not self.firstPlayerOnFinalLap:
-                self.firstPlayerOnFinalLap = True
-                self.audio.play_sound(AudioSounds.final_lap)
             self.audio.play_sound(AudioSounds.finish)
 
             # Check if all players have finished
@@ -166,6 +162,11 @@ class TrackProcessor:
                 self.allPlayersFinished = True
         else:
             player.current_lap += 1
+
+            # If player is on final lap and first to do so
+            if (player.current_lap == self.lap_count - 1) and not self.firstPlayerOnFinalLap:
+                self.firstPlayerOnFinalLap = True
+
             print(f"Player {player.id} started lap {player.current_lap}")
 
 

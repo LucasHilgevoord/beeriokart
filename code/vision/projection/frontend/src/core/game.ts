@@ -30,6 +30,7 @@ export class Game {
     private onGameCountdown?: any;
     private onPlayerFinished?: any;
     private onAllPlayersFinished?: any;
+    private onResetUI?: any;
 
     constructor() {
         this.app = new Application();
@@ -45,6 +46,10 @@ export class Game {
             this.debugHelper = new DebugHelper(this);
             this.debugHelper.createInputHandlers();
         }
+        
+        this.onResetUI = Bus.addListener(Events.onResetUI, () => {
+            this.resetUI();
+        })
 
         this.onGameSetupFetched = Bus.addListener(Events.onGameSetupDataFetched, (state: GameState) => {
             this.removeSplashScreen();
@@ -97,7 +102,7 @@ export class Game {
         });
 
         this.onPlayerFinished = Bus.addListener(Events.onPlayerFinished, (playerId: number) => {
-            this.SetPlayerFinished(playerId);
+            this.setPlayerFinished(playerId);
         });
 
         this.onAllPlayersFinished = Bus.addListener(Events.onAllPlayersFinished, () => {
@@ -105,7 +110,7 @@ export class Game {
             this.onPlayerFinished?.unsubscribe();
             this.onAllPlayersFinished?.unsubscribe();
             
-            this.ShowFinishUI();
+            this.showFinishUI();
         });
     }
 
@@ -263,19 +268,8 @@ export class Game {
         if (!this.cornerMarkers) return false;
         return this.cornerMarkers.getVisibility();
     }
-
-    mount(element: HTMLElement) {
-        element.appendChild(this.app.canvas);
-        Object.assign(this.app.canvas.style, {
-            position: 'fixed',
-            inset: '0',
-            width: '100vw',
-            height: '100vh',
-            display: 'block',
-        });
-    }
     
-    public SetPlayerFinished(playerId: number) {
+    public setPlayerFinished(playerId: number) {
         console.log(`Player ${playerId} has finished the race!`);
 
         // Update the player card to show finished status
@@ -287,7 +281,7 @@ export class Game {
         }
     }
 
-    public ShowFinishUI() {
+    public showFinishUI() {
         console.log("Showing finish UI...");
         if (!this.finishUI) {
             const centerX = this.app.renderer.width / 2;
@@ -296,5 +290,23 @@ export class Game {
             this.app.stage.addChild(this.finishUI.gfx);
         }
         this.finishUI.showFinish();
+    }
+
+    public resetUI() {
+        for (let playerId = 0; playerId < 3; playerId++) {
+            const playerCard = this.objectService.playerCardFactory.get(playerId);
+            playerCard?.resetCard();
+        }
+    }
+
+    mount(element: HTMLElement) {
+        element.appendChild(this.app.canvas);
+        Object.assign(this.app.canvas.style, {
+            position: 'fixed',
+            inset: '0',
+            width: '100vw',
+            height: '100vh',
+            display: 'block',
+        });
     }
 }

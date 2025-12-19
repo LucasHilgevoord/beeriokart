@@ -13,6 +13,7 @@ class ServerMessages:
     startCountdown = 'game:startCountdown'
     playerFinished = 'game:playerFinished'
     allPlayersFinished = 'game:allPlayersFinished'
+    gameResetUI = 'game:gameResetUI'
 
 class AudioSounds:
     countdown = 'countdown'
