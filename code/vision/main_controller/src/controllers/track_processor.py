@@ -136,7 +136,7 @@ class TrackProcessor:
         
 
     async def _on_player_crossed_finish_line(self, player: Player):
-        if (player.current_lap + 1) >= self.lap_count:
+        if (player.current_lap) >= self.lap_count + 1:
             print(f"Player {player.id } finished the race!")
             await self.game_server.send_message_to_client(
                 KnownClients.Frontend,
@@ -163,9 +163,9 @@ class TrackProcessor:
         else:
             player.current_lap += 1
 
-            # If player is on final lap and first to do so
-            if (player.current_lap == self.lap_count - 1) and not self.firstPlayerOnFinalLap:
+            if (player.current_lap == self.lap_count) and not self.firstPlayerOnFinalLap:
                 self.firstPlayerOnFinalLap = True
+                self.audio.play_sound(AudioSounds.final_lap)
 
             print(f"Player {player.id} started lap {player.current_lap}")
 
