@@ -79,6 +79,7 @@ class ItemManager:
         match item.type_id:
             case ItemType.BANANA.value:
                 self.on_banana_hit(hit_player=player, banana=item)
+                self.audio.play_sound(AudioSounds.banana_throw)
             case _:
                 print(f"Player {player.id} hit by an unknown item!")
         
