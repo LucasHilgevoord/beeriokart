@@ -162,6 +162,7 @@ class TrackProcessor:
                         "payload": {},
                     },
                 )
+                self.audio.play_sound(AudioSounds.finish)
                 self.allPlayersFinished = True
         else:
             player.current_lap += 1
