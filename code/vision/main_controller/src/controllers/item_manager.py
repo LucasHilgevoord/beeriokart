@@ -79,7 +79,6 @@ class ItemManager:
         match item.type_id:
             case ItemType.BANANA.value:
                 self.on_banana_hit(hit_player=player, banana=item)
-                self.audio.play_sound(AudioSounds.banana_throw)
             case _:
                 print(f"Player {player.id} hit by an unknown item!")
         
@@ -137,6 +136,7 @@ class ItemManager:
 
         # Place the banana at the player's current position
         banana.position = player.kart.position
+        self.audio.play_sound(AudioSounds.banana_throw)
 
     def on_banana_hit(self, hit_player: Player, banana: Item):
         print(f"Player {hit_player.id} slipped on a Banana!")

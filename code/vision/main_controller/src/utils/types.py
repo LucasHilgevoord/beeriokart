@@ -39,6 +39,7 @@ class StatusMsg:
     type: Literal["info", "warn", "error"]
     message: str
     timestamp: int
+    
 @dataclass
 class CanBusSendMessage:
     player_id: int

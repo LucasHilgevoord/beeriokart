@@ -119,11 +119,11 @@ class RacingState(State):
                             previous_out_of_bound = bool(player.kart.is_out_of_bounds)
                             player.kart.position = kart.position
                             player.kart.is_out_of_bounds = self._boundaryDetector.is_kart_out_of_bounds(
-                                kart.position
+                                player.kart.position
                             )
 
-                            if kart.is_out_of_bounds != previous_out_of_bound:
-                                self.controller.track_processor.on_player_out_of_bounds(player, kart.is_out_of_bounds)
+                            if player.kart.is_out_of_bounds != previous_out_of_bound:
+                                self.controller.track_processor.on_player_out_of_bounds(player, player.kart.is_out_of_bounds)
                     
                             if player.item_button_pressed:
                                 self.controller.item_manager.use_item(player, None)

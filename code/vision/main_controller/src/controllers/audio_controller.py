@@ -13,7 +13,7 @@ class AudioController:
                     cls._instance = super(AudioController, cls).__new__(cls)
         return cls._instance
 
-    def __init__(self, enabled: bool):
+    def __init__(self, enabled: bool = True):
         self.audio_available = True
         if enabled: 
             try:

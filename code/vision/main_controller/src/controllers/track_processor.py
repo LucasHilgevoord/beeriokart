@@ -9,7 +9,6 @@ from models.game_objects.item import Item
 from models.game_objects.itembox import Itembox
 from models.game_objects.player import Player
 from models.game_objects.track import Track
-from models.game_state import GameConfig
 from communication.canbus import CanBus
 from utils.constants import KnownClients, ServerMessages
 from utils.types import Vector2D
@@ -17,14 +16,10 @@ from controllers.audio_controller import AudioController
 from utils.constants import AudioSounds
 
 class TrackProcessor:
-	def __init__(self):
+    def __init__(self):
         self.audio = AudioController()
 
-    def setup(self, players: list[Player], 
-              track: Track, 
-              item_manager: ItemManager, 
-              max_items_in_inventory: int,
-              lap_count: int):
+    def setup(self, players: list[Player], track: Track, item_manager: ItemManager, max_items_in_inventory: int, lap_count: int):
         self.players = players
         self.track = track
         self.item_manager = item_manager
@@ -152,9 +147,10 @@ class TrackProcessor:
             )
             player.is_finished = True
 
-            if not self.firstPlayerOnFinalLap and self.lap_count > 2:
+            if not self.firstPlayerOnFinalLap:
                 self.firstPlayerOnFinalLap = True
                 self.audio.play_sound(AudioSounds.final_lap)
+            self.audio.play_sound(AudioSounds.finish)
 
             # Check if all players have finished
             all_finished = all(p.is_finished for p in self.players)
@@ -167,7 +163,6 @@ class TrackProcessor:
                         "payload": {},
                     },
                 )
-                self.audio.play_sound(AudioSounds.finish)
                 self.allPlayersFinished = True
         else:
             player.current_lap += 1

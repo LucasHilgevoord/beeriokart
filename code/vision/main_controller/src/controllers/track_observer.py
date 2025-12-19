@@ -115,7 +115,7 @@ class TrackObserver:
         if not self.track.itemboxes:
             return
 
-        pickup_radius = 20.0 #idk wat hier moet
+        pickup_radius = 80.0 #idk wat hier moet
         for box in self.track.itemboxes:
             if not box.is_active:
                 continue
