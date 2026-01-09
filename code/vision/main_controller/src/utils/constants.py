@@ -1,3 +1,4 @@
+from enum import Enum
 
 class KnownClients:
     Frontend = "Frontend"
@@ -15,7 +16,7 @@ class ServerMessages:
     allPlayersFinished = 'game:allPlayersFinished'
     gameResetUI = 'game:gameResetUI'
 
-class AudioSounds:
+class AudioSounds(Enum):
     countdown = 'countdown'
     race_start = 'race_start'
     finish = 'finish'
@@ -25,5 +26,5 @@ class AudioSounds:
     banana_throw = 'banana_throw'
     itembox_raffle = 'itembox_raffle'
 
-class AudioMusic:
+class AudioMusic(Enum):
     goldmine = 'goldmine'

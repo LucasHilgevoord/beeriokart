@@ -148,6 +148,7 @@ class GameController:
 
     def stop(self):
         self.canbus.stop()
+        self.camera.stop()
         print("Shutdown Canbus")
 
         if self.canbus_thread:
