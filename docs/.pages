@@ -14,6 +14,8 @@ nav:
             - Debug Options: code/game_vision_module/frontend/debug_options
         - Backend:
             - Kart Detecting: code/game_vision_module/backend/kart_detecting
+            - Boundary Detecting: code/game_vision_module/backend/boundary_detecting
+            - Corner Detecting: code/game_vision_module/backend/corner_detecting
             - Game Server: code/game_vision_module/backend/game_server
             - State Management: code/game_vision_module/backend/state_management
             - Canbus Communication: code/game_vision_module/backend/canbus_communication

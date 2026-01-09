@@ -1,5 +1,6 @@
 import threading
 import time
+from utils.constants import AudioMusic, AudioSounds
 import pygame
 
 class AudioController:
@@ -14,6 +15,11 @@ class AudioController:
         return cls._instance
 
     def __init__(self, enabled: bool = True):
+        """
+        Initializes the audio controller.
+        Args:
+            enabled (bool): Whether to enable audio functionality.
+        """
         self.audio_available = True
         if enabled: 
             try:
@@ -32,15 +38,33 @@ class AudioController:
 
     
     # MUSIC METHODS
-    def load_music(self, key: str, path: str):
-        """Register a music file path (MP3/WAV)."""
+    def load_music(self, key: AudioMusic, path: str):
+        """
+        Register a music file path (MP3/WAV).
+
+        Args:
+            key (AudioMusic): The music key. (Must be of type AudioMusic)
+            path (str): The path to the music file.
+        """
+
+        if not isinstance(key, AudioMusic):
+            raise TypeError("Expected AudioMusic enum")
+
         if not self.audio_available:
             return
         with self.lock:
             self.music[key] = path
 
-    def start_music(self, key: str, loop: bool = False):
-        """Play background music. Can be stopped or looped."""
+    def start_music(self, key: AudioMusic, loop: bool = False):
+        """
+        Play background music.
+        Args:
+            key (AudioMusic): The music key. (Must be of type AudioMusic)
+            loop (bool): Whether to loop the music indefinitely.
+        
+        """
+        if not isinstance(key, AudioMusic):
+            raise TypeError("Expected AudioMusic enum")
         if not self.audio_available:
             return
         with self.lock:
@@ -52,21 +76,37 @@ class AudioController:
         pygame.mixer.music.play(-1 if loop else 0)
 
     def stop_music(self):
-        """Stop background music immediately."""
+        """Stops all music playback."""
         if not self.audio_available:
             return
         pygame.mixer.music.stop()
 
     # SFX METHODS
-    def load_sound(self, key: str, path: str):
-        """Load a WAV/MP3 sound effect."""
+    def load_sound(self, key: AudioSounds, path: str):
+        """
+        Load a WAV/MP3 sound effect.
+        Args:
+            key (AudioSounds): The sound effect key. (Must be of type AudioSounds)
+            path (str): The path to the sound effect file.
+        """
+        if not isinstance(key, AudioSounds):
+            raise TypeError("Expected AudioSounds enum")
+        
         if not self.audio_available:
             return
         with self.lock:
             self.sfx[key] = pygame.mixer.Sound(path)
 
-    def play_sound(self, key: str, blocking: bool = False):
-        """Play a sound either blocking or non-blocking."""
+    def play_sound(self, key: AudioSounds, blocking: bool = False):
+        """
+        Play a sound either blocking or non-blocking.
+        Args:
+            key (AudioSounds): The sound effect key. (Must be of type AudioSounds)
+            blocking (bool): Whether to block until the sound finishes playing. Default is False.
+        """
+        if not isinstance(key, AudioSounds):
+            raise TypeError("Expected AudioSounds enum")
+        
         if not self.audio_available:
             return
         with self.lock:
