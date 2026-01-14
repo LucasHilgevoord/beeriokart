@@ -8,13 +8,13 @@ nav:
     - 🖥️ Chromium Kiosk: setup/kiosk
 - Code:
     - 🤖 Game & Vision: 
+        - Debug Options: code/game_vision_module/debug_options
         - Frontend:
             - Rendering Game: code/game_vision_module/frontend/game_rendering
             - Backend Communication: code/game_vision_module/frontend/backend_communication
             - EventBus: code/game_vision_module/frontend/eventbus
             - GameObjects: code/game_vision_module/frontend/game_objects
             - Game Flow: code/game_vision_module/frontend/game_flow
-            - Debug Options: code/game_vision_module/frontend/debug_options
         - Backend:
             - State Management: code/game_vision_module/backend/state_management
             - Game Server: code/game_vision_module/backend/game_server
