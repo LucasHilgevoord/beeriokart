@@ -107,7 +107,7 @@ class CanBus:
             print(f"Sent: {list(data_bytes)}")
             return True
         except can.CanError:
-            print("Message NOT sent")
+            print("[CanBus] Can error was raised - Message couldn't be sent.")
             return False
         
 
