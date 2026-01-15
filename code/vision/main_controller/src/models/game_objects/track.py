@@ -11,7 +11,7 @@ class Track:
     name: str
     svg: str
     itemboxes: List[Itembox]
-    background_audio: AudioMusic
+    background_audio: str
     checkpoints: List[Checkpoint]
     player_start_positions: List[Vector2D]
     player_card_positions: List[Vector2D]
