@@ -23,7 +23,7 @@ class CornerDetector:
         self._detector = aruco.ArucoDetector(self._dictionary, self._parameters)
         self._corner_count = 4  # Expecting 4 corners with IDs 0 to 3
 
-    def detect_aruco_markers(self, controller: GameController):
+    def detect_aruco_markers(self, controller: "GameController"):
         """
         Blocking function until aruco markers have been found.
         Will set the controller's transform matrix once found.
