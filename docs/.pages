@@ -25,8 +25,20 @@ nav:
             - Kart Detecting: code/game_vision_module/backend/kart_detecting
             - Boundary Detecting: code/game_vision_module/backend/boundary_detecting
             - Corner Detecting: code/game_vision_module/backend/corner_detecting
-    # - 🚗 Kart: 
-    # - 🎮 Gateway:
+    - 🚗 Kart:
+        - Overview: code/kart/kart
+        - ESP-NOW Receiving: code/kart/espnow
+        - LED Configuration: code/kart/led_configuration
+    - 🎮 Gateway:
+        - Overview: code/gateway/overview
+        - Architecture & Tasks: code/gateway/architecture
+        - PS4 Controller Handling: code/gateway/ps4_controller
+        - ESP-NOW Transport: code/gateway/espnow
+        - CAN Bus Bridge: code/gateway/canbus
+        - Data Model & Config: code/gateway/data_model
+        - Build & Flash: code/gateway/build_flash
+        - Diagrams: code/gateway/diagrams
+
 - Research:
     - 📷 Camera Calibration: research/camera-calibration
 - Construction:
