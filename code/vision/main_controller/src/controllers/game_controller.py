@@ -72,8 +72,7 @@ class GameController:
 
     
     def fetch_tracks(self) -> List[Track]:
-        cfg = Config(strict=True,cast=[AudioMusic])
-        tracks = load_json_as(self.base_dir, "resources/track_config.json", List[Track], config=cfg)
+        tracks = load_json_as(self.base_dir, "resources/track_config.json", List[Track])
         if not tracks:
             print("No tracks found in track_config.json")
             return tracks

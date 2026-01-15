@@ -38,7 +38,7 @@ class AudioController:
 
     
     # MUSIC METHODS
-    def load_music(self, key: AudioMusic, path: str):
+    def load_music(self, key: AudioMusic | str, path: str):
         """
         Register a music file path (MP3/WAV).
 
@@ -55,7 +55,7 @@ class AudioController:
         with self.lock:
             self.music[key] = path
 
-    def start_music(self, key: AudioMusic, loop: bool = False):
+    def start_music(self, key: AudioMusic | str, loop: bool = False):
         """
         Play background music.
         Args:

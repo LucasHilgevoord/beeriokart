@@ -50,10 +50,10 @@ class PreRaceState(State):
     def request_start_signal(self):
         while True:
             try:
-                user_input = input(f"Press 'p' to start the race...\n").strip().lower()
+                user_input = input("Press 'p' to start the race...\n").strip().lower()
                 if not user_input == 'p':
                     print("Please press 'p' to start the race.")
                     continue
                 break
             except ValueError:
-                print(f"Invalid Input. Please press 'p' to start the race.")
+                print("Invalid Input. Please press 'p' to start the race.")
