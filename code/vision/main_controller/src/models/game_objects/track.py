@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import List
+from utils.constants import AudioMusic
 from models.game_objects.checkpoint import Checkpoint
 from models.game_objects.itembox import Itembox
-from models.game_objects.positionNode import PositionNode
 from utils.types import Vector2D
 
 @dataclass

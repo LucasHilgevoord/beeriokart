@@ -21,6 +21,14 @@ class GameServer:
         return cls._instance
 
     def __init__(self, host="0.0.0.0", port=5000, video_resolution=(1280, 720), enable_debug_stream=False):
+        """
+        Initializes the Singleton GameServer with Socket.IO communication and optional debug video streaming.
+        Args:
+            host (str): The host IP address to bind the server to. Defaults to 0.0.0.0"
+            port (int): The port number for the server. Defaults to 5000.
+            video_resolution (tuple): The resolution (width, height) for the debug video stream.
+            enable_debug_stream (bool): If True, enables the debug video streaming endpoint.
+        """
         if hasattr(self, "_initialized") and self._initialized:
             return
         self._initialized = True
@@ -46,11 +54,11 @@ class GameServer:
 
         #region Socket.IO events
         @self._sio.event
-        async def connect(sid, environ):
+        async def connect(sid, environ: dict):
             print(f"Client connected: {sid}")
 
         @self._sio.event
-        async def disconnect(sid):
+        async def disconnect(sid: int):
             print(f"Client disconnected: {sid}")
             for name, client_sid in list(self._clients.items()):
                 if client_sid == sid:
@@ -58,12 +66,12 @@ class GameServer:
                     print(f"Client {name} disconnected")
 
         @self._sio.event
-        async def message(sid, data):
+        async def message(sid: int, data: dict):
             print(f"Message from {sid}: {data}")
             await self._sio.emit("response", {"echo": data}, to=sid)
 
         @self._sio.event
-        async def register(sid, data):
+        async def register(sid: int, data: dict):
             client_name = data.get("name")
             if client_name:
                 self._clients[client_name] = sid
@@ -92,7 +100,13 @@ class GameServer:
         #endregion
 
     #region socket functions
-    async def send_message_to_client(self, client_name, data):
+    async def send_message_to_client(self, client_name: str, data: dict):
+        """
+        Sends a message to a specific connected client.
+        Args:
+            client_name (str): The name of the client to send the message to.
+            data (dict): The message data to send.
+        """
         sid = self._clients.get(client_name)
         if not sid:
             print(f"Client {client_name} not connected")
@@ -100,16 +114,29 @@ class GameServer:
         await self._sio.emit("message", data, to=sid)
 
 
-    def is_client_connected(self, client_name):
+    def is_client_connected(self, client_name: str):
+        """
+        Checks if a client with the given name is connected.
+        Args:
+            client_name (str): The name of the client to check.
+        Returns:
+            bool: True if the client is connected, False otherwise.
+        """
         return client_name in self._clients
     #endregion
     #region video stream
     def push_frame(self, frame: np.ndarray):
+        """
+        Pushes a new video frame to be served in the debug video stream. (Debug mode only)
+        Args:
+            frame (np.ndarray): The video frame to push.
+        """
         if self.enable_debug_stream:
             with self._frame_lock:
                 self._frame = frame
 
     def _generate_frames(self):
+        """ Generator method that yields video frames in MJPEG format for streaming. """
         while True:
             with self._frame_lock:
                 frame = self._frame
@@ -123,6 +150,7 @@ class GameServer:
     #endregion
 
     def run(self):
+        """ Starts the GameServer, including the Socket.IO server and optional debug video stream. """
         def start():
             if self.enable_debug_stream:
                 uvicorn.run(self._app, host=self.host, port=self.port)

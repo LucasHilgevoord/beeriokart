@@ -13,6 +13,3 @@ if __name__ == "__main__":
     finally:
         game.stop()
         print("Game exited cleanly.")
-
-
-

@@ -12,9 +12,7 @@ class RacingState(State):
     def __init__(self, controller):
         super().__init__(controller)
         self._use_simulator = controller.default_game_config.use_simulator
-
         self._kartDetector = None
-        self._formatter = ImageFormatter()
         self.sequence = 0
 
     async def _setup(self):
@@ -93,7 +91,7 @@ class RacingState(State):
                 karts = [player.kart for player in self.controller.game.players if player.kart is not None]
             else:
                 frame = self.controller.camera.generate_frame()
-                formatted_frame = self._formatter.format_perspective_circuit_image(
+                formatted_frame = ImageFormatter.format_perspective_circuit_image(
                     frame, self.controller.tranform_matrix
                 )
                 if self.controller.default_game_config.debug_mode:

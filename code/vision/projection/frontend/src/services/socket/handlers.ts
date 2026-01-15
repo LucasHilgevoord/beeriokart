@@ -1,5 +1,5 @@
 import type {StatusMsg } from './types';
-import { setupGameState, updateGameState } from '../../core/store';
+import { setupGameState, updateGameState } from '../../core/gameStateStore';
 import { Bus, Events } from '../eventbus/bus';
 import { getSocket } from './socketIO';
 import { ClientEvent, ServerEvent, ServerMessage } from './events';
