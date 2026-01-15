@@ -2,11 +2,11 @@ from typing import get_origin, get_args
 from dacite import from_dict, Config  # if it doesn't find dacite, then select the interpreter from the main_controller/venv/bin/python
 import json, os
 
-def load_json_as(base_dir, relative_path, typ):
+def load_json_as(base_dir, relative_path, typ, config: Config | None = None):
     with open(os.path.join(base_dir, relative_path), "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    cfg = Config(strict=True)
+    cfg = config or Config(strict=True)
     origin = get_origin(typ)
     args = get_args(typ)
 

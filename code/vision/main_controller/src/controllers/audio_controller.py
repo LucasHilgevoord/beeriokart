@@ -2,7 +2,7 @@ import threading
 import time
 from utils.constants import AudioMusic, AudioSounds
 import pygame
-
+from typing import Type
 class AudioController:
     _instance = None
     _lock = threading.Lock()
@@ -38,24 +38,15 @@ class AudioController:
 
     
     # MUSIC METHODS
-    def load_music(self, key: AudioMusic, path: str):
-        """
-        Register a music file path (MP3/WAV).
-
-        Args:
-            key (AudioMusic): The music key. (Must be of type AudioMusic)
-            path (str): The path to the music file.
-        """
-
-        if not isinstance(key, AudioMusic):
-            raise TypeError("Expected AudioMusic enum")
+    def load_music(self, key: AudioMusic | str, path: str):
+        key = self._normalize_enum(key, AudioMusic)
 
         if not self.audio_available:
             return
         with self.lock:
             self.music[key] = path
 
-    def start_music(self, key: AudioMusic, loop: bool = False):
+    def start_music(self, key: AudioMusic | str, loop: bool = False):
         """
         Play background music.
         Args:
@@ -63,8 +54,7 @@ class AudioController:
             loop (bool): Whether to loop the music indefinitely.
         
         """
-        if not isinstance(key, AudioMusic):
-            raise TypeError("Expected AudioMusic enum")
+        key = self._normalize_enum(key, AudioMusic)
         if not self.audio_available:
             return
         with self.lock:
@@ -120,3 +110,17 @@ class AudioController:
                 time.sleep(0.01)
         else:
             sound.play()
+
+    def _normalize_enum(self, value: AudioMusic | str, enum_type: Type[AudioMusic]) -> AudioMusic:
+        if isinstance(value, enum_type):
+            return value
+        if isinstance(value, str):
+            try:
+                return enum_type(value)
+            except ValueError:
+                raise ValueError(
+                    f"Invalid {enum_type.__name__} value: '{value}'"
+                )
+        raise TypeError(
+            f"Expected {enum_type.__name__} or str, got {type(value).__name__}"
+        )
