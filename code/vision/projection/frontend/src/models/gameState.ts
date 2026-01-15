@@ -11,6 +11,7 @@ export type GameState = {
     track: Track;
     players: Record<number, Player>;
     itemboxes: Record<number, Itembox>;
+    maxCheckpointSkip: number | undefined;
     items: Record<number, Item>;
     sequence: number;
     timestamp: number;

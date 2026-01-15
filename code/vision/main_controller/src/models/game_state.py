@@ -19,6 +19,7 @@ class GameConfig:
     lap_count: int
     projector_resolution: ProjectorResolution
     max_items_in_inventory: int
+    max_checkpoint_skip: int
     play_sounds: bool
     use_default_setup: bool
     countdown_duration: int

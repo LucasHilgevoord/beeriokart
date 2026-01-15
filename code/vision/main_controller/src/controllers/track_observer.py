@@ -1,4 +1,5 @@
 from typing import List
+import math
 from controllers.item_manager import ItemManager
 from controllers.track_processor import TrackProcessor
 from models.game_objects.checkpoint import Checkpoint
@@ -49,7 +50,6 @@ class TrackObserver:
 
 
     async def _check_players_node_crossing(self):
-        """Check if any player has crossed the checkpoint line for their next node."""
         if not self.checkpoints or len(self.checkpoints) < 2:
             return
 
@@ -57,38 +57,52 @@ class TrackObserver:
             old_pos = self._last_positions.get(player.id, player.kart.position)
             new_pos = player.kart.position
 
-            current_checkpoint_id = player.current_checkpoint_index
-            next_checkpoint_id = (current_checkpoint_id + 1) % len(self.checkpoints)
-            checkpoint = self.checkpoints[next_checkpoint_id]
+            current_id = player.current_checkpoint_index
+            best_checkpoint = None
+            best_distance = math.inf
 
-            # TODO: You can also drive backward over the line, this might need to be fixed later!
-            if do_segments_intersect(old_pos, new_pos, checkpoint.line_start, checkpoint.line_end):
-                await self.track_processor.on_checkpoint_crossed(player, next_checkpoint_id)
+            # Check next checkpoint and a few ahead
+            for step in range(1, self.game_config.max_checkpoint_skip + 1):
+                cid = (current_id + step) % len(self.checkpoints)
 
-            # Store new position for next frame
+                dist = self._get_distance_to_closest_point_on_checkpoint(player, cid)
+
+                # If this checkpoint is not getting closer anymore, then we don't need it
+                if dist > best_distance:
+                    break
+                best_distance = dist
+
+                checkpoint = self.checkpoints[cid]
+                if do_segments_intersect(old_pos, new_pos, checkpoint.line_start, checkpoint.line_end):
+                    best_checkpoint = cid
+
+            if best_checkpoint is not None:
+                await self.track_processor.on_checkpoint_crossed(player, best_checkpoint)
+
             self._last_positions[player.id] = new_pos
+
     
 
     def _get_player_lap_placement(self, player: Player) -> int:
         """ Determine the player's current placement in the race based on laps and checkpoints """
 
         # Sort players by laps, then by checkpoint index, then by distance to closest point on the next checkpoint line
+        next_checkpoint_id = (player.current_checkpoint_index + 1) % len(self.checkpoints)
         sorted_players = sorted(
             self.players,
             key=lambda p: (
                 -p.current_lap,
                 -p.current_checkpoint_index,
-                self._get_distance_to_closest_point_on_next_checkpoint(p)
+                self._get_distance_to_closest_point_on_checkpoint(p, next_checkpoint_id)
             )
         )
 
         return sorted_players.index(player) + 1
     
 
-    def _get_distance_to_closest_point_on_next_checkpoint(self, player: Player) -> float:
+    def _get_distance_to_closest_point_on_checkpoint(self, player: Player, checkpoint_id: int) -> float:
         """ Calculate distance from player's kart to the closest point on the next checkpoint line """
-        next_checkpoint_id = (player.current_checkpoint_index + 1) % len(self.checkpoints)
-        checkpoint = self.checkpoints[next_checkpoint_id]
+        checkpoint = self.checkpoints[checkpoint_id]
 
         line_start = checkpoint.line_start
         line_end = checkpoint.line_end
