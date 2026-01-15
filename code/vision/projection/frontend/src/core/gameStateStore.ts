@@ -17,6 +17,7 @@ function createGameState(): GameState {
         items: {},
         sequence: 0,
         timestamp: 0,
+        maxCheckpointSkip: undefined
     };
 }
 

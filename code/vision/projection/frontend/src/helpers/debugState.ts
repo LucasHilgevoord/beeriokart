@@ -93,6 +93,7 @@ export const debugState: GameState = {
         3: { id: 3, position: { x: 900, y: 850 }, isActive: true },
         4: { id: 4, position: { x: 900, y: 950 }, isActive: true }
     },
+    maxCheckpointSkip: undefined,
     items: [],
     sequence: 0,
     timestamp: Date.now()

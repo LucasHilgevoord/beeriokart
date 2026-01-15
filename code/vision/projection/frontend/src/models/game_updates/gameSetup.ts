@@ -9,6 +9,7 @@ export type GameSetup = {
     lapCount: number;
     countdownDuration: number;
     playerStartPositions: Vec2[];
+    max_checkpoint_skip: number;
     track: Track;
     objects: {
         players: Player[];
