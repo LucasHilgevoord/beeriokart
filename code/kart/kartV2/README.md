@@ -30,7 +30,7 @@ This project implements the control firmware for a remote-controlled kart. It ha
 ## 🛠️ Hardware Architecture
 
 ### Components
-*   **MCU**: DFRobot FireBeetle 2 ESP32-S3
+*   **MCU**: ESP32-S3-WROOM-1 Module
 *   **Motor Driver**: DRV8833 Dual H-Bridge (Battery powered)
 *   **Servo**: SG90 Micro Servo (or compatible)
 *   **Power**: 3.7V - 4.2V LiPo Battery
