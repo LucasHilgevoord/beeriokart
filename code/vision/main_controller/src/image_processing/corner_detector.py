@@ -1,9 +1,11 @@
 # corner_detector.py
 # Author: Melvin Moes
 # Description: Detecting Aruco markers representing circuit corners in images and providing the calculated perspective transforms.
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from controllers.game_controller import GameController
 
 import numpy as np
-from controllers.game_controller import GameController
 from utils.types import Vector2D, Corner
 import cv2
 import time
