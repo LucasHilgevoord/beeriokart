@@ -1,76 +1,142 @@
-# Embedded Kart Control System - ESP32-S3
+# 🏎️ Embedded Kart Firmware V2
 
-## ✅ Confirmed Working on Battery!
+![PlatformIO](https://img.shields.io/badge/Platform-PlatformIO-orange)
+![Framework](https://img.shields.io/badge/Framework-ESP--IDF-blue)
+![OS](https://img.shields.io/badge/OS-FreeRTOS-green)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 
-Your system successfully runs on **3.9V battery** after USB disconnect. The ESP32-S3 Super Mini has onboard voltage regulation.
+High-performance firmware for an ESP32-S3 based RC Kart, featuring low-latency ESP-NOW communication, smooth motor control, and real-time multitasking via FreeRTOS.
 
-## Hardware Configuration
+## 📋 Table of Contents
+- [Overview](#overview)
+- [Hardware Architecture](#hardware-architecture)
+  - [Pinout](#pinout)
+  - [Power System](#power-system)
+- [Software Architecture](#software-architecture)
+  - [FreeRTOS Tasks](#freertos-tasks)
+  - [Communication Protocol](#communication-protocol)
+- [Configuration](#configuration)
+- [Getting Started](#getting-started)
+- [Troubleshooting](#troubleshooting)
 
-### Power Setup (WORKING)
-- **Battery**: 3.7V LiPo @ 3.9V (600mAh)
-- **ESP32**: Powered via onboard regulator (USB or battery input)
-- **Motor Driver (DRV8833)**: Direct battery connection (3.9V)
-- **Servo (3.7g)**: Direct battery connection (3.9V)
-- **LED (WS2812)**: GPIO 48 (powered by ESP32)
+## 🔍 Overview
 
-### Pin Configuration
-| Component | GPIO | Notes |
-|-----------|------|-------|
-| WS2812 LED | 48 | Onboard RGB LED |
-| Servo Signal | 13 | 3.7g mini servo |
-| Motor AIN1 | 10 | DRV8833 input 1 (PWM) |
-| Motor AIN2 | 11 | DRV8833 input 2 (PWM) |
-| Motor EEP | 8 | DRV8833 enable/sleep |
+This project implements the control firmware for a remote-controlled kart. It handles:
+- **Low-latency control**: utilizing ESP-NOW for ~2ms response times.
+- **Precision Steering**: Mapped servo control with range limiting.
+- **Advanced Motor Control**: Smooth acceleration/deceleration curves, boost mode, and active braking using the DRV8833 driver.
+- **Status Indication**: RGB LED feedback for system state and connectivity.
 
-## Battery Operation Confirmed ✅
+## 🛠️ Hardware Architecture
 
-**Current Draw Measurements:**
-- Idle (ESP-NOW active): ~90mA
-- Motor full throttle: ~2A total
-- Motor driver sleep: <1µA
+### Components
+*   **MCU**: DFRobot FireBeetle 2 ESP32-S3
+*   **Motor Driver**: DRV8833 Dual H-Bridge (Battery powered)
+*   **Servo**: SG90 Micro Servo (or compatible)
+*   **Power**: 3.7V - 4.2V LiPo Battery
 
-**Expected Runtime:**
-- Standby: 6-7 hours
-- Mixed driving: 30-45 minutes
-- Full throttle: 20-25 minutes
+### Pinout
 
-## Power Management Features
+| Component | Pin Function | GPIO | Notes |
+|-----------|--------------|------|-------|
+| **Motor** | AIN1 (PWM) | `GPIO 11` | PWM Output 1 |
+| | AIN2 (PWM) | `GPIO 10` | PWM Output 2 |
+| | EEP (Standby) | `GPIO 8` | Active HIGH to enable driver |
+| **Steering** | Servo PWM | `GPIO 13` | 50Hz PWM signal |
+| **LED** | Neopixel | `GPIO 48` | Onboard RGB LED |
+| **Power** | VCC | - | Direct battery connection |
+| | GND | - | Common ground |
 
-### Automatic Power Saving
-1. **Motor driver sleep after 5s idle** - GPIO 8 control
-2. **Gentle acceleration/deceleration** - Reduces current spikes
-3. **Smooth PWM ramping** - Extends battery life
-4. **Active braking** - Controlled stops
+### Power System
+The drive system operates directly from a single cell LiPo battery (1S).
+- **Nominal Voltage**: 3.7V
+- **Max Voltage**: 4.2V
+- **Safe Cutoff**: 3.0V (Manual monitoring required)
+- **Idle Current**: ~90mA
+- **Full Load**: ~2A
 
-### Battery Protection
-⚠️ **No low-voltage cutoff implemented** - Monitor battery voltage manually
-- Safe discharge: 3.0V minimum
-- Nominal: 3.7V
-- Fully charged: 4.2V
-- Current voltage: 3.9V ✅
+## 💻 Software Architecture
 
-## Startup Sequence
+The firmware is built on **ESP-IDF** using **FreeRTOS** to manage concurrent tasks.
 
-1. **Red LED** (0.5s) - System initializing
-2. **Cyan LED** (5s) - Motor test running
-3. **Green LED** (steady) - Ready for ESP-NOW controller
+### FreeRTOS Tasks
 
-## ESP-NOW Ready
+| Task | Priority | Core | Description |
+|------|:--------:|:----:|-------------|
+| **Communication** | 9 (High) | 1 | Handles ESP-NOW packets and parses `CarCommand` data |
+| **Throttle** | 8 | 1 | Manages motor ramping, direction, and safety stops |
+| **Steering** | 7 | 0 | Updates servo position ensuring smooth turning |
+| **LED** | 1 (Low) | 0 | Updates status indication visuals |
 
-System is waiting for wireless controller input:
-- **X-axis**: Steering control (±15° from center)
-- **Y-axis**: Throttle control (0-100%)
-- **Claxon button**: Red LED blink + horn
-- **LED color**: Changes with throttle level
+### Communication Protocol
 
-**ESP32 MAC Address:** Check serial output on startup
+Control data is received via **ESP-NOW**. The payload structure is defined as:
 
-## Next Steps
+```cpp
+typedef struct {
+    float rotation;    // -1.0 (Left) to +1.0 (Right)
+    float throttle;    // -1.0 (Reverse) to +1.0 (Forward)
+    bool boost;        // True enables Max Power
+    bool horn;         // Auxiliary function
+    int player_id;     // Transmitter ID
+    bool force_stop;   // Emergency brake
+    bool slow_mode;    // Speed limiter
+    uint8_t led_r;     // LED Red (0-255)
+    uint8_t led_g;     // LED Green (0-255)
+    uint8_t led_b;     // LED Blue (0-255)
+} CarCommand;
+```
 
-Your kart is fully operational on battery! To control it:
+### Motor Control Logic
+The `throttle.cpp` module implements "Smooth Control":
+- **Acceleration**: Linearly ramps duty cycle to prevent current spikes.
+- **Deceleration**: Ramps down faster than acceleration for responsive stopping.
+- **Deadzone**: Ignores small joystick fluctuations.
+- **Safety**: Automatically stops motor if communication is lost (timeout).
 
-1. **Build ESP-NOW controller** (separate device)
-2. **Pair controller** with this kart's MAC address
-3. **Drive!** The system is ready for wireless control
+## ⚙️ Configuration
 
-No additional hardware needed - your power setup is working correctly! 🎉
+Key settings can be adjusted in the header files:
+
+**`throttle.h`**
+*   `THROTTLE_DEFAULT_MAX_DUTY`: Standard top speed (0-1023).
+*   `THROTTLE_BOOST_MAX_DUTY`: Boost mode top speed.
+*   `THROTTLE_ACCEL_STEP`: Formatting acceleration curve steepness.
+
+**`steering.h`**
+*   `STEERING_MAX_ANGLE`: Maximum turning angle (degrees).
+*   `STEERING_INVERTED`: Set to `1` to reverse servo direction.
+
+**`communication.h`**
+*   `ESPNOW_CHANNEL`: WiFi channel (Must match transmitter).
+
+## 🚀 Getting Started
+
+### Prerequisites
+1.  **VS Code**
+2.  **PlatformIO** Extension installed.
+
+### Build & Flash
+1.  Open the project folder in VS Code.
+2.  Connect the ESP32-S3 via USB.
+3.  Click the **PlatformIO logo** in the sidebar.
+4.  Run **"Default" -> "Upload"**.
+
+### Usage
+1.  Power on the Kart.
+2.  The Onboard LED will initialize.
+3.  Turn on your Controller/Gateway.
+4.  Once paired via ESP-NOW, steering and throttle will respond immediately.
+
+## 🔧 Troubleshooting
+
+| Symptom | Probable Cause | Solution |
+|---------|----------------|----------|
+| **Motor not moving** | Battery Low | Check battery voltage (>3.5V). |
+| | EEP Pin Low | Check connection on GPIO 8. |
+| **Servo jittering** | Power Noise | Ensure servo ground is solid. |
+| **No Response** | Wrong MAC/Channel | Verify `communication.cpp` settings match transmitter. |
+| **Brownout/Reset** | Voltage Sag | Battery C-rating too low or battery empty. |
+
+---
+*Created for Embedded Systems Year 4*
