@@ -1,10 +1,22 @@
+import threading
 import time
 import os
 from picamera2 import Picamera2
 from picamera2.encoders import H264Encoder
 from picamera2.outputs import FfmpegOutput
+from numpy import ndarray
 
 class CameraController:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            with cls._lock:
+                if not cls._instance:
+                    cls._instance = super(CameraController, cls).__new__(cls)
+        return cls._instance
+
     def __init__(self, resolution=(640, 480), bitrate=10000, output_dir='camera_output', verbose=False):
         """
         Initializes the camera with the specified resolution.
@@ -30,7 +42,7 @@ class CameraController:
 
     def take_picture(self, file_name: str):
         """
-        Captures and saves a still image as a .jpg file.
+        Starts the camera, captures the image, and then stops the camera.
 
         Args:
             file_name (str): The name of the .jpg file created.
@@ -48,7 +60,8 @@ class CameraController:
 
     def record_video(self, duration_seconds: int, file_name: str):
         """
-        Records a video with a specified duration and saves it as an .mp4 file.
+        Starts the camera and records a video with a specified duration and saves it as an .mp4 file. 
+        Then stops the camera.
 
         Args:
             duration_seconds (int): The duration of the video in seconds.
@@ -67,7 +80,7 @@ class CameraController:
         self.__picam2.stop_recording()
         print(f"Video saved as {path}")
 
-    def generate_frame(self):
+    def generate_frame(self) -> ndarray:
         """Capture a single frame from the camera."""
         return self.__picam2.capture_array()
 

@@ -4,7 +4,15 @@
 For the beerio kart project detecting of karts was necessary. Color detection was used as we had control over the look of the kart. Using color has the following benefits: low computation cost, able to detect players seperately and low complexity. The `KartDetector` class uses a Kalman filter to smooth it's results allowing for good measurement error handling. 
 
 `Tip: Using a LED to match the color to be detected is highly effective in improving detection results`
-<!-- TODO: Update after allowing multiple colors to detected -->
+
+## Constructor parameters
+| Parameter                  | Type               | Default                   | Description                      |
+| -------------------------- | ------------------ | ------------------------- | -------------------------------- |
+| **`color_ranges`**         | `List[ColorRange]` | `None` (must be provided) | List of HSV color ranges used to detect karts. |
+| **`max_dist`**             | `int`              | `500`                     | Maximum allowed distance to associate a detected kart with its previous position. |
+| **`minimum_contour_area`** | `int`              | `25`                      | Minimum size a color detection can be for a valid detection. |
+
+
 ## Methods
 
 ### **Public**

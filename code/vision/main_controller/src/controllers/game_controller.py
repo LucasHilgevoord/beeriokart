@@ -1,4 +1,3 @@
-import time
 from threading import Thread
 from typing import List
 from communication.canbus import CanBus
@@ -20,7 +19,6 @@ from models.game_state import GameConfig, GameState
 from states.post_race_state import PostRaceState
 from states.initialization_state import InitializationState
 from states.setup_state import SetupState
-from utils.types import CanBusRecvMessage
 from queue import Empty, Queue
 import asyncio
 
@@ -69,6 +67,8 @@ class GameController:
         items = load_json_as(self.base_dir, "resources/item_config.json", List[Item])
         return items
 
+
+    
     def fetch_tracks(self) -> List[Track]:
         tracks = load_json_as(self.base_dir, "resources/track_config.json", List[Track])
         if not tracks:
@@ -142,12 +142,9 @@ class GameController:
                     await self.state.update()
             await asyncio.sleep(0.01)  # non-blocking sleep
 
-
-
-
-
     def stop(self):
         self.canbus.stop()
+        self.camera.stop()
         print("Shutdown Canbus")
 
         if self.canbus_thread:

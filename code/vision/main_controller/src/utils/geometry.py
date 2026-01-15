@@ -7,7 +7,7 @@ EPS = 1e-9
 
 
 def _orient(a: Vector2D, b: Vector2D, c: Vector2D) -> float:
-    # Returns the orientation of the triplet (a, b, c)
+    # Returns the orientation of (a, b, c)
     return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
 
 

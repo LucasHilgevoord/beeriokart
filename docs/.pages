@@ -8,17 +8,23 @@ nav:
     - 🖥️ Chromium Kiosk: setup/kiosk
 - Code:
     - 🤖 Game & Vision: 
+        - Debug Options: code/game_vision_module/debug_options
         - Frontend:
             - Rendering Game: code/game_vision_module/frontend/game_rendering
-            - Communication with Backend: code/game_vision_module/frontend/backend_communication
-            - Debug Options: code/game_vision_module/frontend/debug_options
+            - Backend Communication: code/game_vision_module/frontend/backend_communication
+            - EventBus: code/game_vision_module/frontend/eventbus
+            - GameObjects: code/game_vision_module/frontend/game_objects
+            - Game Flow: code/game_vision_module/frontend/game_flow
         - Backend:
-            - Kart Detecting: code/game_vision_module/backend/kart_detecting
-            - Game Server: code/game_vision_module/backend/game_server
             - State Management: code/game_vision_module/backend/state_management
+            - Game Server: code/game_vision_module/backend/game_server
             - Canbus Communication: code/game_vision_module/backend/canbus_communication
+            - Configuration: code/game_vision_module/backend/configuration
             - Audio Management: code/game_vision_module/backend/audio_management
-            - Game Logic: code/game_vision_module/backend/game_logic # Maybe split into multiple pages ( Lucas can decide :) )
+            - Race Logic: code/game_vision_module/backend/race_logic
+            - Kart Detecting: code/game_vision_module/backend/kart_detecting
+            - Boundary Detecting: code/game_vision_module/backend/boundary_detecting
+            - Corner Detecting: code/game_vision_module/backend/corner_detecting
     # - 🚗 Kart: 
     # - 🎮 Gateway:
 - Research:

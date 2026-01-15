@@ -1,3 +1,7 @@
+# boundary_detector.py
+# Author: Melvin Moes
+# Description: Detects track boundaries from SVG maps and checks kart positions against them.
+
 import os
 import cv2
 import numpy as np
@@ -9,10 +13,20 @@ class BoundaryDetector:
         self.svg_folder = svg_folder
         self.boundary_mask = None
 
-    def detect_boundaries(self, map_svg, resolution = (1920, 1080)) -> bool:
+    def detect_boundaries(self, map_svg: str, resolution: tuple[int, int] = (1920, 1080)) -> bool:
         """
-        Loads a SVG for the given map_id, rasterizes it to match frame resolution,
-        and creates a binary mask of track (white = track, black = out of bounds).
+        Loads an SVG map file, rasterizes it to the specified resolution, and generates
+        a binary boundary mask used to determine whether karts are inside or outside
+        the playable track area.
+
+        Args:
+            map_svg (str): The filename of the SVG map to load (e.g., "track1.svg").
+
+            resolution (tuple[int, int], optional): The target raster resolution as (width, height). This should match the
+                                                    resolution of the camera or gameplay frame. Defaults to (1920, 1080).
+
+        Returns:
+            bool: True if boundaries were successfully detected.
         """
         svg_path = os.path.join(self.svg_folder, map_svg)
         if not os.path.exists(svg_path):
@@ -48,9 +62,15 @@ class BoundaryDetector:
         
         return True
     
-    def draw_boundaries(self, frame):
+    def draw_boundaries(self, frame: np.ndarray) -> np.ndarray:
         """
         Overlays the boundary mask onto the given frame (for visualization).
+
+        Args:
+            frame (np.ndarray): The input frame onto which the boundaries will be drawn.
+
+        Returns:
+            np.ndarray: The frame with boundaries overlaid.
         """
         if self.boundary_mask is None:
             print("[BoundaryDetector] Boundary mask not initialized. Call detectBoundaries() first.")
@@ -74,6 +94,12 @@ class BoundaryDetector:
         Boundary is detected by first calling detectBoundaries
 
         0 = Black pixel (out of bounds)
+
+        Args:
+            kart_position (Vector2D): The (x, y) position of the kart in pixel coordinates.
+
+        Returns:
+            bool: True if the kart is out of bounds, False otherwise.
         """
         if self.boundary_mask is None:
             raise ValueError("Boundary mask not initialized. Call detectBoundaries() first.")

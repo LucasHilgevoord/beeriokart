@@ -1,3 +1,6 @@
+# kart_detector.py
+# Author: Melvin Moes
+# Description: Detects karts in video frames based on color segmentation and tracks their positions using Kalman filters.
 # Resources:
 # - https://stackoverflow.com/questions/64396183/opencv-find-a-middle-line-of-a-contour-python 
 
@@ -8,7 +11,16 @@ import cv2
 from models.game_objects.kart import Kart
 from communication.game_server import GameServer
 class KartDetector:
-    def __init__(self, player_count: int, color_ranges: List[ColorRange] = None):
+    def __init__(self, player_count: int, color_ranges: List[ColorRange] = None, max_dist: int = 500, minimum_contour_area: int = 25):
+        """
+        Initializes the KartDetector with specified color ranges for kart detection.
+        Args:
+            player_count (int): The number of players/karts to detect.
+            color_ranges (List[ColorRange]): List of ColorRange objects defining HSV color ranges for each kart.
+            max_dist (int): (Default: 500) Maximum allowed distance (in pixels) a kart can move between frames. 
+            minimum_contour_area (int): (Default: 25) Minimum area (in pixels) for detected contours to be considered valid karts.
+        """
+    
         if color_ranges is None or len(color_ranges) == 0:
             raise ValueError("color_ranges must be provided for KartDetector initialization")
         print("PLAYER COUNT: ", player_count)
@@ -19,14 +31,26 @@ class KartDetector:
         self.kalman_filters: dict[int, cv2.KalmanFilter] = {}
         self.last_positions: dict[int, Vector2D] = {}
 
-        self.last_car_position = None
-        self.max_dist = 500
-
-        self._minimum_contour_area = 25
+        self.max_dist = max_dist
+        self._minimum_contour_area = minimum_contour_area
         self._stream = GameServer()
+        
+        self.last_car_position = None
     
     # Detection Methods
     def detect_karts(self, frame: np.ndarray, debug_mode = False) -> tuple[np.ndarray, list[Kart]]:
+        """
+        Detects karts in the given frame based on predefined color ranges.
+        Applies color segmentation, blob detection, and Kalman filtering to track kart positions.
+
+        Args:
+            frame (np.ndarray): The input video frame in which to detect karts.
+            debug_mode (bool): If True, returns a frame with detected karts drawn for debugging purposes.
+        Returns:
+            tuple[np.ndarray, list[Kart]]: A tuple containing the processed frame (with karts drawn if debug_mode is True)
+                                            and a list of detected Kart objects with their positions.
+        """
+
         kart_list: list[Kart] = []
 
         for color_range in self.color_ranges:
@@ -50,6 +74,16 @@ class KartDetector:
         return frame, kart_list
     
     def _detect_color(self, frame: np.ndarray, upper_color: np.ndarray, lower_color: np.ndarray) -> np.ndarray:
+        """
+        Detects pixels within the specified HSV color range.
+
+        Args:
+            frame (np.ndarray): The input BGR frame.
+            upper_color (np.ndarray): The upper bound of the HSV color range.
+            lower_color (np.ndarray): The lower bound of the HSV color range.
+        Returns:
+            np.ndarray: A binary mask where pixels within the color range are white.
+        """
         if upper_color.size != 3 or lower_color.size != 3:
             raise ValueError("upper_color and lower_color must be arrays of size 3 (HSV)")
         
@@ -57,7 +91,14 @@ class KartDetector:
         color_mask = cv2.inRange(hsv, lower_color, upper_color)
         return color_mask
 
-    def _detect_biggest_blob(self, mask_frame: np.ndarray) -> Vector2D:        
+    def _detect_biggest_blob(self, mask_frame: np.ndarray) -> Vector2D:
+        """
+        Detects the largest blob in the binary mask and returns its center point.
+        Args:
+            mask_frame (np.ndarray): The binary mask frame containing blobs.
+        Returns:
+            Vector2D: The center point of the largest blob, or None if no valid blob is found.
+        """
         # Morphological filtering
         dilation_kernel = np.ones((3, 3), np.uint8)
         closing = cv2.morphologyEx(mask_frame, cv2.MORPH_CLOSE, dilation_kernel)
@@ -81,6 +122,16 @@ class KartDetector:
         return center_point
 
     def _draw_karts(self, frame: np.ndarray, karts: list[Kart], size = 25) -> np.ndarray:
+        """
+        Draws rectangles and player IDs around detected karts on the frame.
+        Args:
+            frame (np.ndarray): The input video frame.
+            karts (list[Kart]): List of detected Kart objects.
+            size (int): Half the size of the rectangle to draw around each kart.
+        Returns:
+            np.ndarray: The frame with detected karts drawn.
+        """
+
         for kart in karts:
             cx, cy = kart.position.x, kart.position.y
             top_left = (cx - size, cy - size)
@@ -101,9 +152,13 @@ class KartDetector:
         return frame
 
 
-
     # Filtering Methods
     def _create_kalman(self) -> cv2.KalmanFilter:
+        """
+        Creates and configures a Kalman filter for tracking kart positions.
+        Returns:
+            cv2.KalmanFilter: The configured Kalman filter instance.
+        """
         kf = cv2.KalmanFilter(4, 2)
         dt = 1.0
         kf.transitionMatrix = np.array([
@@ -125,6 +180,15 @@ class KartDetector:
         return kf
 
     def _kalman_update(self, measurement: Vector2D | None, player_id: int) -> Vector2D | None:
+        """
+        Updates the Kalman filter for the given player ID with the new measurement.
+
+        Args:
+            measurement (Vector2D | None): The new position measurement, or None if no measurement is available.
+            player_id (int): The ID of the player whose Kalman filter to update.
+        Returns:
+            Vector2D | None: The filtered position estimate, or None if no filter exists and no measurement is provided.
+        """
         # Create filter if not existing yet
         if player_id not in self.kalman_filters:
             if measurement is None:
@@ -151,6 +215,14 @@ class KartDetector:
         return point
 
     def _is_valid_position(self, point: Vector2D, player_id: int) -> bool:
+        """
+        Checks if the new position is valid based on the maximum allowed distance from the last position.
+        Args:
+            point (Vector2D): The new position to validate.
+            player_id (int): The ID of the player whose position is being validated.
+        Returns:
+            bool: True if the position is valid, False otherwise.
+        """
         if point is None:
             return False
 
