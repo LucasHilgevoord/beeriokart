@@ -34,10 +34,11 @@ nav:
         - Architecture & Tasks: code/gateway/architecture
         - PS4 Controller Handling: code/gateway/ps4_controller
         - ESP-NOW Transport: code/gateway/espnow
-        - CAN Bus Bridge: code/gateway/canbus
+        - CAN Bus Bridge: code/gateway/canbus_communication
         - Data Model & Config: code/gateway/data_model
         - Build & Flash: code/gateway/build_flash
         - Diagrams: code/gateway/diagrams
+        - Threading: code/gateway/threading
 
 - Research:
     - 📷 Camera Calibration: research/camera-calibration
