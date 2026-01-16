@@ -116,11 +116,3 @@ void EspnowSender::sendControllerDataToPeer(size_t peerIndex, const PS4Controlle
         xSemaphoreGive(playerMutex);
     }
 }
-
-void EspnowSender::sendControllerDataToAll(const PS4ControllerData &data)
-{
-    for (size_t i = 0; i < NetworkConfig::PEER_COUNT; ++i)
-    {
-        // sendControllerDataToPeer(i, data);
-    }
-}

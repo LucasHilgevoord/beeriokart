@@ -3,6 +3,9 @@
 ## Breadboard Prototype
 
 <!-- TODO: Nick's baan -->
+For the first prototype of the canbus installation, we used a breadboard where everything was connected. We discovered that for the canbus, we needed a 5v input but the output should be 3.3v. We solved this by using a logical level shifter that converts the signal output of 5v to 3.3v. For the power we used the esp32 to grant the 5v power to the level shifter and the raspberry pi for the 3.3v.
+
+![BreadBoard-Canbus](../assets/construction/breadboard.png)
 
 ## Perfboard 
 
