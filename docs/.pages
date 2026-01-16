@@ -1,6 +1,6 @@
 nav:
 - 🏠 Home: /
-- 📄 Technical Documentation: technical-documentation
+- 📄 System Architecture: system_architecture
 - Known Issues: known-issues
 - Setup:
     - 📷 Raspberry Pi Camera: setup/raspicam
